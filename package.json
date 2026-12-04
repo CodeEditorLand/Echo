@@ -1,23 +1,23 @@
 {
 	"name": "@codeeditorland/echo",
 	"version": "0.0.1",
-	"private": false,
+	"type": "module",
 	"description": "Echo 📣",
-	"homepage": "https://GitHub.Com/CodeEditorLand/Echo?tab=readme-ov-file",
-	"bugs": {
-		"url": "https://GitHub.Com/CodeEditorLand/Echo/issues"
-	},
 	"repository": {
 		"type": "git",
 		"url": "git+https://github.com/CodeEditorLand/Echo.git"
 	},
-	"license": "SEE LICENSE IN LICENSE",
+	"homepage": "https://GitHub.Com/CodeEditorLand/Echo?tab=readme-ov-file",
+	"bugs": {
+		"url": "https://GitHub.Com/CodeEditorLand/Echo/issues"
+	},
 	"author": {
 		"name": "Source 🖋️ Open 👐🏻",
 		"email": "Source/Open@Editor.Land",
 		"url": "https://Editor.Land"
 	},
-	"type": "module",
+	"license": "SEE LICENSE IN LICENSE",
+	"private": false,
 	"dependencies": {
 		"@codeeditorland/common": "0.0.6"
 	},

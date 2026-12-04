@@ -231,7 +231,9 @@ impl<TTask> Context<TTask> {
 				continue;
 			}
 
-			if let Steal::Success(Task) = Stealers[Index].steal_batch_and_pop(Local) {
+			if let Steal::Success(Task) =
+				Stealers[Index].steal_batch_and_pop(Local)
+			{
 				return Some(Task);
 			}
 		}

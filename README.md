@@ -2,7 +2,7 @@
 	<tr>
 		<td align="left" valign="middle">
 			<h3 align="left">
-				Echo 📣
+				Echo&#x2001;📣
 			</h3>
 		</td>
 		<td align="left" valign="middle">
@@ -24,7 +24,7 @@
 		<td align="left" valign="middle">
 			<h3 align="left">
 				<a href="https://editor.land" target="_blank">
-					Land 🏞️
+					Land&#x2001;🏞️
 				</a>
 			</h3>
 		</td>
@@ -47,8 +47,10 @@ A Resilient, High-Performance Task Scheduler for Rust
 > there is no shutdown timeout."_
 
 [![License: CC0-1.0](https://img.shields.io/badge/License-CC0_1.0-lightgrey.svg)](https://github.com/CodeEditorLand/Echo/tree/Current/LICENSE)
-[<img src="https://editor.land/Image/Rust.svg" width="14" alt="Rust" />](https://www.rust-lang.org/) [![Crates.io](https://img.shields.io/crates/v/Echo.svg)](https://crates.io/crates/Echo)
-[<img src="https://editor.land/Image/Rust.svg" width="14" alt="Rust" />](https://www.rust-lang.org/) [![Rust Version](https://img.shields.io/badge/Rust-1.95.0+-orange.svg)](https://www.rust-lang.org/)
+[<img src="https://editor.land/Image/Rust.svg" width="14" alt="Rust" />](https://www.rust-lang.org/)
+[![Crates.io](https://img.shields.io/crates/v/Echo.svg)](https://crates.io/crates/Echo)
+[<img src="https://editor.land/Image/Rust.svg" width="14" alt="Rust" />](https://www.rust-lang.org/)
+[![Rust Version](https://img.shields.io/badge/Rust-1.95.0+-orange.svg)](https://www.rust-lang.org/)
 [![Tokio Version](https://img.shields.io/badge/Tokio-v1-blue.svg)](https://tokio.rs/)
 [![Crossbeam Version](https://img.shields.io/badge/Crossbeam-blueviolet.svg)](https://github.com/crossbeam-rs/crossbeam)
 
@@ -59,9 +61,8 @@ A Resilient, High-Performance Task Scheduler for Rust
 ## Overview 📋
 
 **Echo** is a task scheduler for `Rust` that decides which work runs when - and
-on which CPU core. It's the execution engine that
-`Mountain` ⛰️ uses to run everything from processing keystrokes to
-indexing files in the background.
+on which CPU core. It's the execution engine that `Mountain` ⛰️ uses to run
+everything from processing keystrokes to indexing files in the background.
 
 The standard `tokio::spawn` is fine for network I/O, but CPU-heavy work -
 parsing, diffing, indexing - can block the executor and stall everything else.
@@ -74,8 +75,8 @@ Echo solves this with three mechanisms:
   pulls tasks from the busy one's queue. No core sits idle while work is
   waiting.
 - **Structured shutdown** - When the application shuts down, Echo signals its
-  workers to stop. A worker finishes the task it is currently running, but
-  Echo does not drain queued tasks and there is no shutdown timeout (see
+  workers to stop. A worker finishes the task it is currently running, but Echo
+  does not drain queued tasks and there is no shutdown timeout (see
   `Scheduler::Stop` and `Worker::Run` in `Source/Scheduler/`).
 
 Echo is designed as two layers. A generic `Queue` module handles the core
@@ -122,13 +123,13 @@ implementing the `Prioritized` trait, making it reusable across projects.
 
 ## Core Architecture Principles 🏗️
 
-| Principle                  | Description                                                                                                                                                                                    | Key Components                                                      |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| **Work Stealing**          | Use lock-free data structures (`crossbeam-deque`) with random victim selection to keep all cores productive. Idle workers pull from peer local deques and the global injector queue.           | `Queue::StealingQueue`, `Scheduler::Worker`                         |
-| **Priority Scheduling**    | Three priority tiers (`High`, `Normal`, `Low`) determine deque ordering. The `Prioritized` trait decouples priority assignment from the queue implementation.                                  | `Task::Priority`, `Queue::StealingQueue::Prioritized`               |
-| **Structured Concurrency** | Manage all asynchronous operations within a supervised pool of workers with explicit startup and graceful shutdown. The `Drop` guard guarantees clean teardown.                                | `Scheduler::Scheduler`, `Scheduler::SchedulerBuilder`               |
+| Principle                  | Description                                                                                                                                                                             | Key Components                                                      |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| **Work Stealing**          | Use lock-free data structures (`crossbeam-deque`) with random victim selection to keep all cores productive. Idle workers pull from peer local deques and the global injector queue.    | `Queue::StealingQueue`, `Scheduler::Worker`                         |
+| **Priority Scheduling**    | Three priority tiers (`High`, `Normal`, `Low`) determine deque ordering. The `Prioritized` trait decouples priority assignment from the queue implementation.                           | `Task::Priority`, `Queue::StealingQueue::Prioritized`               |
+| **Structured Concurrency** | Manage all asynchronous operations within a supervised pool of workers with explicit startup and graceful shutdown. The `Drop` guard guarantees clean teardown.                         | `Scheduler::Scheduler`, `Scheduler::SchedulerBuilder`               |
 | **Decoupling**             | Separate the generic queueing logic from the application-specific scheduler. The scheduler uses the queue to run tasks; the queue knows nothing about `Tokio` workers or `Mountain` ⛰️. | `Queue::StealingQueue<TTask>`, `Task::Task`, `Scheduler::Scheduler` |
-| **Composability**          | A simple `Submit` API accepts any `Future<Output = ()> + Send`, making it easy to integrate with any asynchronous `Rust` codebase.                                                             | `Task::Task`, `Scheduler::Scheduler::Submit`                        |
+| **Composability**          | A simple `Submit` API accepts any `Future<Output = ()> + Send`, making it easy to integrate with any asynchronous `Rust` codebase.                                                      | `Task::Task`, `Scheduler::Scheduler::Submit`                        |
 
 ---
 
@@ -181,12 +182,12 @@ graph LR
 
 **Connection paths:**
 
-| Path                                  | Protocol                   | Use Case                                                                      |
-| ------------------------------------- | -------------------------- | ----------------------------------------------------------------------------- |
+| Path                    | Protocol                   | Use Case                                                                      |
+| ----------------------- | -------------------------- | ----------------------------------------------------------------------------- |
 | `Mountain` ⛰️ → Echo 📣 | `Submit(Future, Priority)` | Dispatch `ActionEffect`-derived futures to the worker pool                    |
-| Worker → Peer Worker                  | `crossbeam-deque` steal    | Idle workers pull tasks from busy workers' local deques                       |
-| Worker → Injector Queue               | `crossbeam-deque` steal    | Workers fall back to the global injector when local and peer deques are empty |
-| Anything → Echo                       | `Submit(Future, Priority)` | Any application code can submit any `Future<Output = ()> + Send`              |
+| Worker → Peer Worker    | `crossbeam-deque` steal    | Idle workers pull tasks from busy workers' local deques                       |
+| Worker → Injector Queue | `crossbeam-deque` steal    | Workers fall back to the global injector when local and peer deques are empty |
+| Anything → Echo         | `Submit(Future, Priority)` | Any application code can submit any `Future<Output = ()> + Send`              |
 
 ---
 
@@ -245,8 +246,8 @@ Echo scheduler, which distributes them across its workers alongside the concrete
 processing, command execution, diagnostics - always pre-empt background work
 like file indexing and syntax analysis.
 
-| Layer                  | Role                                       | Integration with Echo                                          |
-| ---------------------- | ------------------------------------------ | -------------------------------------------------------------- |
+| Layer           | Role                                       | Integration with Echo                                          |
+| --------------- | ------------------------------------------ | -------------------------------------------------------------- |
 | **Mountain** ⛰️ | Application backend (`Tauri` native shell) | Submits `ActionEffect`-derived futures to Echo                 |
 | **Echo** 📣     | Work-stealing task scheduler               | Distributes work across `Tokio` workers with priority ordering |
 | **Common** 🧑🏻‍🏭   | Abstract traits and shared types           | Provides `Prioritized` trait and `ActionEffect` pattern        |
@@ -318,14 +319,14 @@ if let Ok(mut Scheduler) = Arc::try_unwrap(Scheduler) {
 
 ### Key Dependencies 🧩
 
-| Crate              | Purpose                                                                                                                           |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| `tokio`            | Async runtime powering worker threads                                                                                             |
-| `crossbeam-deque`  | Lock-free work-stealing double-ended queue primitives                                                                             |
-| `rand`             | Random victim selection for work-stealing                                                                                         |
-| `num_cpus`         | Default worker count detection                                                                                                    |
-| `log`              | Structured logging for scheduler and worker lifecycle                                                                             |
-| `Common` 🧑🏻‍🏭 | Shared traits (`Prioritized`) and `ActionEffect` pattern; also provides the `CaptureEvent` telemetry hook used on scheduler start |
+| Crate             | Purpose                                                                                                                           |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `tokio`           | Async runtime powering worker threads                                                                                             |
+| `crossbeam-deque` | Lock-free work-stealing double-ended queue primitives                                                                             |
+| `rand`            | Random victim selection for work-stealing                                                                                         |
+| `num_cpus`        | Default worker count detection                                                                                                    |
+| `log`             | Structured logging for scheduler and worker lifecycle                                                                             |
+| `Common` 🧑🏻‍🏭       | Shared traits (`Prioritized`) and `ActionEffect` pattern; also provides the `CaptureEvent` telemetry hook used on scheduler start |
 
 ---
 
@@ -349,15 +350,16 @@ Echo is designed to be compatible with:
 
 | Target                  | Integration                                                                              |
 | ----------------------- | ---------------------------------------------------------------------------------------- |
-| **Mountain** ⛰️  | Primary consumer - submits `ActionEffect`-derived futures via `Submit(Future, Priority)` |
-| **Common** 🧑🏻‍🏭    | Implements `Prioritized` trait and accepts `ActionEffect`-compatible futures             |
+| **Mountain** ⛰️         | Primary consumer - submits `ActionEffect`-derived futures via `Submit(Future, Priority)` |
+| **Common** 🧑🏻‍🏭           | Implements `Prioritized` trait and accepts `ActionEffect`-compatible futures             |
 | **Any `Tokio` runtime** | Echo uses `Tokio` internally and integrates with any `Tokio`-based `Rust` application    |
 
 ---
 
 ## API Reference 📖
 
-- [Architecture](https://github.com/CodeEditorLand/Echo/tree/Current/Documentation/GitHub/Architecture.md) - work-stealing mechanism, priority system and configuration
+- [Architecture](https://github.com/CodeEditorLand/Echo/tree/Current/Documentation/GitHub/Architecture.md) -
+  work-stealing mechanism, priority system and configuration
 
 - **[Rust API Documentation](https://rust.documentation.echo.editor.land/)** 📖
 
@@ -369,12 +371,12 @@ Echo is designed to be compatible with:
   architecture
 - [Deep Dive](Documentation/GitHub/DeepDive.md) - In-depth technical details of
   the work-stealing algorithm
-- [Land Documentation](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/README.md) - Complete
-  documentation index
-- [`Mountain`](https://github.com/CodeEditorLand/Mountain) ⛰️ - Primary
-  consumer of Echo, native `Tauri` desktop shell
-- [`Common`](https://github.com/CodeEditorLand/Common) 🧑🏻‍🏭 - Abstract
-  traits and `ActionEffect` system
+- [Land Documentation](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/README.md) -
+  Complete documentation index
+- [`Mountain`](https://github.com/CodeEditorLand/Mountain) ⛰️ - Primary consumer
+  of Echo, native `Tauri` desktop shell
+- [`Common`](https://github.com/CodeEditorLand/Common) 🧑🏻‍🏭 - Abstract traits and
+  `ActionEffect` system
 - [Why Rust](https://Editor.Land/Doc/why-rust)
 - [Contribution Guide](https://github.com/CodeEditorLand/Echo/tree/Current/CONTRIBUTING.md)
 
@@ -400,9 +402,9 @@ for a history of changes.
 
 ## Funding & Acknowledgements 🙏🏻
 
-**Land** 🏞️ is proud to be an open-source endeavor. Our journey is
-significantly supported by the organizations and projects that believe in the
-future of open-source software.
+**Land** 🏞️ is proud to be an open-source endeavor. Our journey is significantly
+supported by the organizations and projects that believe in the future of
+open-source software.
 
 This project is funded through
 [NGI0 Commons Fund](https://NLnet.NL/commonsfund), a fund established by

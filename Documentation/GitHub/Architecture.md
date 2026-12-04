@@ -146,7 +146,6 @@ graph LR
     W2 -.->|"steal when idle"| W1
 ```
 
-
 `Echo` implements a work-stealing scheduler using `crossbeam-deque`'s
 injector/stealer pattern.
 

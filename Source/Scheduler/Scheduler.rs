@@ -52,7 +52,11 @@ impl Scheduler {
 	/// * `WorkerCount` - Number of worker threads to spawn.
 	/// * `_Configuration` - Named-queue concurrency limits (reserved for future
 	///   use).
-	pub(crate) fn Create(WorkerCount:usize, _Configuration:HashMap<String, Concurrency>) -> Self {
+	pub(crate) fn Create(
+		WorkerCount:usize,
+
+		_Configuration:HashMap<String, Concurrency>,
+	) -> Self {
 		info!("[Scheduler] Creating scheduler with {} workers.", WorkerCount);
 
 		let IsRunning = Arc::new(AtomicBool::new(true));
@@ -115,6 +119,7 @@ impl Scheduler {
 		info!("[Scheduler] Stopping worker threads...");
 
 		let mut Stragglers = 0usize;
+
 		let mut Abnormal = 0usize;
 
 		for (Index, Handle) in self.WorkerHandles.drain(..).enumerate() {
@@ -128,7 +133,8 @@ impl Scheduler {
 					Abnormal += 1;
 
 					warn!(
-						"[Scheduler] Worker {} was cancelled before it stopped: {}.",
+						"[Scheduler] Worker {} was cancelled before it \
+						 stopped: {}.",
 						Index, Error
 					);
 				},
@@ -138,7 +144,8 @@ impl Scheduler {
 					Abnormal += 1;
 
 					warn!(
-						"[Scheduler] Worker {} ended abnormally while stopping: {}.",
+						"[Scheduler] Worker {} ended abnormally while \
+						 stopping: {}.",
 						Index, Error
 					);
 				},
@@ -149,8 +156,8 @@ impl Scheduler {
 					Stragglers += 1;
 
 					warn!(
-						"[Scheduler] Worker {} did not stop within {:?}; abandoning \
-						 its handle and continuing shutdown.",
+						"[Scheduler] Worker {} did not stop within {:?}; \
+						 abandoning its handle and continuing shutdown.",
 						Index, STOP_TIMEOUT
 					);
 				},
@@ -161,8 +168,8 @@ impl Scheduler {
 			info!("[Scheduler] All workers stopped successfully.");
 		} else {
 			warn!(
-				"[Scheduler] Stop finished with {} worker(s) still running after \
-				 the {:?} wait and {} worker(s) ending abnormally.",
+				"[Scheduler] Stop finished with {} worker(s) still running \
+				 after the {:?} wait and {} worker(s) ending abnormally.",
 				Stragglers, STOP_TIMEOUT, Abnormal
 			);
 		}
@@ -177,7 +184,10 @@ impl Drop for Scheduler {
 	/// scheduler's lifecycle properly.
 	fn drop(&mut self) {
 		if self.IsRunning.load(Ordering::Relaxed) {
-			warn!("[Scheduler] Dropped without explicit stop. Signaling workers to terminate.");
+			warn!(
+				"[Scheduler] Dropped without explicit stop. Signaling workers \
+				 to terminate."
+			);
 
 			self.IsRunning.store(false, Ordering::Relaxed);
 		}

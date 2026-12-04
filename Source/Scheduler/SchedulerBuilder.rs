@@ -62,7 +62,10 @@ impl SchedulerBuilder {
 	/// The builder with the updated worker count, enabling method chaining.
 	pub fn WithWorkerCount(mut self, Count:usize) -> Self {
 		if Count == 0 {
-			warn!("[SchedulerBuilder] Worker count of 0 is invalid. Defaulting to logical CPUs.");
+			warn!(
+				"[SchedulerBuilder] Worker count of 0 is invalid. Defaulting \
+				 to logical CPUs."
+			);
 
 			self.Count = num_cpus::get().max(2);
 		} else {

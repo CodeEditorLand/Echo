@@ -35,7 +35,9 @@ impl Worker {
 	/// ## Returns
 	///
 	/// A new `Worker` instance ready to execute tasks via [`Worker::Run`].
-	pub fn Create(Context:Context<Task>, IsRunning:Arc<AtomicBool>) -> Self { Self { Context, IsRunning } }
+	pub fn Create(Context:Context<Task>, IsRunning:Arc<AtomicBool>) -> Self {
+		Self { Context, IsRunning }
+	}
 
 	/// Main execution loop for the worker.
 	///
