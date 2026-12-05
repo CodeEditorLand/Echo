@@ -184,7 +184,7 @@ graph LR
 
 | Path                    | Protocol                   | Use Case                                                                      |
 | ----------------------- | -------------------------- | ----------------------------------------------------------------------------- |
-| `Mountain` ⛰️ → Echo 📣  | `Submit(Future, Priority)` | Dispatch `ActionEffect`-derived futures to the worker pool                    |
+| `Mountain` ⛰️ → Echo 📣 | `Submit(Future, Priority)` | Dispatch `ActionEffect`-derived futures to the worker pool                    |
 | Worker → Peer Worker    | `crossbeam-deque` steal    | Idle workers pull tasks from busy workers' local deques                       |
 | Worker → Injector Queue | `crossbeam-deque` steal    | Workers fall back to the global injector when local and peer deques are empty |
 | Anything → Echo         | `Submit(Future, Priority)` | Any application code can submit any `Future<Output = ()> + Send`              |
@@ -249,8 +249,8 @@ like file indexing and syntax analysis.
 | Layer           | Role                                       | Integration with Echo                                          |
 | --------------- | ------------------------------------------ | -------------------------------------------------------------- |
 | **Mountain** ⛰️ | Application backend (`Tauri` native shell) | Submits `ActionEffect`-derived futures to Echo                 |
-| **Echo** 📣      | Work-stealing task scheduler               | Distributes work across `Tokio` workers with priority ordering |
-| **Common** 🧑🏻‍🏭 | Abstract traits and shared types           | Provides `Prioritized` trait and `ActionEffect` pattern        |
+| **Echo** 📣     | Work-stealing task scheduler               | Distributes work across `Tokio` workers with priority ordering |
+| **Common** 🧑🏻‍🏭   | Abstract traits and shared types           | Provides `Prioritized` trait and `ActionEffect` pattern        |
 
 ---
 
@@ -326,7 +326,7 @@ if let Ok(mut Scheduler) = Arc::try_unwrap(Scheduler) {
 | `rand`            | Random victim selection for work-stealing                                                                                         |
 | `num_cpus`        | Default worker count detection                                                                                                    |
 | `log`             | Structured logging for scheduler and worker lifecycle                                                                             |
-| `Common` 🧑🏻‍🏭     | Shared traits (`Prioritized`) and `ActionEffect` pattern; also provides the `CaptureEvent` telemetry hook used on scheduler start |
+| `Common` 🧑🏻‍🏭       | Shared traits (`Prioritized`) and `ActionEffect` pattern; also provides the `CaptureEvent` telemetry hook used on scheduler start |
 
 ---
 
@@ -351,7 +351,7 @@ Echo is designed to be compatible with:
 | Target                  | Integration                                                                              |
 | ----------------------- | ---------------------------------------------------------------------------------------- |
 | **Mountain** ⛰️         | Primary consumer - submits `ActionEffect`-derived futures via `Submit(Future, Priority)` |
-| **Common** 🧑🏻‍🏭         | Implements `Prioritized` trait and accepts `ActionEffect`-compatible futures             |
+| **Common** 🧑🏻‍🏭           | Implements `Prioritized` trait and accepts `ActionEffect`-compatible futures             |
 | **Any `Tokio` runtime** | Echo uses `Tokio` internally and integrates with any `Tokio`-based `Rust` application    |
 
 ---
