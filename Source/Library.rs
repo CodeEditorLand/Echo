@@ -26,8 +26,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A central bottleneck: submission goes to one injector per level and
-//!   each worker owns its own deques.
+//! - A central bottleneck: submission goes to one injector per level and each
+//!   worker owns its own deques.
 //! - A drained shutdown: `Scheduler::Struct::Stop` signals the workers and
 //!   abandons a handle that will not stop; queued work is not run.
 //! - A second scheduler: `Scheduler::Struct` is the only pool.

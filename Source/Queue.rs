@@ -14,8 +14,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A task without a rank: `Prioritized::Trait` is the bound, so an
-//!   unordered type cannot be submitted.
+//! - A task without a rank: `Prioritized::Trait` is the bound, so an unordered
+//!   type cannot be submitted.
 //! - A shared local deque: `StealingQueue::Context` owns the worker-local
 //!   deques and is moved, never cloned.
 //! - A busy wait: an empty queue answers `None` and the worker yields.

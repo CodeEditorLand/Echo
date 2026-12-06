@@ -14,12 +14,12 @@
 //!
 //! ## What it refuses
 //!
-//! - A second pool: `Scheduler::Struct` is the only one; a worker is only
-//!   its member.
-//! - A drained shutdown: `Stop` signals the workers and abandons a handle
-//!   that will not stop; queued work is not run.
-//! - An unwrapped join error: a cancelled or panicked worker is warned
-//!   about, never propagated.
+//! - A second pool: `Scheduler::Struct` is the only one; a worker is only its
+//!   member.
+//! - A drained shutdown: `Stop` signals the workers and abandons a handle that
+//!   will not stop; queued work is not run.
+//! - An unwrapped join error: a cancelled or panicked worker is warned about,
+//!   never propagated.
 //!
 //! Exports: `Struct`, the pool; its relations are the child modules.
 
@@ -38,9 +38,7 @@ use tokio::{
 	time::{Duration, timeout},
 };
 
-use crate::Queue::StealingQueue;
-
-use crate::Task;
+use crate::{Queue::StealingQueue, Task};
 
 pub mod Builder;
 
@@ -85,9 +83,8 @@ impl Struct {
 
 		let IsRunning = Arc::new(AtomicBool::new(true));
 
-		let (Queue, Contexts) = StealingQueue::Struct::<Task::Struct>::Create(
-			WorkerCount,
-		);
+		let (Queue, Contexts) =
+			StealingQueue::Struct::<Task::Struct>::Create(WorkerCount);
 
 		let mut WorkerHandles = Vec::with_capacity(WorkerCount);
 
@@ -199,8 +196,8 @@ impl Drop for Struct {
 	fn drop(&mut self) {
 		if self.IsRunning.load(Ordering::Relaxed) {
 			warn!(
-				"[Scheduler] Dropped without explicit stop. Signaling \
-				 workers to terminate."
+				"[Scheduler] Dropped without explicit stop. Signaling workers \
+				 to terminate."
 			);
 
 			self.IsRunning.store(false, Ordering::Relaxed);

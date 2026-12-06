@@ -13,8 +13,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A local deque: the deques that are not safe to share live in
-//!   `Context`, never here.
+//! - A local deque: the deques that are not safe to share live in `Context`,
+//!   never here.
 //! - A fourth level: the three tuples are positional and fixed length.
 //!
 //! Exports: `Struct`, the shared half of the queue.

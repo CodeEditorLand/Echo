@@ -13,8 +13,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A zero count: `WithWorkerCount` refuses `0` and falls back to the
-//!   logical CPU count, so a pool always has at least two workers.
+//! - A zero count: `WithWorkerCount` refuses `0` and falls back to the logical
+//!   CPU count, so a pool always has at least two workers.
 //! - A started pool without a build: only `Build` calls `Create`.
 //! - A second default site: `Default` states the same rule as `Create`.
 //!
@@ -61,8 +61,8 @@ impl Struct {
 	pub fn WithWorkerCount(mut self, Count:usize) -> Self {
 		if Count == 0 {
 			warn!(
-				"[SchedulerBuilder] Worker count of 0 is invalid. \
-				 Defaulting to logical CPUs."
+				"[SchedulerBuilder] Worker count of 0 is invalid. Defaulting \
+				 to logical CPUs."
 			);
 
 			self.Count = num_cpus::get().max(2);

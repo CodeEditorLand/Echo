@@ -15,10 +15,10 @@
 //!
 //! ## What it refuses
 //!
-//! - A direct push: submission goes through `Rank`, so the caller cannot
-//!   choose a deque that disagrees with the task's priority.
-//! - A shared local deque: the local deques leave through `Context`, which
-//!   is moved into exactly one worker.
+//! - A direct push: submission goes through `Rank`, so the caller cannot choose
+//!   a deque that disagrees with the task's priority.
+//! - A shared local deque: the local deques leave through `Context`, which is
+//!   moved into exactly one worker.
 //! - A silent loss: every accepted task is in exactly one deque.
 //!
 //! Exports: `Struct`, the handle; its relations are the child modules.

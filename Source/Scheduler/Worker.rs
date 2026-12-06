@@ -27,9 +27,7 @@ use std::sync::{
 use log::trace;
 use tokio::time::{Duration, sleep};
 
-use crate::Queue::StealingQueue::Context;
-
-use crate::Task;
+use crate::{Queue::StealingQueue::Context, Task};
 
 /// One worker thread's loop over the queue.
 pub struct Struct {

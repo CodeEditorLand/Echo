@@ -12,8 +12,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A fourth level: the three tuples in `Share::Struct` are fixed length,
-//!   so a variant without a deque cannot exist.
+//! - A fourth level: the three tuples in `Share::Struct` are fixed length, so a
+//!   variant without a deque cannot exist.
 //! - A string: the level is compared, never parsed or printed.
 //!
 //! Exports: `Enum`, the deque index.

@@ -13,8 +13,8 @@
 //!
 //! ## What it refuses
 //!
-//! - An ordering: the queue never compares two tasks by value, it reads a
-//!   rank and picks a deque.
+//! - An ordering: the queue never compares two tasks by value, it reads a rank
+//!   and picks a deque.
 //! - A default rank: every implementor states its own `Kind`.
 //!
 //! Exports: `Trait`, the rank seam.
@@ -22,7 +22,7 @@
 /// A type the queue can place in a priority deque.
 pub trait Trait {
 	/// The priority value this type ranks itself with.
-	type Kind:PartialEq + Eq + Copy;
+	type Kind: PartialEq + Eq + Copy;
 
 	/// The priority of this item.
 	fn Rank(&self) -> Self::Kind;
