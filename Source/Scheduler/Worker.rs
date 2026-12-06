@@ -1,6 +1,23 @@
-//! # Worker
+//! # Scheduler::Worker: one thread of the pool
 //!
-//! Single execution thread in the scheduler's worker pool.
+//! ## What this is
+//!
+//! The loop that runs on one thread: take a local task, else steal one, else
+//! yield briefly, until the pool's flag says stop.
+//!
+//! ## Why it exists
+//!
+//! The pool must not care which worker runs which task, so each worker owns
+//! its context and finds its own work. Keeping the loop here means the pool
+//! only starts and stops workers; it never schedules.
+//!
+//! ## What it refuses
+//!
+//! - A busy spin: an empty pool sleeps one millisecond before retrying.
+//! - A panic on shutdown: the loop reads the flag and returns.
+//! - A second steal order: `High`, then `Normal`, then `Low`, in one place.
+//!
+//! Exports: `Struct`, one worker's loop.
 
 use std::sync::{
 	Arc,
@@ -10,50 +27,47 @@ use std::sync::{
 use log::trace;
 use tokio::time::{Duration, sleep};
 
-use crate::{Queue::StealingQueue::Context, Task::Task::Task};
+use crate::Queue::StealingQueue::Context;
 
-/// Executes tasks from its assigned `Context`.
-pub struct Worker {
-	/// The worker's execution context, which contains its private deques and a
-	/// reference to the shared queue system.
-	Context:Context<Task>,
+use crate::Task;
 
-	/// An atomic flag, shared by all workers, to signal a shutdown request.
+/// One worker thread's loop over the queue.
+pub struct Struct {
+	/// This worker's own deques and its view of the shared half.
+	Context:Context::Struct<Task::Struct>,
+
+	/// The flag shared with the pool; `false` means stop.
 	IsRunning:Arc<AtomicBool>,
 }
 
-impl Worker {
-	/// Creates a new `Worker` with its unique execution context and a reference
-	/// to the scheduler's running state.
+impl Struct {
+	/// Creates a worker from its context and the pool's flag.
 	///
 	/// ## Parameters
 	///
-	/// * `Context` — Execution context with local deques and shared queue
-	///   references.
-	/// * `IsRunning` — Shared atomic flag for shutdown signaling.
+	/// * `Context` - This worker's deques and shared reference.
+	/// * `IsRunning` - The flag that ends the loop.
 	///
 	/// ## Returns
 	///
-	/// A new `Worker` instance ready to execute tasks via [`Worker::Run`].
-	pub fn Create(Context:Context<Task>, IsRunning:Arc<AtomicBool>) -> Self {
+	/// A worker ready for `Run`.
+	pub fn Create(
+		Context:Context::Struct<Task::Struct>,
+
+		IsRunning:Arc<AtomicBool>,
+	) -> Self {
 		Self { Context, IsRunning }
 	}
 
-	/// Main execution loop for the worker.
+	/// Runs tasks until the pool's flag says stop.
 	///
-	/// Continuously tries to find and execute tasks. Prioritizes the local
-	/// queue and, if empty, attempts to steal work from other workers or the
-	/// global queue. If no work is found anywhere, yields briefly to avoid
-	/// busy-waiting.
-	///
-	/// The loop exits when [`Worker::IsRunning`] is set to `false`, which
-	/// happens either through [`Scheduler::Stop`] or when the `Scheduler` is
-	/// dropped.
+	/// Prefers the local deques, then steals, then sleeps briefly. The loop
+	/// exits when `IsRunning` turns false, which `Stop` or a drop does.
 	pub async fn Run(self) {
 		trace!("[Worker {}] Starting run loop.", self.Context.Identifier);
 
 		while self.IsRunning.load(Ordering::Relaxed) {
-			// First, try to get a task from the local deques.
+			// First, take from this worker's own deques.
 			let TaskOption = self.PopLocal();
 
 			if let Some(Task) = TaskOption {
@@ -67,7 +81,7 @@ impl Worker {
 				continue;
 			}
 
-			// If no local work, try to steal from the system.
+			// Then try to steal from the rest of the pool.
 			let TaskOption = self.StealFromSystem();
 
 			if let Some(Task) = TaskOption {
@@ -78,7 +92,7 @@ impl Worker {
 
 				Task.Operation.await;
 			} else {
-				// If there's truly no work anywhere, yield to the OS.
+				// No work anywhere: yield to the OS before retrying.
 				sleep(Duration::from_millis(1)).await;
 			}
 		}
@@ -86,14 +100,12 @@ impl Worker {
 		trace!("[Worker {}] Run loop finished.", self.Context.Identifier);
 	}
 
-	/// Attempts to pop a single task from the local deques, honoring priority
-	/// from high to low.
+	/// Pops one task from the local deques, highest priority first.
 	///
 	/// ## Returns
 	///
-	/// The highest-priority task available, or `None` if all local deques are
-	/// empty.
-	fn PopLocal(&self) -> Option<Task> {
+	/// The highest-priority local task, or `None` when all are empty.
+	fn PopLocal(&self) -> Option<Task::Struct> {
 		self.Context
 			.Local
 			.0
@@ -102,15 +114,12 @@ impl Worker {
 			.or_else(|| self.Context.Local.2.pop())
 	}
 
-	/// Attempts to steal a batch of work from the system.
-	///
-	/// Steals from the highest-priority queue that has work, populating its own
-	/// local queue and returning the first task immediately for execution.
+	/// Steals a batch from the highest level that has work.
 	///
 	/// ## Returns
 	///
-	/// A stolen task, or `None` if no work is available anywhere.
-	fn StealFromSystem(&self) -> Option<Task> {
+	/// A stolen task, or `None` when no level has work.
+	fn StealFromSystem(&self) -> Option<Task::Struct> {
 		self.Context
 			.Steal(
 				&self.Context.Share.Injector.0,

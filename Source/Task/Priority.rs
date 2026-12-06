@@ -1,24 +1,32 @@
-//! # Priority
+//! # Task::Priority: when a task runs
 //!
-//! Defines the execution priority level of a `Task` within the Echo
-//! scheduler.
+//! ## What this is
+//!
+//! The three levels a task can carry: `High`, `Normal` and `Low`.
+//!
+//! ## Why it exists
+//!
+//! The pool must run a UI-blocking task before a background index, and it
+//! must do so without inspecting the task. A closed enum is the whole of
+//! that decision, so no caller can invent a fourth level or pass a string.
+//!
+//! ## What it refuses
+//!
+//! - A free-form level: the set is closed and ordered.
+//! - A default: a task states its priority at construction.
+//! - A printed spelling: the queue never renders a level as text.
+//!
+//! Exports: `Enum`, the level of a task.
 
-/// Execution priority of a task in the Echo scheduler.
-///
-/// Allows the scheduler to ensure that high-priority, user-facing operations
-/// (e.g., responding to UI input) are executed before lower-priority,
-/// long-running background tasks (e.g., file indexing).
+/// The execution priority of a task.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-pub enum Priority {
-	/// High — Tasks that directly impact perceived performance and
-	/// responsiveness. These are always executed first.
+pub enum Enum {
+	/// Directly affects perceived responsiveness; always run first.
 	High,
 
-	/// Normal — Default priority for standard operations that are not
-	/// time-critical but should not be unnecessarily delayed.
+	/// Default priority; not time-critical, not deferrable.
 	Normal,
 
-	/// Low — Background tasks that are not time-sensitive and can be deferred
-	/// if higher-priority work is available.
+	/// Background work; deferred while higher work is available.
 	Low,
 }

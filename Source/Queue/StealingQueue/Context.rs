@@ -1,0 +1,99 @@
+//! # Queue::StealingQueue::Context: one worker's half of the queue
+//!
+//! ## What this is
+//!
+//! The worker-local deques, the worker's index and a reference to the shared
+//! half. Exactly one worker owns each context.
+//!
+//! ## Why it exists
+//!
+//! `crossbeam_deque::Worker` is not safe to share, so it cannot live in
+//! `Share::Struct`. Giving each worker its own context means the deques are
+//! owned once and the index that stops self-stealing travels with them.
+//!
+//! ## What it refuses
+//!
+//! - A clone: the deques are owned, not shared, so a context is moved.
+//! - A steal from self: `Identifier` is checked before a peer is asked.
+//! - A second local set: the three deques are the three levels.
+//!
+//! Exports: `Struct`, one worker's ownership of its deques.
+
+use std::sync::Arc;
+
+use crossbeam_deque::{Injector, Steal, Stealer, Worker};
+use rand::RngExt;
+
+use super::Share;
+
+/// Everything one worker thread needs to run.
+pub struct Struct<TTask> {
+	/// The worker's index, used to avoid stealing from itself.
+	pub Identifier:usize,
+
+	/// The worker's own deques, in `High`, `Normal`, `Low` order.
+	pub Local:(Worker<TTask>, Worker<TTask>, Worker<TTask>),
+
+	/// The components shared by every worker.
+	pub Share:Arc<Share::Struct<TTask>>,
+}
+
+impl<TTask> Struct<TTask> {
+	/// Attempts to steal one task for a priority level.
+	///
+	/// Tries the global injector first, then a randomly chosen peer, so load
+	/// spreads without a contention hotspot.
+	///
+	/// ## Parameters
+	///
+	/// * `Injector` - The global injector for the target level.
+	/// * `Stealers` - The peer stealers for the target level.
+	/// * `Local` - This worker's deque for the target level.
+	///
+	/// ## Returns
+	///
+	/// A stolen task, or `None` when this level has no work.
+	pub fn Steal<'a>(
+		&self,
+
+		Injector:&'a Injector<TTask>,
+
+		Stealers:&'a [Stealer<TTask>],
+
+		Local:&'a Worker<TTask>,
+	) -> Option<TTask> {
+		// Move a batch into the local deque and take one task at once.
+		if let Steal::Success(Task) = Injector.steal_batch_and_pop(Local) {
+			return Some(Task);
+		}
+
+		let Count = Stealers.len();
+
+		if Count <= 1 {
+			// No peer exists, so there is nobody to steal from.
+			return None;
+		}
+
+		// Allocation-free random start, then walk every peer once.
+		let mut Rng = rand::rng();
+
+		let Start = Rng.random_range(0..Count);
+
+		for Step in 0..Count {
+			let Index = (Start + Step) % Count;
+
+			// Never steal from this worker's own deque.
+			if Index == self.Identifier {
+				continue;
+			}
+
+			if let Steal::Success(Task) =
+				Stealers[Index].steal_batch_and_pop(Local)
+			{
+				return Some(Task);
+			}
+		}
+
+		None
+	}
+}

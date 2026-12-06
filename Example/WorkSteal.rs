@@ -40,8 +40,8 @@ impl WorkerStealingQueue {
 
 			QueuesOther.shuffle(&mut rand::thread_rng());
 
-			for IdOther in QueuesOther {
-				let mut QueueOther = self.Queues[IdOther].lock().await;
+			for IDOther in QueuesOther {
+				let mut QueueOther = self.Queues[IDOther].lock().await;
 
 				if let Some(Action) = QueueOther.pop() {
 					return Some(Action);
@@ -55,7 +55,7 @@ impl WorkerStealingQueue {
 
 // Define a worker that implements the Worker trait
 struct StealingWorker {
-	Id:usize,
+	ID:usize,
 
 	Queue:Arc<WorkerStealingQueue>,
 }
@@ -69,7 +69,7 @@ impl Worker for StealingWorker {
 
 		Context:&Life,
 	) -> Result<(), Error> {
-		self.Queue.Assign(self.Id, Action).await;
+		self.Queue.Assign(self.ID, Action).await;
 
 		Ok(())
 	}
@@ -83,7 +83,7 @@ async fn worker_loop(
 	Running:Arc<Mutex<bool>>,
 ) {
 	while *Running.lock().await {
-		if let Some(Action) = Worker.Queue.Do(Worker.Id).await {
+		if let Some(Action) = Worker.Queue.Do(Worker.ID).await {
 			if let Err(_Error) = Action.Execute(&Life).await {
 				eprintln!("Error executing action: {:?}", _Error);
 			}
@@ -120,7 +120,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 	// Create workers
 	let Workers:Vec<Arc<StealingWorker>> = (0..Force)
-		.map(|Id| Arc::new(StealingWorker { Id, Queue:Queue.clone() }))
+		.map(|ID| Arc::new(StealingWorker { ID, Queue:Queue.clone() }))
 		.collect();
 
 	// Create a flag to control worker loops

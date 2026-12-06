@@ -9,47 +9,40 @@
 	unused_assignments
 )]
 
-//! # Echo: Work-Stealing Task Scheduler
+//! # Echo: the work-stealing task scheduler
 //!
-//! Echo keeps every CPU core busy. It uses a lock-free work-stealing queue
-//! (`crossbeam-deque`) so that idle threads automatically pick up tasks from
-//! busy ones. No central bottleneck, no wasted cores.
+//! ## What this is
 //!
-//! ## Why Echo Instead of `tokio::spawn`
+//! A priority-aware work-stealing pool for CPU-bound work. Every core stays
+//! busy because an idle worker steals from a busy one instead of waiting on
+//! a central queue.
 //!
-//! Tokio is great for I/O-bound work, but CPU-bound tasks (parsing, diffing,
-//! indexing) block the executor. Echo provides:
+//! ## Why it exists
 //!
-//! - **Priority levels**: UI-blocking tasks pre-empt background indexing
-//! - **Work stealing**: Idle workers take from busy workers' queues
-//! - **Structured shutdown**: Stop signals workers to exit; queued tasks are
-//!   not drained and there is no shutdown timeout (see `Scheduler::Stop` and
-//!   `Worker::Run`).
+//! `tokio::spawn` is built for I/O: a CPU-bound parse, diff or index blocks
+//! the executor every other task shares. Echo gives that work its own pool,
+//! its own priority order and its own shutdown, so a UI-blocking task
+//! pre-empts background indexing without starving either.
 //!
-//! ## Usage
+//! ## What it refuses
 //!
-//! ```rust,ignore
-//! use Echo::Scheduler::SchedulerBuilder;
-//! use Echo::Task::Priority;
+//! - A central bottleneck: submission goes to one injector per level and
+//!   each worker owns its own deques.
+//! - A drained shutdown: `Scheduler::Struct::Stop` signals the workers and
+//!   abandons a handle that will not stop; queued work is not run.
+//! - A second scheduler: `Scheduler::Struct` is the only pool.
 //!
-//! let Scheduler = SchedulerBuilder::new().Workers(4).Build();
-//! Scheduler.Submit(Priority::High, async { /* critical work */ });
-//! Scheduler.Submit(Priority::Low, async { /* background indexing */ });
-//! ```
+//! Schema index: the crate root declares its three modules.
 //!
-//! ## Modules
-//!
-//! - [`Scheduler`] - Builder and runtime for the worker pool
-//! - [`Queue`] - Lock-free work-stealing deque wrapper
-//! - [`Task`] - Task definition with priority levels
+//! - [`Queue`] - the work-stealing queue system
+//! - [`Scheduler`] - the worker pool and its builder
+//! - [`Task`] - one schedulable unit and its priority
 //!
 //! ## Links
 //!
 //! - [Repository](https://github.com/CodeEditorLand/Echo)
-//! - [Architecture](https://github.com/CodeEditorLand/Echo/blob/main/Documentation/GitHub/Architecture.md)
+//! - [Architecture](Documentation/GitHub/Architecture.md)
 
-// --- Crate Modules ---
-// Declares the main modules that constitute the library.
 pub mod Queue;
 
 pub mod Scheduler;
