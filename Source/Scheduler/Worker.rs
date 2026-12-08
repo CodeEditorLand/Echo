@@ -68,30 +68,38 @@ impl Struct {
 			// First, take from this worker's own deques.
 			let TaskOption = self.PopLocal();
 
-			if let Some(Task) = TaskOption {
-				trace!(
-					"[Worker {}] Executing local task with priority: {:?}.",
-					self.Context.Identifier, Task.Priority
-				);
+			match TaskOption {
+				Some(Task) => {
+					trace!(
+						"[Worker {}] Executing local task with priority: 						 {:?}.",
+						self.Context.Identifier, Task.Priority
+					);
 
-				Task.Operation.await;
+					Task.Operation.await;
 
-				continue;
+					continue;
+				},
+
+				None => {},
 			}
 
 			// Then try to steal from the rest of the pool.
 			let TaskOption = self.StealFromSystem();
 
-			if let Some(Task) = TaskOption {
-				trace!(
-					"[Worker {}] Executing stolen task with priority: {:?}.",
-					self.Context.Identifier, Task.Priority
-				);
+			match TaskOption {
+				Some(Task) => {
+					trace!(
+						"[Worker {}] Executing stolen task with priority: 						 {:?}.",
+						self.Context.Identifier, Task.Priority
+					);
 
-				Task.Operation.await;
-			} else {
-				// No work anywhere: yield to the OS before retrying.
-				sleep(Duration::from_millis(1)).await;
+					Task.Operation.await;
+				},
+
+				None => {
+					// No work anywhere: yield to the OS before retrying.
+					sleep(Duration::from_millis(1)).await;
+				},
 			}
 		}
 
