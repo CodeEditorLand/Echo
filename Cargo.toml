@@ -32,6 +32,7 @@ name = "Echo"
 path = "Source/Library.rs"
 
 [package]
+build = "Build.rs"
 autobenches = false
 autobins = false
 autoexamples = false
