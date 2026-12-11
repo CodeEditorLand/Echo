@@ -26,7 +26,7 @@
 		"@playform/build": "0.3.6",
 		"@types/dotenv": "8.2.3",
 		"miniflare": "4.20260730.0",
-		"wrangler": "4.171.0"
+		"wrangler": "4.171.1"
 	},
 	"publishConfig": {
 		"access": "public",
