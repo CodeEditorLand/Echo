@@ -102,14 +102,27 @@ impl<TTask:Prioritized::Trait<Kind = Priority::Enum>> Struct<TTask> {
 		});
 
 		// Give each worker its own deques and a reference to the shared
-		// half.
+		// half. The deques are consumed in order rather than removed from
+		// the front, so building a pool is linear in the worker count.
 		let mut Contexts = Vec::with_capacity(Count);
 
+		let mut High = High.into_iter();
+
+		let mut Normal = Normal.into_iter();
+
+		let mut Low = Low.into_iter();
+
 		for Identifier in 0..Count {
+			let (Some(High), Some(Normal), Some(Low)) =
+				(High.next(), Normal.next(), Low.next())
+			else {
+				break;
+			};
+
 			Contexts.push(Context::Struct {
 				Identifier,
 
-				Local:(High.remove(0), Normal.remove(0), Low.remove(0)),
+				Local:(High, Normal, Low),
 
 				Share:Share.clone(),
 			});
