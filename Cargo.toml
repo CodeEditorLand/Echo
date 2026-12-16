@@ -29,10 +29,10 @@ default = []
 [lib]
 crate-type = ["rlib"]
 name = "Echo"
-path = "Source/Library.rs"
+path = "Configuration/Source/Library.rs"
 
 [package]
-build = "Build.rs"
+build = "Configuration/Build.rs"
 autobenches = false
 autobins = false
 autoexamples = false
@@ -44,11 +44,11 @@ name = "Echo"
 publish = false
 repository = "https://github.com/CodeEditorLand/Echo"
 include = [
-	"Source/**/*",
+	"Configuration/Source/**/*",
 	"LICENSE",
 	"README.md",
 	"CHANGELOG.md",
-	"build.rs",
+	"Configuration/Build.rs",
 	"Cargo.toml",
 ]
 version = "0.0.1"
