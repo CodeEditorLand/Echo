@@ -48,3 +48,6 @@ pub mod Queue;
 pub mod Scheduler;
 
 pub mod Task;
+
+#[cfg(test)]
+mod Tests;
