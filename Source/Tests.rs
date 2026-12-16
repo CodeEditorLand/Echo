@@ -6,16 +6,13 @@
 //! idempotent.
 
 use std::sync::{
-	Arc, Mutex,
+	Arc,
+	Mutex,
 	atomic::{AtomicBool, Ordering},
 };
 
 use crate::{
-	Queue::{
-		Prioritized::Trait as _,
-		Priority,
-		StealingQueue,
-	},
+	Queue::{Prioritized::Trait as _, Priority, StealingQueue},
 	Scheduler,
 	Task,
 };
@@ -50,8 +47,7 @@ fn a_task_ranks_its_priority_into_the_queue_level() {
 
 #[test]
 fn the_queue_creates_one_context_per_worker() {
-	let (_Queue, Contexts) =
-		StealingQueue::Struct::<Task::Struct>::Create(3);
+	let (_Queue, Contexts) = StealingQueue::Struct::<Task::Struct>::Create(3);
 
 	assert_eq!(Contexts.len(), 3);
 
