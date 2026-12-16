@@ -12,7 +12,7 @@ use std::sync::{
 
 use crate::{
 	Queue::{
-		Prioritized,
+		Prioritized::Trait as _,
 		Priority,
 		StealingQueue,
 	},
