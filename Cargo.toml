@@ -31,6 +31,9 @@ crate-type = ["rlib"]
 name = "Echo"
 path = "Configuration/Source/Library.rs"
 
+[lints]
+workspace = true
+
 [package]
 build = "Configuration/Build.rs"
 autobenches = false
