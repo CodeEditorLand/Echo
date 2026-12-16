@@ -128,9 +128,7 @@ impl<TTask:Prioritized::Trait<Kind = Priority::Enum>> Struct<TTask> {
 			});
 		}
 
-		let Queue = Self { Share };
-
-		(Queue, Contexts)
+		(Self { Share }, Contexts)
 	}
 
 	/// Submits one task to the injector for its priority.
