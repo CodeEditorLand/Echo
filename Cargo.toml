@@ -1,4 +1,5 @@
 [build-dependencies]
+Backplane = { workspace = true }
 serde = { workspace = true }
 toml = { workspace = true }
 
