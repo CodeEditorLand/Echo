@@ -1,15 +1,3 @@
-#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
-#![allow(
-	non_snake_case,
-	non_camel_case_types,
-	non_upper_case_globals,
-	dead_code,
-	unused_imports,
-	unused_variables,
-	unused_assignments,
-	clippy::single_match
-)]
-
 //! # Echo: the work-stealing task scheduler
 //!
 //! ## What this is
@@ -43,6 +31,18 @@
 //!
 //! - [Repository](https://github.com/CodeEditorLand/Echo)
 //! - [Architecture](Documentation/GitHub/Architecture.md)
+
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+#![allow(
+	non_snake_case,
+	non_camel_case_types,
+	non_upper_case_globals,
+	dead_code,
+	unused_imports,
+	unused_variables,
+	unused_assignments,
+	clippy::single_match
+)]
 
 pub mod Assembly;
 
