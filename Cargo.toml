@@ -69,3 +69,7 @@ targets = [
 	"x86_64-apple-darwin",
 	"aarch64-apple-darwin",
 ]
+
+[[test]]
+name = "Assembly"
+path = "Test/Assembly.rs"
