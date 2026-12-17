@@ -15,7 +15,7 @@
 //! - A material whose Operation is outside its Division.
 //! - An assembly with an unnamed material or a duplicate key.
 
-use Backplane::{Backplane as Graph_Type, Connection, Edge, Node};
+use Backplane::Backplane as Graph_Type;
 use Materia::{Assembly as Declaration_Type, Catalogue::Division, Material};
 
 /// The materials Echo implements.
@@ -28,65 +28,29 @@ pub fn Materials() -> Vec<Material> {
 }
 
 /// The Division/Operation address of each material Echo implements.
-pub fn Addresses() -> Vec<String> {
-	Materials().iter().filter_map(|Each| Each.Address()).collect()
-}
+pub fn Addresses() -> Vec<String> { Materia::Addresses(&Materials()) }
 
 /// Echo's assembly over its materials.
 pub fn Declaration() -> Declaration_Type {
-	let mut Out = Declaration_Type::New("Echo");
-
-	for Each in Materials() {
-		Out.Material(&Each.Name);
-	}
-
-	Out.Require("clock").Provide("scheduler");
-
-	Out
+	Declaration_Type::From_Materials(
+		"Echo",
+		&Materials(),
+		&["clock"],
+		&["scheduler"],
+	)
 }
 
 /// Fold Echo's assembly into a backplane graph.
 pub fn Graph() -> Result<Graph_Type, String> {
-	let mut Nodes = vec![Node::Assembly("Echo".to_string())];
-
-	let mut Connections = Vec::new();
-
-	for Each in Materials() {
-		Each.Check()?;
-
-		Nodes.push(Node::Material(Each.Name.clone()));
-
-		Connections.push(Connection::New(
-			Node::Assembly("Echo".to_string()),
-			Edge::Uses,
-			Node::Material(Each.Name),
-		));
-	}
-
 	let Declaration = Declaration();
 
-	for Key in &Declaration.Requires {
-		Nodes.push(Node::Provider(Key.clone()));
-
-		Connections.push(Connection::New(
-			Node::Assembly("Echo".to_string()),
-			Edge::Requires,
-			Node::Provider(Key.clone()),
-		));
-	}
-
-	for Key in &Declaration.Provides {
-		Nodes.push(Node::Provider(Key.clone()));
-
-		Connections.push(Connection::New(
-			Node::Assembly("Echo".to_string()),
-			Edge::Provides,
-			Node::Provider(Key.clone()),
-		));
-	}
-
-	let Out = Graph_Type::Fold(Nodes, Connections)
-		.map_err(|Why| Why.Text())?;
+	let Out = Backplane::Assembly_Graph(
+		&Declaration.Name,
+		&Declaration.Materials,
+		&Declaration.Requires,
+		&Declaration.Provides,
+	)
+	.map_err(|Why| Why.Text())?;
 
 	Out.Validate()?;
 
