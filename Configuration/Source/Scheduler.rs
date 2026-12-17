@@ -50,8 +50,8 @@ pub mod Worker;
 /// that handle and continues shutting down. A single stuck worker must not
 /// block shutdown.
 ///
-/// Implementation detail: `STOP_TIMEOUT` is read only by `Stop`.
-const STOP_TIMEOUT:Duration = Duration::from_secs(5);
+/// Implementation detail: `StopTimeout` is read only by `Stop`.
+const StopTimeout:Duration = Duration::from_secs(5);
 
 /// A pool of workers over one work-stealing queue.
 pub struct Struct {
@@ -121,7 +121,7 @@ impl Struct {
 	///
 	/// ## Shutdown bound
 	///
-	/// Waits at most `STOP_TIMEOUT` per worker. A worker that does not stop
+	/// Waits at most `StopTimeout` per worker. A worker that does not stop
 	/// in time is warned about by pool index, its handle is dropped and the
 	/// remaining workers are still awaited. A join failure is warned about
 	/// and never panics or reaches the caller.
@@ -139,7 +139,7 @@ impl Struct {
 		let mut Abnormal = 0usize;
 
 		for (Index, Handle) in self.WorkerHandles.drain(..).enumerate() {
-			match timeout(STOP_TIMEOUT, Handle).await {
+			match timeout(StopTimeout, Handle).await {
 				// Clean exit, including a handle that had already finished.
 				Ok(Ok(())) => {},
 
@@ -173,7 +173,7 @@ impl Struct {
 					warn!(
 						"[Scheduler] Worker {} did not stop within {:?}; \
 						 abandoning its handle and continuing shutdown.",
-						Index, STOP_TIMEOUT
+						Index, StopTimeout
 					);
 				},
 			}
@@ -185,7 +185,7 @@ impl Struct {
 			warn!(
 				"[Scheduler] Stop finished with {} worker(s) still running \
 				 after the {:?} wait and {} worker(s) ending abnormally.",
-				Stragglers, STOP_TIMEOUT, Abnormal
+				Stragglers, StopTimeout, Abnormal
 			);
 		}
 	}
