@@ -25,6 +25,7 @@
 	unused_assignments
 )]
 
+use Backplane::Build::Build;
 use serde::Deserialize;
 
 #[derive(Deserialize)]
@@ -38,13 +39,21 @@ struct Package {
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-	println!("cargo:rerun-if-changed=Cargo.toml");
+	let mut Directives = Build::New();
+
+	Directives.Watch("Cargo.toml");
 
 	let Text = std::fs::read_to_string("Cargo.toml")?;
 
 	let Manifest = toml::from_str::<Manifest>(&Text)?;
 
-	println!("cargo:rustc-env=CARGO_PKG_VERSION={}", Manifest.package.version);
+	Directives.Set("CARGO_PKG_VERSION", &Manifest.package.version);
+
+	Directives.Validate()?;
+
+	for Line in Directives.Lines() {
+		println!("{Line}");
+	}
 
 	Ok(())
 }
