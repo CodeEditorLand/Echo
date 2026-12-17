@@ -4,6 +4,9 @@ serde = { workspace = true }
 toml = { workspace = true }
 
 [dependencies]
+Backplane = { workspace = true }
+Materia = { workspace = true }
+
 # async-trait = { workspace = true }
 # config = { workspace = true }
 # dashmap = { workspace = true }

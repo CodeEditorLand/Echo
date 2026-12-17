@@ -43,6 +43,8 @@
 //! - [Repository](https://github.com/CodeEditorLand/Echo)
 //! - [Architecture](Documentation/GitHub/Architecture.md)
 
+pub mod Assembly;
+
 pub mod Queue;
 
 pub mod Scheduler;
