@@ -1,9 +1,14 @@
-//! Tests for the Echo queue and scheduler.
+//! # Echo::Test: tests for the Echo queue and scheduler
 //!
-//! Each test pins one ordering or one refusal the crate promises: a task's
-//! rank maps to its deque, the highest priority runs first, a submitted task
-//! runs, a zero worker count still yields a usable pool, and `Stop` is
-//! idempotent.
+//! ## What this is
+//!
+//! Each test pins one ordering or one refusal the crate promises: a task's rank
+//! maps to its deque, the highest priority runs first, a submitted task runs, a
+//! zero worker count still yields a usable pool, and `Stop` is idempotent.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: an assertion failure fails the test.
 
 use std::sync::{
 	Arc,
