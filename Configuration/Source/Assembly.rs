@@ -17,11 +17,16 @@
 
 Backplane::Element_Assembly! {
 	Name: "Echo",
+
 	Materials: [
 		("Task", Motion, "Enqueue", "job", "task"),
+
 		("Queue", Motion, "Schedule", "task", "task"),
+
 		("Scheduler", Motion, "Invoke", "task", "unit")
 	],
+
 	Requires: ["clock"],
+
 	Provides: ["scheduler"],
 }

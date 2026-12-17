@@ -31,7 +31,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 	Backplane::Environment::Package_Boilerplate(&mut Directives)?;
 
-
 	Directives.Emit()?;
 
 	Ok(())
