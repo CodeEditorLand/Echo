@@ -1,11 +1,11 @@
 [build-dependencies]
-Backplane = { workspace = true }
+Connective = { workspace = true }
 serde = { workspace = true }
 toml = { workspace = true }
 
 [dependencies]
-Backplane = { workspace = true }
-Materia = { workspace = true }
+Connective = { workspace = true }
+Composite = { workspace = true }
 
 # async-trait = { workspace = true }
 # config = { workspace = true }
