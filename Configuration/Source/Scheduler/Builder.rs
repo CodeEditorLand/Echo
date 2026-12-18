@@ -100,7 +100,7 @@ impl Struct {
 		// that link Echo (today: Mountain). No-op when capture is off.
 		let WorkerCount = format!("{}", self.Count);
 
-		CommonLibrary::Telemetry::Capture::Event::Fn(
+		Common::Telemetry::Capture::Event::Fn(
 			"land:echo:scheduler:start",
 			Some(vec![("worker_count", WorkerCount.as_str())]),
 		);
