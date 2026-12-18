@@ -25,7 +25,7 @@ use std::sync::{
 };
 
 use log::trace;
-use tokio::time::{Duration, sleep};
+use tokio::time::{Duration, timeout};
 
 use crate::{Queue::StealingQueue::Context, Task};
 
@@ -76,7 +76,7 @@ impl Struct {
 						self.Context.Identifier, Task.Priority
 					);
 
-					Task.Operation.await;
+					crate::Scheduler::RunInside(Task.Operation).await;
 
 					continue;
 				},
@@ -95,12 +95,19 @@ impl Struct {
 						self.Context.Identifier, Task.Priority
 					);
 
-					Task.Operation.await;
+					crate::Scheduler::RunInside(Task.Operation).await;
 				},
 
 				None => {
-					// No work anywhere: yield to the OS before retrying.
-					sleep(Duration::from_millis(1)).await;
+					// No work anywhere: wait for a submission (or poll again
+					// shortly). Polling every millisecond woke every idle
+					// worker 1000 times a second and added up to a
+					// millisecond of latency to the next task.
+					let _ = timeout(
+						Duration::from_millis(5),
+						self.Context.Share.Wake.notified(),
+					)
+					.await;
 				},
 			}
 		}

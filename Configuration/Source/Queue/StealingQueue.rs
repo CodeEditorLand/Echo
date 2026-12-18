@@ -99,6 +99,8 @@ impl<TTask:Prioritized::Trait<Kind = Priority::Enum>> Struct<TTask> {
 			Injector:(Injector::new(), Injector::new(), Injector::new()),
 
 			Stealer:(StealerHigh, StealerNormal, StealerLow),
+
+			Wake:tokio::sync::Notify::new(),
 		});
 
 		// Give each worker its own deques and a reference to the shared
@@ -146,5 +148,7 @@ impl<TTask:Prioritized::Trait<Kind = Priority::Enum>> Struct<TTask> {
 
 			Priority::Enum::Low => self.Share.Injector.2.push(Task),
 		}
+
+		self.Share.Wake.notify_one();
 	}
 }

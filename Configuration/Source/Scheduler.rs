@@ -46,6 +46,21 @@ pub mod Concurrency;
 
 pub mod Worker;
 
+tokio::task_local! {
+	// Set while a task runs on an Echo worker. A handler that awaits another
+	// effect (`RunTime::Run`) must not submit it to the same bounded pool:
+	// every worker may be occupied by a parent awaiting a child.
+	static InsideWorker:();
+}
+
+/// True when the current task is executing on an Echo worker.
+pub fn InWorker() -> bool { InsideWorker.try_with(|_| ()).is_ok() }
+
+/// Run `Future` with the worker marker set.
+pub(crate) async fn RunInside<F:Future>(Future:F) -> F::Output {
+	InsideWorker.scope((), Future).await
+}
+
 /// Maximum time `Stop` waits for one worker handle before it warns, drops
 /// that handle and continues shutting down. A single stuck worker must not
 /// block shutdown.

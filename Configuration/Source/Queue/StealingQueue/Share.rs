@@ -20,6 +20,7 @@
 //! Exports: `Struct`, the shared half of the queue.
 
 use crossbeam_deque::{Injector, Stealer};
+use tokio::sync::Notify;
 
 /// The components of the queue that every thread may read.
 pub struct Struct<TTask> {
@@ -29,4 +30,8 @@ pub struct Struct<TTask> {
 
 	/// One stealer per worker per level, in the same order.
 	pub Stealer:(Vec<Stealer<TTask>>, Vec<Stealer<TTask>>, Vec<Stealer<TTask>>),
+
+	/// Wakes one idle worker when a task is submitted. Without it idle
+	/// workers polled every millisecond.
+	pub Wake:Notify,
 }
