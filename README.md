@@ -1,56 +1,61 @@
+# **Echo**
+
 <table>
 	<tr>
-		<td align="left" valign="middle">
-			<h3 align="left">
-				Echo&#x2001;📣
-			</h3>
+		<td>
+			<a href="https://GitHub.Com/CodeEditorLand/Echo" target="_blank">
+				<picture>
+					<source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/github/last-commit/CodeEditorLand/Echo?label=Update&color=black&labelColor=black&logoColor=white&logoWidth=0" />
+					<source media="(prefers-color-scheme: light)" srcset="https://img.shields.io/github/last-commit/CodeEditorLand/Echo?label=Update&color=white&labelColor=white&logoColor=black&logoWidth=0" />
+					<img src="https://img.shields.io/github/last-commit/CodeEditorLand/Echo?label=Update&color=black&labelColor=black&logoColor=white&logoWidth=0" alt="Update" title="Update" />
+				</picture>
+			</a>
+			<br />
+			<a href="https://GitHub.Com/CodeEditorLand/Echo" target="_blank">
+				<picture>
+					<source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/github/issues/CodeEditorLand/Echo?label=Issue&color=black&labelColor=black&logoColor=white&logoWidth=0" />
+					<source media="(prefers-color-scheme: light)" srcset="https://img.shields.io/github/issues/CodeEditorLand/Echo?label=Issue&color=white&labelColor=white&logoColor=black&logoWidth=0" />
+					<img src="https://img.shields.io/github/issues/CodeEditorLand/Echo?label=Issue&color=black&labelColor=black&logoColor=white&logoWidth=0" alt="Issue" title="Issue" />
+				</picture>
+			</a>
 		</td>
-		<td align="left" valign="middle">
-			<h3 align="left">
-				+
-			</h3>
-		</td>
-		<td align="left" valign="middle">
-			<h3 align="left">
-				<a href="https://editor.land" target="_blank">
-					<picture>
-						<source media="(prefers-color-scheme: dark)" srcset="https://editor.land/Dark/Image/GitHub/Land.svg" />
-						<source media="(prefers-color-scheme: light)" srcset="https://editor.land/Image/GitHub/Land.svg" />
-						<img width="28" alt="Land Logo" src="https://editor.land/Image/GitHub/Land.svg" />
-					</picture>
-				</a>
-			</h3>
-		</td>
-		<td align="left" valign="middle">
-			<h3 align="left">
-				<a href="https://editor.land" target="_blank">
-					Land&#x2001;🏞️
-				</a>
-			</h3>
+		<td>
+			<a href="https://github.com/CodeEditorLand/Echo" target="_blank">
+				<picture>
+					<source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/github/stars/CodeEditorLand/Echo?style=flat&label=Star&logo=github&color=black&labelColor=black&logoColor=white&logoWidth=0" />
+					<source media="(prefers-color-scheme: light)" srcset="https://img.shields.io/github/stars/CodeEditorLand/Echo?style=flat&label=Star&logo=github&color=white&labelColor=white&logoColor=black&logoWidth=0" />
+					<img src="https://img.shields.io/github/stars/CodeEditorLand/Echo?style=flat&label=Star&logo=github&color=black&labelColor=black&logoColor=white&logoWidth=0" alt="Star" title="Star" />
+				</picture>
+			</a>
+			<br />
+			<a href="https://GitHub.Com/CodeEditorLand/Echo" target="_blank">
+				<picture>
+					<source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/github/downloads/CodeEditorLand/Echo/total?label=Download&color=black&labelColor=black&logoColor=white&logoWidth=0" />
+					<source media="(prefers-color-scheme: light)" srcset="https://img.shields.io/github/downloads/CodeEditorLand/Echo/total?label=Download&color=white&labelColor=white&logoColor=black&logoWidth=0" />
+					<img src="https://img.shields.io/github/downloads/CodeEditorLand/Echo/total?label=Download&color=black&labelColor=black&logoColor=white&logoWidth=0" alt="Download" title="Download" />
+				</picture>
+			</a>
 		</td>
 	</tr>
 </table>
 
----
-
-# **Echo**
-
-A Resilient, High-Performance Task Scheduler for Rust
+The Resilient, High-Performance Task Scheduler for `Land` 📣
 
 > **`tokio::spawn` gives you fire-and-forget concurrency - no priority, no
 > backpressure, no structured shutdown. CPU-bound work blocks the executor,
 > starving latency-sensitive tasks. A task scheduler without priority awareness
 > means a background file-index can stall a keystroke.**
->
-> _"Every CPU core stays busy. High-priority tasks always pre-empt background
-> work. Workers finish the task in flight; queued tasks are not drained and
-> there is no shutdown timeout."_
+
+_"Every CPU core stays busy. High-priority tasks always pre-empt background
+work. Workers finish the task in flight; queued work is not drained and a worker
+that will not stop is abandoned after a five-second bound."_
 
 [![License: CC0-1.0](https://img.shields.io/badge/License-CC0_1.0-lightgrey.svg)](https://github.com/CodeEditorLand/Echo/tree/Current/LICENSE)
 [<img src="https://editor.land/Image/Rust.svg" width="14" alt="Rust" />](https://www.rust-lang.org/)
 [![Crates.io](https://img.shields.io/crates/v/Echo.svg)](https://crates.io/crates/Echo)
 [<img src="https://editor.land/Image/Rust.svg" width="14" alt="Rust" />](https://www.rust-lang.org/)
 [![Rust Version](https://img.shields.io/badge/Rust-1.95.0+-orange.svg)](https://www.rust-lang.org/)
+[![Edition](https://img.shields.io/badge/Edition-2024-blue.svg)](https://doc.rust-lang.org/edition-guide/rust-2024/index.html)
 [![Tokio Version](https://img.shields.io/badge/Tokio-v1-blue.svg)](https://tokio.rs/)
 [![Crossbeam Version](https://img.shields.io/badge/Crossbeam-blueviolet.svg)](https://github.com/crossbeam-rs/crossbeam)
 
@@ -61,75 +66,99 @@ A Resilient, High-Performance Task Scheduler for Rust
 ## Overview 📋
 
 **Echo** is a task scheduler for `Rust` that decides which work runs when - and
-on which CPU core. It's the execution engine that `Mountain` ⛰️ uses to run
+on which CPU core. It is the execution engine `Mountain` ⛰️ uses to run
 everything from processing keystrokes to indexing files in the background.
 
 The standard `tokio::spawn` is fine for network I/O, but CPU-heavy work -
 parsing, diffing, indexing - can block the executor and stall everything else.
 Echo solves this with three mechanisms:
 
-- **Priorities** - Tasks like UI responses and keystroke processing run at
-  `High` priority, always jumping ahead of background work like file indexing or
-  syntax analysis.
+- **Priorities** - Tasks carry `High`, `Normal` or `Low`
+  (`Task::Priority::Enum`). UI responses and keystroke processing run at `High`
+  and always jump ahead of background work like file indexing or syntax
+  analysis.
 - **Work-stealing** - If one worker is busy and another is idle, the idle one
-  pulls tasks from the busy one's queue. No core sits idle while work is
+  pulls a batch from the busy one's queue. No core sits idle while work is
   waiting.
-- **Structured shutdown** - When the application shuts down, Echo signals its
-  workers to stop. A worker finishes the task it is currently running, but Echo
-  does not drain queued tasks and there is no shutdown timeout (see
-  `Scheduler::Stop` and `Worker::Run` in `Source/Scheduler/`).
+- **Structured shutdown** - `Scheduler::Struct::Stop` signals every worker and
+  waits at most five seconds per worker handle. A worker that does not stop is
+  warned about by index and its handle is dropped; join errors are warned about,
+  never propagated; `Stop` is idempotent; `Drop` signals the workers when the
+  pool was never stopped. Queued work is not drained.
 
-Echo is designed as two layers. A generic `Queue` module handles the core
-work-stealing logic (usable in any project). A `Scheduler` layer on top adds
-priority ordering, worker management, and a builder API for configuration.
+Echo is two layers. A generic `Queue` module owns the work-stealing logic
+(usable in any project); a `Scheduler` layer on top owns priority ordering,
+worker management, the builder API and the in-worker marker that keeps nested
+submissions from deadlocking the pool.
 
 ---
 
 ## Key Features 📣
 
-**Work-Stealing Scheduler** - Implements a priority-aware work-stealing
-algorithm using `crossbeam-deque` to efficiently distribute tasks across a pool
-of worker threads. Idle workers automatically steal from busy peers' local
-deques and the global injector queue, ensuring no core sits idle while work is
-available.
+**Work-Stealing Scheduler** - A priority-aware work-stealing pool built on
+`crossbeam-deque`. Each worker owns three local FIFO deques (`High`, `Normal`,
+`Low`) and one `Stealer` per peer per level; idle workers pull from the global
+injector first and then from a randomly chosen peer, so no core sits idle while
+work is available.
 
-**Task Prioritization** - Supports submitting tasks with `High`, `Normal`, or
-`Low` priority levels. High-priority tasks are always dequeued first from local
-and global deques, ensuring that latency-sensitive operations respond
-immediately while background work yields gracefully.
+**Task Prioritization** - `Task::Priority::Enum` is a closed, ordered set
+(`High`, `Normal`, `Low`). A task implements `Queue::Prioritized::Trait::Rank`,
+which names the deque it belongs in; the queue never compares two tasks by
+value. High-priority work is dequeued first from the local deques, from the
+injector and from a stolen batch.
 
-**Fluent Builder API** - The `SchedulerBuilder` provides a clean, chainable
-configuration interface. It defaults to the number of logical CPU cores with a
-minimum of two workers, and supports explicit worker count overrides and named
-queue configuration for future extensibility.
+**Fluent Builder API** - `Scheduler::Builder::Struct` is the only way to
+configure a pool before it exists: `Create` defaults to
+`num_cpus::get().max(2)`, `WithWorkerCount` refuses `0` and falls back to the
+same default, `WithQueue` records a named-queue limit
+(`Scheduler::Concurrency::Enum::Limit` or `Unlimited`, reserved for future use),
+and `Build` is the one call that starts the workers.
 
-**Graceful Shutdown** - The `Stop()` method signals all worker threads to
-terminate and waits for each to complete its current task before joining. An
-automatic `Drop` guard ensures workers are signaled to stop even if the
-scheduler is dropped without an explicit shutdown call.
+**Bounded Graceful Shutdown** - `Stop` is idempotent: the first call swaps the
+pool flag and drains the handles, a second call logs and returns. Each handle is
+awaited under `StopTimeout` (five seconds); a straggler is warned about by pool
+index and its handle dropped so shutdown continues. Cancelled or panicked
+workers are warned about and never unwrapped into the caller. `Drop` signals the
+workers if `Stop` was never called. Queued work is not drained.
 
-**Lock-Free Performance** - All queue operations use `crossbeam-deque`'s
-lock-free primitives. New tasks submitted from outside a worker go into a shared
-global queue. Each worker pulls from its own local queue (fast, cache-friendly),
-steals from peers' queues when idle, and falls back to the global queue as a
-last resort. No mutex, no contention.
+**Lock-Free Performance** - Every queue operation uses `crossbeam-deque`'s
+lock-free primitives. Submission goes to the global injector for the task's
+level; each worker pops from its own local deque (fast, cache-friendly), steals
+a batch when idle, and falls back to the injector last. No mutex, no contention.
 
-**Decoupled Queue Library** - The generic `Queue` module provides the core
-work-stealing logic as a standalone library, independent of any specific
-scheduler implementation. The `StealingQueue<TTask>` accepts any type
-implementing the `Prioritized` trait, making it reusable across projects.
+**Idle Wake, Not Polling** - An idle worker waits on `tokio::sync::Notify`
+(`Queue::StealingQueue::Share::Struct::Wake`) with a five-millisecond timeout,
+woken by the next submission. Idle workers no longer wake every millisecond.
+
+**Decoupled Queue Library** - `Queue::StealingQueue::Struct<TTask>` is generic
+over any `TTask: Queue::Prioritized::Trait<Kind = Queue::Priority::Enum>`, so
+the queue is usable outside the pool. `StealingQueue::Struct::Create(Count)`
+builds the shared half plus one `Context::Struct` per worker, which is moved -
+never cloned - into exactly one worker.
+
+**In-Worker Marker** - `Scheduler::InWorker()` reports whether the current task
+is running on an Echo worker (a task-local set by `Scheduler::RunInside`).
+`Mountain`'s `RunTime/Execute/Run.rs` checks it and awaits a child effect inline
+instead of submitting it back into the same bounded pool, which would deadlock
+when every worker is a parent waiting on a child.
+
+**Start Telemetry** - `Builder::Struct::Build` emits one
+`Common::Telemetry::Capture::Event::Fn("land:echo:scheduler:start", worker_count)`
+per built pool, so the Boot dashboard can track worker-pool size across
+processes that link Echo. No-op when capture is off.
 
 ---
 
 ## Core Architecture Principles 🏗️
 
-| Principle                  | Description                                                                                                                                                                             | Key Components                                                      |
-| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| **Work Stealing**          | Use lock-free data structures (`crossbeam-deque`) with random victim selection to keep all cores productive. Idle workers pull from peer local deques and the global injector queue.    | `Queue::StealingQueue`, `Scheduler::Worker`                         |
-| **Priority Scheduling**    | Three priority tiers (`High`, `Normal`, `Low`) determine deque ordering. The `Prioritized` trait decouples priority assignment from the queue implementation.                           | `Task::Priority`, `Queue::StealingQueue::Prioritized`               |
-| **Structured Concurrency** | Manage all asynchronous operations within a supervised pool of workers with explicit startup and graceful shutdown. The `Drop` guard guarantees clean teardown.                         | `Scheduler::Scheduler`, `Scheduler::SchedulerBuilder`               |
-| **Decoupling**             | Separate the generic queueing logic from the application-specific scheduler. The scheduler uses the queue to run tasks; the queue knows nothing about `Tokio` workers or `Mountain` ⛰️. | `Queue::StealingQueue<TTask>`, `Task::Task`, `Scheduler::Scheduler` |
-| **Composability**          | A simple `Submit` API accepts any `Future<Output = ()> + Send`, making it easy to integrate with any asynchronous `Rust` codebase.                                                      | `Task::Task`, `Scheduler::Scheduler::Submit`                        |
+| Principle                  | Description                                                                                                                                                                             | Key Components                                                                      |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| **Work Stealing**          | Lock-free `crossbeam-deque` structures with random victim selection keep every core productive. Idle workers pull from the global injector and then from a peer's local deques.         | `Queue::StealingQueue::Struct`, `Scheduler::Worker::Struct`                         |
+| **Priority Scheduling**    | Three closed priority tiers (`High`, `Normal`, `Low`) index three deques. `Queue::Prioritized::Trait` decouples rank assignment from the queue implementation.                          | `Task::Priority::Enum`, `Queue::Prioritized::Trait`                                 |
+| **Structured Concurrency** | A supervised pool with explicit startup (`Build`) and bounded shutdown (`Stop`, five seconds per worker, idempotent, `Drop` signals). The pool owns its queue and its handles together. | `Scheduler::Struct`, `Scheduler::Builder::Struct`                                   |
+| **Decoupling**             | The generic queue knows nothing about `Tokio` workers or `Mountain` ⛰️; the scheduler owns the pool and the concrete task type.                                                         | `Queue::StealingQueue::Struct<TTask>`, `Task::Struct`, `Scheduler::Struct`          |
+| **Composability**          | `Submit` accepts any `Future<Output = ()> + Send + 'static`, making the pool easy to integrate with any asynchronous `Rust` codebase.                                                   | `Task::Struct`, `Scheduler::Struct::Submit`                                         |
+| **Explicit Refusal**       | A zero worker count, a fourth priority level, a drained shutdown, a shared local deque and a propagated join error are each refused or warned about by name instead of guessed at.      | `Scheduler::Builder::Struct`, `Scheduler::Struct`, `StealingQueue::Context::Struct` |
 
 ---
 
@@ -142,68 +171,85 @@ graph LR
     classDef echo     fill:#fffde0,stroke:#f0b429,stroke-width:2px,color:#4a3500;
     classDef worker   fill:#ffe0f0,stroke:#c0396a,stroke-width:1px,color:#4a0020;
 
-    subgraph COMMON["Common　🧑🏻‍🏭 - Abstract Core"]
-        ActionEffect["ActionEffect ⚡ operation as value"]:::common
-        Prioritized["Prioritized trait 🏷️ High / Normal / Low"]:::common
+    subgraph COMMON["Common 🧩 - Shared Foundation"]
+        Telemetry["Telemetry::Capture::Event 📡 land:echo:scheduler:start"]:::common
     end
 
-    subgraph MOUNTAIN["Mountain ⛰️ - Application Logic"]
-        Track["Track/ 🎯 Request Dispatcher"]:::mountain
-        AppRunTime["ApplicationRunTime ⏱️ runtime executor"]:::mountain
-        MountainEnv["Environment/ Providers 🔧 concrete service impls"]:::mountain
-        Track --> AppRunTime
+    subgraph MOUNTAIN["Mountain ⛰️ - Application Logic"]
+        RunTime["RunTime/Execute/Run.rs ⏱️ ActionEffect executor"]:::mountain
+        Env["Environment/ Providers 🔧 concrete service impls"]:::mountain
     end
 
-    subgraph ECHO["Echo 📣 - Work-Stealing Scheduler"]
+    subgraph ECHO["Echo 📣 - Work-Stealing Scheduler"]
         direction TB
         subgraph SCHEDULER["Scheduler/"]
-            SchedBuilder["SchedulerBuilder.rs ⚙️ fluent config, defaults to num_cpus"]:::echo
-            SchedCore["Scheduler.rs 🎛️ Submit API + graceful Stop"]:::echo
-            Workers["Worker.rs 🏃 Tokio threads, steal-on-idle"]:::worker
-            SchedBuilder --> SchedCore
-            SchedCore --> Workers
+            Builder["Builder.rs ⚙️ fluent config, defaults to num_cpus"]:::echo
+            Concurrency["Concurrency.rs 📐 Limit / Unlimited"]:::echo
+            Core["Scheduler.rs 🎛️ Submit, Stop, InWorker"]:::echo
+            Workers["Worker.rs 🏃 Tokio task per worker, steal-on-idle"]:::worker
+            Builder --> Core
+            Builder -.records.-> Concurrency
+            Core --> Workers
         end
         subgraph QUEUE["Queue/"]
-            StealQ["StealingQueue.rs 🔒 crossbeam-deque, lock-free"]:::echo
+            StealQ["StealingQueue.rs 🔒 crossbeam-deque, lock-free"]:::echo
+            Share["StealingQueue/Share.rs 📣 injectors, stealers, Notify"]:::echo
+            Context["StealingQueue/Context.rs 🧵 per-worker deques"]:::echo
+            Prioritized["Prioritized.rs 🏷️ Trait::Rank"]:::echo
+            StealQ --- Share
+            Share --- Context
         end
         subgraph TASK["Task/"]
-            TaskDef["Task.rs + Priority.rs 📦 Future wrapper + priority level"]:::echo
+            TaskDef["Task.rs + Priority.rs + Operation.rs 📦 future + rank"]:::echo
         end
 
         Workers -- steals from --> StealQ
-        SchedCore -- enqueues --> StealQ
+        Core -- enqueues --> StealQ
         TaskDef -.implements.-> Prioritized
     end
 
-    AppRunTime -- creates Future from --> ActionEffect
-    AppRunTime -- Submit Future --> SchedCore
-    Workers -- executes using --> MountainEnv
+    RunTime -- creates Future from ActionEffect --> Core
+    Builder -- emits --> Telemetry
+    Workers -- executes using --> Env
+    RunTime -. checks InWorker before Submit .-> Core
 ```
 
 **Connection paths:**
 
-| Path                    | Protocol                   | Use Case                                                                      |
-| ----------------------- | -------------------------- | ----------------------------------------------------------------------------- |
-| `Mountain` ⛰️ → Echo 📣 | `Submit(Future, Priority)` | Dispatch `ActionEffect`-derived futures to the worker pool                    |
-| Worker → Peer Worker    | `crossbeam-deque` steal    | Idle workers pull tasks from busy workers' local deques                       |
-| Worker → Injector Queue | `crossbeam-deque` steal    | Workers fall back to the global injector when local and peer deques are empty |
-| Anything → Echo         | `Submit(Future, Priority)` | Any application code can submit any `Future<Output = ()> + Send`              |
+| Path                    | Protocol / Mechanism             | Use Case                                                                         |
+| ----------------------- | -------------------------------- | -------------------------------------------------------------------------------- |
+| `Mountain` ⛰️ → Echo 📣 | `Submit(Future, Priority::Enum)` | Dispatch `ActionEffect`-derived futures to the worker pool at `Normal` priority  |
+| Worker → Peer Worker    | `crossbeam-deque` steal          | Idle workers pull a batch from a peer's local deques, skipping themselves        |
+| Worker → Injector Queue | `crossbeam-deque` steal          | Workers fall back to the global injector when local and peer deques are empty    |
+| Worker → `Share::Wake`  | `tokio::sync::Notify`            | Idle workers sleep until a submission wakes one, with a five-millisecond timeout |
+| Anything → Echo         | `Submit(Future, Priority::Enum)` | Any caller can submit any `Future<Output = ()> + Send + 'static`                 |
+| Echo → Common           | `Telemetry::Capture::Event::Fn`  | One `land:echo:scheduler:start` event per built pool, with `worker_count`        |
 
 ---
 
 ## Key Components 🧩
 
-| Component         | Path                                   | Description                                                               |
-| ----------------- | -------------------------------------- | ------------------------------------------------------------------------- |
-| Library Entry     | `Source/Library.rs`                    | Crate root, declares all modules with doc comments                        |
-| Scheduler         | `Source/Scheduler/Scheduler.rs`        | Main runtime: `Submit`, `Stop`, worker pool lifecycle                     |
-| Scheduler Builder | `Source/Scheduler/SchedulerBuilder.rs` | Fluent builder: worker count, queue configuration, defaults to `num_cpus` |
-| Worker            | `Source/Scheduler/Worker.rs`           | Per-thread execution loop with steal-on-idle logic                        |
-| StealingQueue     | `Source/Queue/StealingQueue.rs`        | Generic lock-free work-stealing queue wrapping `crossbeam-deque`          |
-| Queue Module      | `Source/Queue/mod.rs`                  | Module declaration for the Queue subsystem                                |
-| Task              | `Source/Task/Task.rs`                  | Schedulable unit: boxed `Future` + priority metadata                      |
-| Priority          | `Source/Task/Priority.rs`              | `High`, `Normal`, `Low` priority enum                                     |
-| Task Module       | `Source/Task/mod.rs`                   | Module declaration for the Task subsystem                                 |
+| Component         | Path                                                  | Description                                                                                                                 |
+| ----------------- | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Library Entry     | `Configuration/Source/Library.rs`                     | Crate root (`rlib`): declares `Assembly`, `Queue`, `Scheduler`, `Task` and the `#[cfg(test)]` test module                   |
+| Assembly          | `Configuration/Source/Assembly.rs`                    | `Composite::Assembly`: materials `Task`, `Queue`, `Scheduler`; requires `clock`, provides `scheduler`                       |
+| Scheduler         | `Configuration/Source/Scheduler.rs`                   | `Scheduler::Struct`: `Submit`, `Stop` (five-second per-worker bound, idempotent), `Drop`, `InWorker()`, `RunInside`         |
+| Scheduler Builder | `Configuration/Source/Scheduler/Builder.rs`           | `Scheduler::Builder::Struct`: `Create`, `WithWorkerCount`, `WithQueue`, `Build` (emits start telemetry)                     |
+| Concurrency       | `Configuration/Source/Scheduler/Concurrency.rs`       | `Scheduler::Concurrency::Enum`: `Limit(usize)` or `Unlimited`, the per-name queue answer                                    |
+| Worker            | `Configuration/Source/Scheduler/Worker.rs`            | `Scheduler::Worker::Struct`: local pop, batch steal, `Share::Wake` wait with five-millisecond timeout                       |
+| Queue             | `Configuration/Source/Queue.rs`                       | Module index for `Prioritized`, `Priority` and `StealingQueue`                                                              |
+| Prioritized       | `Configuration/Source/Queue/Prioritized.rs`           | `Queue::Prioritized::Trait`: associated `Kind` and `Rank(&self) -> Kind`                                                    |
+| Queue Priority    | `Configuration/Source/Queue/Priority.rs`              | `Queue::Priority::Enum`: the three deques (`High`, `Normal`, `Low`)                                                         |
+| StealingQueue     | `Configuration/Source/Queue/StealingQueue.rs`         | `Queue::StealingQueue::Struct<TTask>`: `Create(Count)` returns the handle plus one context per worker; `Submit`             |
+| Context           | `Configuration/Source/Queue/StealingQueue/Context.rs` | `StealingQueue::Context::Struct`: worker index, three local deques, shared half; moved, never cloned                        |
+| Share             | `Configuration/Source/Queue/StealingQueue/Share.rs`   | `StealingQueue::Share::Struct`: three injectors, three stealer sets, `Wake: Notify`                                         |
+| Task              | `Configuration/Source/Task.rs`                        | `Task::Struct`: `Operation` + `Priority`; implements `Prioritized::Trait`                                                   |
+| Operation         | `Configuration/Source/Task/Operation.rs`              | `Task::Operation::Type`: `Pin<Box<dyn Future<Output = ()> + Send>>`                                                         |
+| Task Priority     | `Configuration/Source/Task/Priority.rs`               | `Task::Priority::Enum`: `High`, `Normal`, `Low`, ordered                                                                    |
+| Tests             | `Configuration/Source/Test.rs`                        | Unit tests: rank maps to deque, highest priority first, submitted task runs, zero count yields a pool, `Stop` is idempotent |
+| Build Script      | `Configuration/Build.rs`                              | Bakes `CARGO_PKG_VERSION` through `Connective::Environment::Package_Boilerplate`                                            |
+| Element Card      | `Source/Template.rs`                                  | The `Land/Element/README.md` index card: emoji `📣` plus repository link                                                    |
+| Assembly Test     | `Test/Assembly.rs`                                    | `Connective::Element_Assembly_Test!(Echo, "Echo")` - the assembly graph must fold and validate                              |
 
 ---
 
@@ -211,46 +257,67 @@ graph LR
 
 ```text
 Element/Echo/
+├── Configuration/
+│   ├── Build.rs                    # Bake CARGO_PKG_VERSION from Cargo.toml
+│   └── Source/                     # Echo crate root (rlib), path = Configuration/Source/Library.rs
+│       ├── Library.rs              # Module index: Assembly, Queue, Scheduler, Task, Test
+│       ├── Assembly.rs             # Composite::Assembly: Task, Queue, Scheduler
+│       ├── Scheduler.rs            # Scheduler::Struct: Submit, Stop, Drop, InWorker, RunInside
+│       ├── Scheduler/
+│       │   ├── Builder.rs          # Scheduler::Builder::Struct: fluent configuration
+│       │   ├── Concurrency.rs      # Scheduler::Concurrency::Enum: Limit / Unlimited
+│       │   └── Worker.rs           # Scheduler::Worker::Struct: steal loop, Notify wait
+│       ├── Queue.rs                # Module index: Prioritized, Priority, StealingQueue
+│       ├── Queue/
+│       │   ├── Prioritized.rs      # Queue::Prioritized::Trait: Kind + Rank
+│       │   ├── Priority.rs         # Queue::Priority::Enum: High / Normal / Low deques
+│       │   ├── StealingQueue.rs    # Queue::StealingQueue::Struct: Create + Submit
+│       │   └── StealingQueue/
+│       │       ├── Context.rs      # StealingQueue::Context::Struct: per-worker deques
+│       │       └── Share.rs        # StealingQueue::Share::Struct: injectors, stealers, Wake
+│       ├── Task.rs                 # Task::Struct: Operation + Priority
+│       ├── Task/
+│       │   ├── Operation.rs        # Task::Operation::Type: boxed pinned future
+│       │   └── Priority.rs         # Task::Priority::Enum: High / Normal / Low
+│       └── Test.rs                 # Unit tests for the queue and scheduler
 ├── Source/
-│   ├── Library.rs              # Crate root (rlib), module declarations
-│   ├── Queue/                  # Generic work-stealing queue library
-│   │   ├── mod.rs              # Module re-exports
-│   │   └── StealingQueue.rs    # Lock-free, priority-aware stealing deque
-│   ├── Scheduler/              # Scheduler runtime and worker pool
-│   │   ├── mod.rs              # Module re-exports
-│   │   ├── Scheduler.rs        # Main scheduler: Submit + Stop lifecycle
-│   │   ├── SchedulerBuilder.rs # Fluent builder with worker count config
-│   │   └── Worker.rs           # Per-thread Tokio worker with steal loop
-│   └── Task/                   # Task definition and priority
-│       ├── mod.rs              # Module re-exports
-│       ├── Task.rs             # Schedulable unit (Future + Priority)
-│       └── Priority.rs         # High / Normal / Low enum
-└── Documentation/
-    └── GitHub/
-        ├── Architecture.md     # Internal module structure and data flow
-        └── DeepDive.md         # In-depth technical details
+│   └── Template.rs                 # Element index card (emoji + repository link)
+├── Test/
+│   └── Assembly.rs                 # Element assembly declaration test
+├── Documentation/
+│   └── GitHub/
+│       ├── Architecture.md         # Internal module structure and data flow
+│       └── DeepDive.md             # In-depth technical details
+├── Cargo.toml
+└── README.md
 ```
 
 ---
 
 ## In the Land Project 🔌
 
-Echo serves as the core execution engine for `Mountain` ⛰️, the native
-`Rust`/`Tauri` backend of the Land Code Editor. It integrates seamlessly with
-the `ActionEffect` pattern from the `Common` 🧑🏻‍🏭 crate, executing composed
-asynchronous workflows across a priority-aware worker pool.
+**Echo** is the execution engine of the **Land** Code Editor. `Mountain` ⛰️, the
+native `Rust`/`Tauri` backend, submits `ActionEffect`-derived futures to the
+scheduler and awaits a oneshot reply; Echo distributes that work across its
+workers by priority while the `Environment` provider implementations supply the
+concrete capabilities. High-priority UI operations - keystroke processing,
+command execution, diagnostics - pre-empt background work like file indexing and
+syntax analysis.
 
-The `Mountain` runtime submits futures derived from `ActionEffect` values to the
-Echo scheduler, which distributes them across its workers alongside the concrete
-`Environment` provider implementations. High-priority UI operations - keystroke
-processing, command execution, diagnostics - always pre-empt background work
-like file indexing and syntax analysis.
+Echo sits alongside **Common** 🧩 (shared abstract foundation and telemetry
+capture), **Rest** 🌊 (bundler and server pipeline), **Cocoon** 🦋 (extension
+host) and **Air** 🪁 (background daemon). It is the only Element that owns a
+worker pool; every other Element either submits to it or runs on the caller's
+`Tokio` runtime.
 
-| Layer           | Role                                       | Integration with Echo                                          |
-| --------------- | ------------------------------------------ | -------------------------------------------------------------- |
-| **Mountain** ⛰️ | Application backend (`Tauri` native shell) | Submits `ActionEffect`-derived futures to Echo                 |
-| **Echo** 📣     | Work-stealing task scheduler               | Distributes work across `Tokio` workers with priority ordering |
-| **Common** 🧑🏻‍🏭   | Abstract traits and shared types           | Provides `Prioritized` trait and `ActionEffect` pattern        |
+### Integration 🔗
+
+| Consumer                | How Echo is Used                                                                                                                                                                                                  |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Mountain** ⛰️         | `RunTime/Execute/Run.rs` submits an `Action::Struct` at `Task::Priority::Enum::Normal` and awaits the oneshot reply; checks `Echo::Scheduler::InWorker()` and runs a child effect inline instead of re-submitting |
+| **Common** 🧩           | Supplies shared types and `Common::Telemetry::Capture::Event::Fn`, which `Builder::Struct::Build` calls for `land:echo:scheduler:start`; `ActionEffect` is a Common/Mountain pattern, not an Echo type            |
+| **Any `Tokio` runtime** | Echo spawns its workers with `tokio::spawn`, so it runs inside any `Tokio`-based `Rust` application without its own runtime                                                                                       |
+| **Maintain** 📚         | Collects `Source/Template.rs` through `Grammar::Template!` to write the Element index card                                                                                                                        |
 
 ---
 
@@ -258,57 +325,73 @@ like file indexing and syntax analysis.
 
 ### Prerequisites 📦
 
-- **Rust** 1.95.0 or later (edition 2024)
-- A `Tokio` runtime (Echo uses `tokio` internally)
+- **Rust** 1.95.0 or later (edition 2024; the workspace pins a nightly toolchain
+  with `rustfmt`, `clippy` and `rust-src`)
+- A `Tokio` runtime with the time driver enabled (Echo uses `tokio::spawn` and
+  `tokio::time::timeout`)
 
-### Installation 📦
+### Build 📦
 
-Add Echo to your project via the Land workspace:
-
-```toml
-[dependencies]
-Echo = { git = "https://github.com/CodeEditorLand/Echo.git", branch = "Current" }
+```bash
+cd Element/Echo
+cargo build -p Echo
 ```
 
-The crate depends on `tokio`, `crossbeam-deque`, `rand`, `log`, `num_cpus`, and
-`Common` from the Land workspace. All dependencies are resolved through the
-workspace `Cargo.toml` configuration.
+### Test 🧪
+
+```bash
+# Run the unit tests (Configuration/Source/Test.rs)
+cargo test -p Echo
+
+# Run the Element assembly declaration test
+cargo test -p Echo --test Assembly
+
+# Run with logging
+RUST_LOG=debug cargo test
+```
 
 ### Usage 🚀
 
-First, create and start the scheduler when your application initializes. The
-builder defaults to the number of logical CPU cores, with a minimum of two
-workers to ensure work-stealing is viable:
+Create the scheduler when the application initializes. The builder defaults to
+`num_cpus::get().max(2)` workers so work-stealing is always viable:
 
 ```rust
 use std::sync::Arc;
-use Echo::Scheduler::SchedulerBuilder;
-use Echo::Task::Priority;
+use Echo::{Scheduler::Builder, Task::Priority};
 
-let Scheduler = Arc::new(SchedulerBuilder::Create().WithWorkerCount(8).Build());
+let Scheduler = Arc::new(Builder::Struct::Create().WithWorkerCount(8).Build());
 ```
 
-Submit asynchronous tasks from anywhere in your application using the scheduler
-instance. Tasks are queued by priority and executed by the next available
-worker:
+Submit asynchronous tasks from anywhere. Tasks are queued by priority and run by
+the next free worker:
 
 ```rust
-let MyTask = async {
-    println!("This is running on an Echo worker thread!");
-    // ... perform some work ...
-};
+Scheduler.Submit(
+    async {
+        println!("This is running on an Echo worker thread!");
+        // ... perform some work ...
+    },
+    Priority::Enum::Normal,
+);
 
-// Submit the task with a desired priority
-Scheduler.Submit(MyTask, Priority::Normal);
-
-// Another example with high priority
-Scheduler.Submit(async { /* critical work */ }, Priority::High);
+// High-priority work jumps ahead of background tasks
+Scheduler.Submit(async { /* critical work */ }, Priority::Enum::High);
 ```
 
-Before your application exits, ensure a clean shutdown of all worker threads.
-The `Stop()` method signals workers to stop and waits for in-flight tasks to
-complete; it does not drain queued tasks and there is no shutdown timeout (see
-`Scheduler::Stop` and `Worker::Run` in `Source/Scheduler/`):
+Inside a task that is already on a worker, check the marker before submitting a
+child effect to the same pool:
+
+```rust
+use Echo::Scheduler;
+
+if Scheduler::InWorker() {
+    // Already on a worker: await the child inline instead of submitting it.
+}
+```
+
+Shut down before the application exits. `Stop` is idempotent, waits at most five
+seconds per worker, warns about a straggler and drops its handle, and never
+propagates a join error. It does not drain queued tasks:
 
 ```rust
 // Note: Arc::try_unwrap requires the Arc to have only one strong reference.
@@ -319,14 +402,16 @@ if let Ok(mut Scheduler) = Arc::try_unwrap(Scheduler) {
 
 ### Key Dependencies 🧩
 
-| Crate             | Purpose                                                                                                                           |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `tokio`           | Async runtime powering worker threads                                                                                             |
-| `crossbeam-deque` | Lock-free work-stealing double-ended queue primitives                                                                             |
-| `rand`            | Random victim selection for work-stealing                                                                                         |
-| `num_cpus`        | Default worker count detection                                                                                                    |
-| `log`             | Structured logging for scheduler and worker lifecycle                                                                             |
-| `Common` 🧑🏻‍🏭       | Shared traits (`Prioritized`) and `ActionEffect` pattern; also provides the `CaptureEvent` telemetry hook used on scheduler start |
+| Crate             | Purpose                                                                                                           |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `tokio`           | Async runtime powering worker tasks; `Notify` for idle wake and `timeout` for the shutdown bound                  |
+| `crossbeam-deque` | Lock-free `Injector`, `Worker` and `Stealer` primitives for the three priority levels                             |
+| `rand`            | Random victim selection when a worker steals from a peer                                                          |
+| `num_cpus`        | Default worker count (`num_cpus::get().max(2)`)                                                                   |
+| `log`             | Structured logging for scheduler and worker lifecycle, including straggler and join-error warnings                |
+| `Common` 🧩       | Shared workspace types and `Telemetry::Capture::Event::Fn` for the scheduler start event                          |
+| `Connective`      | `Element_Assembly!` for `Configuration/Source/Assembly.rs` and `Package_Boilerplate` for `Configuration/Build.rs` |
+| `Composite`       | The `Composite::Assembly` model the assembly declaration folds into                                               |
 
 ---
 
@@ -335,12 +420,14 @@ if let Ok(mut Scheduler) = Arc::try_unwrap(Scheduler) {
 As a pure library crate, Echo provides architectural guarantees rather than
 runtime enforcement:
 
-| Layer                   | Mechanism                                                                                            |
-| ----------------------- | ---------------------------------------------------------------------------------------------------- |
-| **Safe Rust**           | No unsafe code - all operations go through safe `Rust` abstractions                                  |
-| **Structured shutdown** | The `Drop` guard ensures worker threads are signaled to stop, preventing orphaned tasks              |
-| **Bounded concurrency** | Worker pool size is configurable and capped, preventing unbounded resource consumption               |
-| **Decoupled design**    | The `Queue` module is generic and independent; a compromised task cannot corrupt the scheduler state |
+| Layer                   | Mechanism                                                                                                                                                  |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Safe Rust**           | No `unsafe` code - every queue, worker and shutdown path goes through safe `Rust` abstractions                                                             |
+| **Bounded shutdown**    | `Stop` waits at most `StopTimeout` (five seconds) per worker, warns about a straggler and drops its handle; join errors are warned about, never propagated |
+| **Idempotent stop**     | A second `Stop` logs and returns; `Drop` signals the workers if `Stop` was never called, so no worker outlives the pool                                    |
+| **Bounded concurrency** | Worker count is configurable and `WithWorkerCount(0)` is refused and replaced by `num_cpus::get().max(2)`, so a pool always has at least two workers       |
+| **Decoupled design**    | The `Queue` module is generic and independent; a task cannot name a deque that disagrees with its priority                                                 |
+| **No work drain**       | Queued tasks are abandoned at shutdown rather than run after the caller has gone away                                                                      |
 
 ---
 
@@ -348,35 +435,36 @@ runtime enforcement:
 
 Echo is designed to be compatible with:
 
-| Target                  | Integration                                                                              |
-| ----------------------- | ---------------------------------------------------------------------------------------- |
-| **Mountain** ⛰️         | Primary consumer - submits `ActionEffect`-derived futures via `Submit(Future, Priority)` |
-| **Common** 🧑🏻‍🏭           | Implements `Prioritized` trait and accepts `ActionEffect`-compatible futures             |
-| **Any `Tokio` runtime** | Echo uses `Tokio` internally and integrates with any `Tokio`-based `Rust` application    |
+| Target                  | Integration                                                                                                                                            |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Mountain** ⛰️         | Primary consumer - submits `ActionEffect`-derived futures via `Submit(Future, Priority::Enum)` and checks `Scheduler::InWorker()` before child effects |
+| **Common** 🧩           | Shared types and `Telemetry::Capture::Event`; `ActionEffect` is a Common/Mountain pattern, not part of Echo                                            |
+| **Any `Tokio` runtime** | Echo spawns workers with `tokio::spawn` and integrates with any `Tokio`-based `Rust` application                                                       |
 
 ---
 
 ## API Reference 📖
 
+- **[Rust API Documentation](https://rust.documentation.echo.editor.land/)** 📖
 - [Architecture](https://github.com/CodeEditorLand/Echo/tree/Current/Documentation/GitHub/Architecture.md) -
   work-stealing mechanism, priority system and configuration
-
-- **[Rust API Documentation](https://rust.documentation.echo.editor.land/)** 📖
 
 ---
 
 ## Related Documentation 📖
 
+- [Deep Dive](https://github.com/CodeEditorLand/Echo/tree/Current/Documentation/GitHub/DeepDive.md) -
+  in-depth technical details of the work-stealing algorithm
+- [Land Documentation](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/README.md) -
+  complete documentation index
+- [CHANGELOG](https://github.com/CodeEditorLand/Echo/tree/Current/CHANGELOG.md) -
+  version history
+- **Mountain** ⛰️ - primary consumer, native `Tauri` desktop shell -
+  [GitHub](https://github.com/CodeEditorLand/Mountain)
+- **Common** 🧩 - shared abstract foundation and telemetry -
+  [GitHub](https://github.com/CodeEditorLand/Common)
 - [Architecture Overview](https://Editor.Land/Doc/architecture) - Land system
   architecture
-- [Deep Dive](Documentation/GitHub/DeepDive.md) - In-depth technical details of
-  the work-stealing algorithm
-- [Land Documentation](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/README.md) -
-  Complete documentation index
-- [`Mountain`](https://github.com/CodeEditorLand/Mountain) ⛰️ - Primary consumer
-  of Echo, native `Tauri` desktop shell
-- [`Common`](https://github.com/CodeEditorLand/Common) 🧑🏻‍🏭 - Abstract traits and
-  `ActionEffect` system
 - [Why Rust](https://Editor.Land/Doc/why-rust)
 - [Contribution Guide](https://github.com/CodeEditorLand/Echo/tree/Current/CONTRIBUTING.md)
 
