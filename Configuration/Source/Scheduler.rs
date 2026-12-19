@@ -114,7 +114,7 @@ impl Struct {
 			WorkerHandles.push(WorkerHandle);
 		}
 
-		Self { Queue, WorkerHandles, IsRunning }
+		Self { IsRunning, Queue, WorkerHandles }
 	}
 
 	/// Submits one task to the pool's queue.

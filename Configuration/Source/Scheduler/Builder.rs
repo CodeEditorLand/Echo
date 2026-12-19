@@ -44,7 +44,7 @@ impl Struct {
 	pub fn Create() -> Self {
 		let Default = num_cpus::get().max(2);
 
-		Self { Count:Default, Configuration:HashMap::new() }
+		Self { Configuration:HashMap::new(), Count:Default }
 	}
 
 	/// Sets the number of workers to spawn.
