@@ -1,23 +1,16 @@
 //! # Queue::Prioritized: what the queue needs to order a task
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The one method the queue calls on a task: `Rank`, which names the deque
-//! the task belongs in, and the associated `Kind` that spells the rank.
+//! - `Trait::Kind: PartialEq + Eq + Copy`: the rank type an implementor states.
+//! - `Rank(&self) -> Self::Kind`: returns the rank that picks a deque.
+//! - `MUST NOT` compare tasks by value: the queue reads a rank and never orders
+//!   two tasks itself.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The queue is generic over the task, so it cannot know the task's own
-//! priority type. This trait is the seam: any type that can state a rank is
-//! a type the queue can hold.
-//!
-//! ## What it refuses
-//!
-//! - An ordering: the queue never compares two tasks by value, it reads a rank
-//!   and picks a deque.
-//! - A default rank: every implementor states its own `Kind`.
-//!
-//! Exports: `Trait`, the rank seam.
+//! - No default rank: every implementor states its own `Kind` (mechanism: trait
+//!   requires the associated type).
 
 /// A type the queue can place in a priority deque.
 pub trait Trait {

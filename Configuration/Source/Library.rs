@@ -1,27 +1,22 @@
 //! # Echo: the work-stealing task scheduler
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A priority-aware work-stealing pool for CPU-bound work. Every core stays
-//! busy because an idle worker steals from a busy one instead of waiting on
-//! a central queue.
+//! - Declares `Assembly`, `Queue`, `Scheduler` and `Task`, plus the `cfg(test)`
+//!   `Test` module.
+//! - `MUST` carry the crate-root lint allows for PascalCase identifiers and the
+//!   single-match style.
+//! - `MUST NOT` route submissions through one central queue: submission goes to
+//!   one injector per priority level and each worker owns its own deques.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `tokio::spawn` is built for I/O: a CPU-bound parse, diff or index blocks
-//! the executor every other task shares. Echo gives that work its own pool,
-//! its own priority order and its own shutdown, so a UI-blocking task
-//! pre-empts background indexing without starving either.
+//! - Nothing at this level: declaration file; `Scheduler::Struct` owns the pool
+//!   and `Queue` owns the work-stealing queue system.
+//! - Queued work is not drained on shutdown: `Scheduler::Struct::Stop` signals
+//!   the workers and abandons a handle that will not stop.
 //!
-//! ## What it refuses
-//!
-//! - A central bottleneck: submission goes to one injector per level and each
-//!   worker owns its own deques.
-//! - A drained shutdown: `Scheduler::Struct::Stop` signals the workers and
-//!   abandons a handle that will not stop; queued work is not run.
-//! - A second scheduler: `Scheduler::Struct` is the only pool.
-//!
-//! Schema index: the crate root declares its three modules.
+//! Schema index: the crate root declares its modules.
 //!
 //! - [`Queue`] - the work-stealing queue system
 //! - [`Scheduler`] - the worker pool and its builder

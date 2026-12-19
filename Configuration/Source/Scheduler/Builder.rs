@@ -1,24 +1,24 @@
 //! # Scheduler::Builder: how a pool is configured
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The fluent builder for a pool: the worker count, the named-queue limits
-//! and the one call that starts the workers.
+//! - `Create() -> Self` and `Default() -> Self`: a builder whose count is
+//!   `num_cpus::get().max(2)`.
+//! - `WithWorkerCount(Count: usize) -> Self`: sets the worker count; a count of
+//!   `0` is replaced by the logical CPU count, at least two.
+//! - `WithQueue(Name: &str, Limit: Concurrency::Enum) -> Self`: records a
+//!   named-queue limit.
+//! - `Build(self) -> super::Struct`: emits the `land:echo:scheduler:start`
+//!   telemetry event and starts the pool.
+//! - Refuses a zero worker count when `WithWorkerCount` runs (mechanism: `if`
+//!   fallback to `num_cpus::get().max(2)`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A pool is configured before it exists, so the knobs must live outside it.
-//! Keeping the defaults here means `Create` receives a decided value and
-//! never guesses a worker count.
-//!
-//! ## What it refuses
-//!
-//! - A zero count: `WithWorkerCount` refuses `0` and falls back to the logical
-//!   CPU count, so a pool always has at least two workers.
-//! - A started pool without a build: only `Build` calls `Create`.
-//! - A second default site: `Default` states the same rule as `Create`.
-//!
-//! Exports: `Struct`, the builder.
+//! - The recorded named-queue limits are reserved for future use; `Build`
+//!   passes them to `Scheduler::Struct::Create`, which ignores them.
+//! - `MUST NOT` start a pool except through `Build`:
+//!   `Scheduler::Struct::Create` is crate-private.
 
 use std::collections::HashMap;
 
@@ -49,7 +49,8 @@ impl Struct {
 
 	/// Sets the number of workers to spawn.
 	///
-	/// A count of `0` is refused and replaced by the logical CPU count.
+	/// A count of `0` is refused and replaced by the logical CPU count, at
+	/// least two.
 	///
 	/// ## Parameters
 	///
@@ -91,13 +92,17 @@ impl Struct {
 
 	/// Builds the pool and starts its workers.
 	///
+	/// # Panics
+	///
+	/// Panics when called outside a Tokio runtime, because the pool spawns
+	/// its workers with `tokio::spawn`.
+	///
 	/// ## Returns
 	///
 	/// A running `Scheduler::Struct`.
 	pub fn Build(self) -> super::Struct {
-		// Telemetry: emit one `land:echo:scheduler:start` per built pool so
-		// the Boot dashboard can track worker-pool size across processes
-		// that link Echo (today: Mountain). No-op when capture is off.
+		// Telemetry: emit one `land:echo:scheduler:start` event per built
+		// pool with its worker count; a no-op when telemetry is disabled.
 		let WorkerCount = format!("{}", self.Count);
 
 		Common::Telemetry::Capture::Event::Fn(

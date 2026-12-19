@@ -1,23 +1,14 @@
 //! # Queue::StealingQueue::Share: the half every thread reads
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! One injector and one set of stealers per priority level, held behind one
-//! `Arc` so every worker reads the same queues.
+//! - `Struct { Injector, Stealer, Wake }`: one injector and one stealer list
+//!   per priority level, plus the `Notify` that wakes an idle worker.
+//! - `MUST` keep the three tuples positional in `High`, `Normal`, `Low` order.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A worker must accept submissions from any thread and steal from any peer,
-//! so the injectors and stealers must outlive every worker and be reachable
-//! from each of them. One value behind one `Arc` is that lifetime.
-//!
-//! ## What it refuses
-//!
-//! - A local deque: the deques that are not safe to share live in `Context`,
-//!   never here.
-//! - A fourth level: the three tuples are positional and fixed length.
-//!
-//! Exports: `Struct`, the shared half of the queue.
+//! - Holds no local deque: the worker-owned deques live in `Context::Struct`.
 
 use crossbeam_deque::{Injector, Stealer};
 use tokio::sync::Notify;
@@ -31,7 +22,7 @@ pub struct Struct<TTask> {
 	/// One stealer per worker per level, in the same order.
 	pub Stealer:(Vec<Stealer<TTask>>, Vec<Stealer<TTask>>, Vec<Stealer<TTask>>),
 
-	/// Wakes one idle worker when a task is submitted. Without it idle
-	/// workers polled every millisecond.
+	/// Wakes one idle worker when a task is submitted, so an idle worker
+	/// starts the next task without waiting for the poll timeout.
 	pub Wake:Notify,
 }

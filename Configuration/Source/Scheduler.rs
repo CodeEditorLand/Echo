@@ -1,27 +1,27 @@
 //! # Scheduler: the worker pool
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The pool itself: one queue, one handle per worker and one flag that tells
-//! every worker to stop. `Submit` is the only way in, `Stop` the only way
-//! out.
+//! - `Submit<F>(&self, Operation: F, Priority: Task::Priority::Enum)`: wraps
+//!   the future in `Task::Struct` and submits it to the pool's queue.
+//! - `Stop(&mut self)`: signals every worker, waits at most `StopTimeout` (5 s)
+//!   per handle, warns about stragglers and abnormal exits and drops any handle
+//!   that timed out.
+//! - `InWorker() -> bool`: true while the current task runs on an Echo worker
+//!   (mechanism: `tokio::task_local!`).
+//! - `MUST NOT` propagate a worker join failure or panic during `Stop`; it is
+//!   logged and counted.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Callers need to hand CPU-bound work to a pool and forget it. Holding the
-//! queue and the handles together means the pool cannot be dropped while a
-//! worker still reads its flag, and shutdown has exactly one owner.
-//!
-//! ## What it refuses
-//!
-//! - A second pool: `Scheduler::Struct` is the only one; a worker is only its
-//!   member.
-//! - A drained shutdown: `Stop` signals the workers and abandons a handle that
-//!   will not stop; queued work is not run.
-//! - An unwrapped join error: a cancelled or panicked worker is warned about,
-//!   never propagated.
-//!
-//! Exports: `Struct`, the pool; its relations are the child modules.
+//! - Shutdown is not a drain: queued work that no worker picked up is not run.
+//! - `Stop` is idempotent: a second call sees the flag already false and
+//!   returns.
+//! - Named-queue concurrency limits are accepted and stored but not enforced by
+//!   the pool.
+//! - Dropping the pool without `Stop` only flips the flag and warns; it does
+//!   not await the workers.
+//! - `Create` is crate-private; `Builder::Struct::Build` is the only caller.
 
 use std::{
 	collections::HashMap,
@@ -47,9 +47,9 @@ pub mod Concurrency;
 pub mod Worker;
 
 tokio::task_local! {
-	// Set while a task runs on an Echo worker. A handler that awaits another
-	// effect (`RunTime::Run`) must not submit it to the same bounded pool:
-	// every worker may be occupied by a parent awaiting a child.
+	// Set while a task runs on an Echo worker so `InWorker` can report it. A
+	// task that awaits another effect must not submit it to the same bounded
+	// pool: every worker may be occupied by a parent awaiting a child.
 	static InsideWorker:();
 }
 
@@ -89,6 +89,11 @@ impl Struct {
 	///
 	/// * `WorkerCount` - Number of workers to spawn.
 	/// * `_Configuration` - Named-queue limits, reserved for future use.
+	///
+	/// # Panics
+	///
+	/// Panics when called outside a Tokio runtime, because each worker is
+	/// started with `tokio::spawn`.
 	pub(crate) fn Create(
 		WorkerCount:usize,
 

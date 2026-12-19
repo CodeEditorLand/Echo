@@ -1,23 +1,21 @@
 //! # Queue::StealingQueue::Context: one worker's half of the queue
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The worker-local deques, the worker's index and a reference to the shared
-//! half. Exactly one worker owns each context.
+//! - `Struct { Identifier, Local, Share }`: one worker's index, its three local
+//!   deques in `High`, `Normal`, `Low` order and a reference to the shared
+//!   half.
+//! - `Steal(Injector, Stealers, Local) -> Option<TTask>`: tries the injector,
+//!   then peers from a random start, skipping the worker's own index.
+//! - `MUST NOT` steal from self: `Identifier` is compared before a peer is
+//!   asked (mechanism: `if` on the index).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `crossbeam_deque::Worker` is not safe to share, so it cannot live in
-//! `Share::Struct`. Giving each worker its own context means the deques are
-//! owned once and the index that stops self-stealing travels with them.
-//!
-//! ## What it refuses
-//!
-//! - A clone: the deques are owned, not shared, so a context is moved.
-//! - A steal from self: `Identifier` is checked before a peer is asked.
-//! - A second local set: the three deques are the three levels.
-//!
-//! Exports: `Struct`, one worker's ownership of its deques.
+//! - With one worker (`Stealers.len() <= 1`) there is no peer to steal from and
+//!   `Steal` returns `None` after the injector.
+//! - `crossbeam_deque::Worker` is not shareable: the deques are owned and the
+//!   context is moved, never cloned.
 
 use std::sync::Arc;
 
@@ -41,8 +39,9 @@ pub struct Struct<TTask> {
 impl<TTask> Struct<TTask> {
 	/// Attempts to steal one task for a priority level.
 	///
-	/// Tries the global injector first, then a randomly chosen peer, so load
-	/// spreads without a contention hotspot.
+	/// Tries the global injector first, then walks every peer once from a
+	/// random start (skipping this worker's own deque), so load spreads
+	/// without a contention hotspot.
 	///
 	/// ## Parameters
 	///

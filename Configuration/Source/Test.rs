@@ -1,14 +1,18 @@
 //! # Echo::Test: tests for the Echo queue and scheduler
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Each test pins one ordering or one refusal the crate promises: a task's rank
-//! maps to its deque, the highest priority runs first, a submitted task runs, a
-//! zero worker count still yields a usable pool, and `Stop` is idempotent.
+//! - `MUST` pin the crate's ordering and refusal promises: a task's rank maps
+//!   to its deque, `High` runs before `Normal` before `Low`, a submitted task
+//!   runs, a zero worker count still yields a usable pool, and `Stop` is
+//!   idempotent.
+//! - Refuses a regression when an assertion fails or `Wait` times out
+//!   (mechanism: `assert_eq!` and a bounded `panic!`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: an assertion failure fails the test.
+//! - `Wait` polls every 5 ms for at most 400 rounds (2 s); a slower machine
+//!   fails the test rather than hanging.
 
 use std::sync::{
 	Arc,

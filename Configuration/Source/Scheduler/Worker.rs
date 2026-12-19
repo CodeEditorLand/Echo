@@ -1,23 +1,21 @@
 //! # Scheduler::Worker: one thread of the pool
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The loop that runs on one thread: take a local task, else steal one, else
-//! yield briefly, until the pool's flag says stop.
+//! - `Create(Context: Context::Struct<Task::Struct>, IsRunning:
+//!   Arc<AtomicBool>) -> Self`: binds one worker to its context and the pool's
+//!   stop flag.
+//! - `Run(self)`: loops while `IsRunning` is true, preferring local deques
+//!   (`High`, `Normal`, `Low`), then stealing from the injectors in the same
+//!   order, then awaiting `Share.Wake` for at most 5 ms.
+//! - `MUST NOT` busy-spin when the pool is empty: an idle worker waits on
+//!   `Wake` with a 5 ms timeout.
+//! - `MUST` exit the loop without panicking when `IsRunning` turns false.
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The pool must not care which worker runs which task, so each worker owns
-//! its context and finds its own work. Keeping the loop here means the pool
-//! only starts and stops workers; it never schedules.
-//!
-//! ## What it refuses
-//!
-//! - A busy spin: an empty pool sleeps one millisecond before retrying.
-//! - A panic on shutdown: the loop reads the flag and returns.
-//! - A second steal order: `High`, then `Normal`, then `Low`, in one place.
-//!
-//! Exports: `Struct`, one worker's loop.
+//! - Work is cooperative: a task that never yields blocks its worker.
+//! - The steal order is fixed here: `High`, then `Normal`, then `Low`.
 
 use std::sync::{
 	Arc,
@@ -59,8 +57,9 @@ impl Struct {
 
 	/// Runs tasks until the pool's flag says stop.
 	///
-	/// Prefers the local deques, then steals, then sleeps briefly. The loop
-	/// exits when `IsRunning` turns false, which `Stop` or a drop does.
+	/// Prefers the local deques, then steals, then waits up to 5 ms on
+	/// `Share.Wake` before checking again. The loop exits when `IsRunning`
+	/// turns false, which `Stop` or a drop does.
 	pub async fn Run(self) {
 		trace!("[Worker {}] Starting run loop.", self.Context.Identifier);
 
@@ -99,10 +98,8 @@ impl Struct {
 				},
 
 				None => {
-					// No work anywhere: wait for a submission (or poll again
-					// shortly). Polling every millisecond woke every idle
-					// worker 1000 times a second and added up to a
-					// millisecond of latency to the next task.
+					// No work anywhere: wait for a submission, or re-poll
+					// after 5 ms if the notification was missed.
 					let _ = timeout(
 						Duration::from_millis(5),
 						self.Context.Share.Wake.notified(),

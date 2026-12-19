@@ -1,23 +1,16 @@
 //! # Task::Operation: the future a worker awaits
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The one alias every task stores: a future that yields nothing, is safe to
-//! send between threads and owns everything it captures.
+//! - `Type = Pin<Box<dyn Future<Output = ()> + Send>>`: the one shape every
+//!   task stores.
+//! - `MUST NOT` yield a value or borrow its caller (mechanism: `Future<Output =
+//!   ()>` plus the `'static` trait-object default).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! A worker must hold a task it did not create, so the future must be boxed
-//! and pinned at the submission site. Spelling the alias once means every
-//! task carries the same shape and no worker sees a second one.
-//!
-//! ## What it refuses
-//!
-//! - An output: a task is run for its effect; it reports nothing.
-//! - A borrow: `'static` is required, so a task outlives no caller.
-//! - A local future: `Send` is required, so it can cross workers.
-//!
-//! Exports: `Type`, the boxed operation.
+//! - The alias enforces no pinning policy beyond `Pin<Box<..>>`; the future is
+//!   pinned at the submission site.
 
 use std::{future::Future, pin::Pin};
 

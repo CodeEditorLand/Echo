@@ -1,31 +1,24 @@
 //! # Scheduler::Concurrency: how many tasks a named queue may run
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The two answers a named queue can give: at most `Limit` tasks, or any
-//! number at all.
+//! - `Enum { Limit(usize), Unlimited }`: the closed set of answers a named
+//!   queue can carry.
+//! - `MUST NOT` admit a third answer (mechanism: type).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `Builder::Struct::WithQueue` records a limit per name, and the pool
-//! receives the map. A closed enum means the map cannot hold a spelling the
-//! pool does not understand.
-//!
-//! ## What it refuses
-//!
-//! - A third answer: the set is closed.
-//! - A zero limit: `Limit(0)` would starve the queue, so the caller states a
-//!   positive count.
-//! - A parsed spelling: the value is carried, never rendered.
-//!
-//! Exports: `Enum`, one named queue's limit.
+//! - Declaration only: the scheduler does not read or enforce `Limit`, and
+//!   `Limit(0)` is not rejected here.
+//! - Carries a value, never a parsed or rendered spelling.
 
-/// The concurrency allowed for one named queue.
+/// The concurrency limit recorded for one named queue.
 #[derive(Debug, Clone, Copy)]
 pub enum Enum {
-	/// At most this many tasks run at once.
+	/// Requested cap on concurrently running tasks; the scheduler does not
+	/// enforce it yet.
 	Limit(usize),
 
-	/// Any number of tasks may run.
+	/// No concurrency cap requested; the scheduler does not enforce it yet.
 	Unlimited,
 }

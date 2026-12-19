@@ -1,27 +1,22 @@
 //! # Queue::StealingQueue: the queue a caller submits to
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The shared handle over the queue system: three injectors, three sets of
-//! stealers, and the two operations a caller needs - build the system and
-//! submit one task.
+//! - `Create(Count: usize) -> (Self, Vec<Context::Struct<TTask>>)`: builds one
+//!   injector and one set of stealers per priority level and one `Context` per
+//!   worker, in index order.
+//! - `Submit(&self, Task: TTask) -> ()`: pushes `<Task>` to the injector its
+//!   `Rank` names and notifies one idle worker.
+//! - `MUST` place every accepted task in exactly one injector.
+//! - `MUST NOT` let the caller choose a deque: the target follows `Task.Rank()`
+//!   (mechanism: `match`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! `Create` is the only constructor: it builds every worker's local deque
-//! and returns the contexts the workers own, so no worker can start without
-//! a deque and no deque can exist without an owner. `Submit` is the only way
-//! in.
-//!
-//! ## What it refuses
-//!
-//! - A direct push: submission goes through `Rank`, so the caller cannot choose
-//!   a deque that disagrees with the task's priority.
-//! - A shared local deque: the local deques leave through `Context`, which is
-//!   moved into exactly one worker.
-//! - A silent loss: every accepted task is in exactly one deque.
-//!
-//! Exports: `Struct`, the handle; its relations are the child modules.
+//! - `MUST NOT` share the local deques: they leave only through
+//!   `Context::Struct`, which is moved into one worker.
+//! - The shared half is behind one `Arc`; `Struct<TTask>` is a handle, not the
+//!   queue storage.
 
 use std::sync::Arc;
 

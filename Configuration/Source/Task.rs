@@ -1,23 +1,19 @@
 //! # Task: one schedulable unit and its priority
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A boxed asynchronous operation and the priority that decides which deque
-//! it enters. It is the only type the scheduler accepts.
+//! - `Struct { Operation, Priority }`: a boxed future and the priority that
+//!   picks its deque.
+//! - `Create<F>(Operation: F, Priority: Priority::Enum) -> Self` where `F:
+//!   Future<Output = ()> + Send + 'static`: boxes and pins the future.
+//! - `Rank(&self) -> Queue::Priority::Enum`: translates the task's priority
+//!   into the queue's enum (mechanism: `match`).
+//! - `MUST NOT` accept a non-`Send` or borrowing future (mechanism: trait
+//!   bounds on `Create`).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! The queue is generic and the pool is not, so one concrete type must join
-//! them. Holding the operation and its rank together means a task cannot be
-//! submitted to a deque its priority does not name.
-//!
-//! ## What it refuses
-//!
-//! - A non-send future: `Send` is the bound, so a task can cross workers.
-//! - A borrow: the future is `'static`, so no task outlives its caller.
-//! - A second priority: `Rank` translates the one enum into the queue's.
-//!
-//! Exports: `Struct`, the unit of work; its relations are the child modules.
+//! - A task reports nothing: its output is `()`.
 
 use std::{future::Future, pin::Pin};
 
@@ -50,7 +46,7 @@ impl Struct {
 	}
 }
 
-/// Places the task in the deque its priority names.
+/// Exposes the task's priority to the queue as its rank.
 impl Prioritized::Trait for Struct {
 	/// The kind of priority the queue system uses.
 	type Kind = crate::Queue::Priority::Enum;
