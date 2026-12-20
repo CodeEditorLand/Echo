@@ -18,6 +18,11 @@
 //! - Named-queue limits are passed to `Scheduler::Struct::Create` and enforced
 //!   for tasks submitted with `SubmitTo`; untagged `Submit` tasks are not
 //!   subject to them.
+//! - Each named queue's limit is independent of every other named queue's.
+//! - A zero `Limit` is refused at `WithQueue` time (before `Build`), leaving
+//!   any previously recorded limit for that name intact; covered by
+//!   `Test::a_zero_queue_limit_is_refused_and_the_task_still_runs` and
+//!   `Test::a_named_queue_limit_gates_concurrency`.
 //! - `MUST NOT` start a pool except through `Build`:
 //!   `Scheduler::Struct::Create` is crate-private.
 

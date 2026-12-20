@@ -27,6 +27,12 @@
 //!   permit occupies its worker until one is released. Untagged `Submit` tasks
 //!   are not subject to named-queue limits. A zero limit is rejected by
 //!   `Builder::Struct::WithQueue` (and defensively skipped in `Create`).
+//! - Each named queue owns its own semaphore: a limit on one queue never gates
+//!   another queue, so a saturated `Limit(1)` queue cannot block an unrelated
+//!   named queue's permits.
+//! - `SubmitTo` keeps the caller's `Priority` on the shared queue, so priority
+//!   ordering is global across named queues: a `High` task from one named
+//!   queue is drained before `Normal` or `Low` tasks from any other.
 //! - Dropping the pool without `Stop` only flips the flag and warns; it does
 //!   not await the workers.
 //! - `Create` is crate-private; `Builder::Struct::Build` is the only caller.

@@ -3,9 +3,11 @@
 //! ## Contract
 //!
 //! - `MUST` pin the crate's ordering and refusal promises: a task's rank maps
-//!   to its deque, `High` runs before `Normal` before `Low`, a submitted task
-//!   runs, a zero worker count still yields a usable pool, and `Stop` is
-//!   idempotent.
+//!   to its deque, `High` runs before `Normal` before `Low`, priority order
+//!   holds across named queues, a submitted task runs, a zero worker count
+//!   still yields a usable pool, `Stop` is idempotent, a zero queue limit is
+//!   refused without clobbering an existing limit, and each named queue
+//!   enforces its own limit independently of other named queues.
 //! - Refuses a regression when an assertion fails or `Wait` times out
 //!   (mechanism: `assert_eq!` and a bounded `panic!`).
 //!
@@ -13,6 +15,8 @@
 //!
 //! - `Wait` polls every 5 ms for at most 400 rounds (2 s); a slower machine
 //!   fails the test rather than hanging.
+//! - Named-queue limit tests hold tasks for 25-50 ms so overlapping runs are
+//!   observable; peak-concurrency assertions fail if limits are not enforced.
 
 use std::sync::{
 	Arc,
@@ -399,6 +403,105 @@ async fn a_named_queue_limit_gates_concurrency() {
 	Wait(|| Done.load(Ordering::SeqCst) == 2).await;
 
 	assert_eq!(Peak.load(Ordering::SeqCst), 1);
+
+	Scheduler.Stop().await;
+}
+
+#[tokio::test]
+async fn priority_orders_tasks_across_named_queues() {
+	let mut Scheduler = Scheduler::Builder::Struct::Create()
+		.WithWorkerCount(1)
+		.WithQueue("low", Scheduler::Concurrency::Enum::Limit(1))
+		.WithQueue("normal", Scheduler::Concurrency::Enum::Unlimited)
+		.WithQueue("high", Scheduler::Concurrency::Enum::Limit(2))
+		.Build();
+
+	let Order = Arc::new(Mutex::new(Vec::<u8>::new()));
+
+	// Submitted synchronously before the worker is polled: the shared queue
+	// must pick High from "high", then Normal from "normal", then Low from
+	// "low", regardless of which named queue each task belongs to.
+	for (Label, Queue, Priority) in [
+		(1u8, "low", Task::Priority::Enum::Low),
+		(2u8, "normal", Task::Priority::Enum::Normal),
+		(3u8, "high", Task::Priority::Enum::High),
+	] {
+		let Order = Order.clone();
+
+		Scheduler.SubmitTo(
+			Queue,
+			async move {
+				Order.lock().expect("order lock").push(Label);
+			},
+			Priority,
+		);
+	}
+
+	let Snapshot = Order.clone();
+
+	Wait(|| Snapshot.lock().expect("order lock").len() == 3).await;
+
+	assert_eq!(*Order.lock().expect("order lock"), vec![3, 2, 1]);
+
+	Scheduler.Stop().await;
+}
+
+#[tokio::test]
+async fn named_queue_limits_are_independent() {
+	let mut Scheduler = Scheduler::Builder::Struct::Create()
+		.WithWorkerCount(4)
+		.WithQueue("one", Scheduler::Concurrency::Enum::Limit(1))
+		.WithQueue("two", Scheduler::Concurrency::Enum::Limit(2))
+		.Build();
+
+	let OneActive = Arc::new(AtomicUsize::new(0));
+
+	let OnePeak = Arc::new(AtomicUsize::new(0));
+
+	let TwoActive = Arc::new(AtomicUsize::new(0));
+
+	let TwoPeak = Arc::new(AtomicUsize::new(0));
+
+	let Done = Arc::new(AtomicUsize::new(0));
+
+	// Both queues are submitted before any worker runs: "one" may run only
+	// one task at a time, while "two" must still reach its own cap of two.
+	let Queues = vec![
+		("one", OneActive.clone(), OnePeak.clone()),
+		("two", TwoActive.clone(), TwoPeak.clone()),
+	];
+
+	for (Queue, Active, Peak) in Queues {
+		for _ in 0..2 {
+			let Active = Active.clone();
+
+			let Peak = Peak.clone();
+
+			let Done = Done.clone();
+
+			Scheduler.SubmitTo(
+				Queue,
+				async move {
+					let Now = Active.fetch_add(1, Ordering::SeqCst) + 1;
+
+					Peak.fetch_max(Now, Ordering::SeqCst);
+
+					tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+
+					Active.fetch_sub(1, Ordering::SeqCst);
+
+					Done.fetch_add(1, Ordering::SeqCst);
+				},
+				Task::Priority::Enum::Normal,
+			);
+		}
+	}
+
+	Wait(|| Done.load(Ordering::SeqCst) == 4).await;
+
+	assert_eq!(OnePeak.load(Ordering::SeqCst), 1);
+
+	assert_eq!(TwoPeak.load(Ordering::SeqCst), 2);
 
 	Scheduler.Stop().await;
 }
