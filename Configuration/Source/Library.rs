@@ -48,6 +48,9 @@
 
 pub mod Assembly;
 
+/// The product-plane boundary gate.
+pub mod Boundary;
+
 pub mod Queue;
 
 pub mod Scheduler;

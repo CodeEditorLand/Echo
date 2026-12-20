@@ -27,6 +27,7 @@ tokio = { workspace = true }
 crossbeam-deque = { workspace = true }
 num_cpus = { workspace = true }
 Common = { workspace = true }
+Store = { workspace = true }
 
 [features]
 # Development = ["tokio-console"]
@@ -75,3 +76,7 @@ targets = [
 [[test]]
 name = "Assembly"
 path = "Test/Assembly.rs"
+
+[[test]]
+name = "Boundary"
+path = "Test/Boundary.rs"
