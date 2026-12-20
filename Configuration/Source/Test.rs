@@ -312,7 +312,9 @@ async fn many_workers_steal_every_priority_without_losing_tasks() {
 
 		let Priority = match Index % 3 {
 			0 => Task::Priority::Enum::High,
+
 			1 => Task::Priority::Enum::Normal,
+
 			_ => Task::Priority::Enum::Low,
 		};
 
