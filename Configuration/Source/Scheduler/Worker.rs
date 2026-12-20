@@ -71,7 +71,6 @@ impl Struct {
 				Some(Task) => {
 					trace!(
 						"[Worker {}] Executing local task with priority: 						 {:?}.",
-
 						self.Context.Identifier, Task.Priority
 					);
 
@@ -90,7 +89,6 @@ impl Struct {
 				Some(Task) => {
 					trace!(
 						"[Worker {}] Executing stolen task with priority: 						 {:?}.",
-
 						self.Context.Identifier, Task.Priority
 					);
 
