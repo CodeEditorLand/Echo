@@ -5,14 +5,14 @@
 //! - `Create(Context: Context::Struct<Task::Struct>, IsRunning:
 //!   Arc<AtomicBool>) -> Self`: binds one worker to its context and the pool's
 //!   stop flag.
-//! - `Run(self)`: loops preferring local deques (`High`, `Normal`, `Low`),
-//!   then stealing from the injectors in the same order; when the stop flag is
-//!   false it drains every queued task and exits once no task is left; when
-//!   idle while running, awaits `Share.Wake` for at most 5 ms.
+//! - `Run(self)`: loops preferring local deques (`High`, `Normal`, `Low`), then
+//!   stealing from the injectors in the same order; when the stop flag is false
+//!   it drains every queued task and exits once no task is left; when idle
+//!   while running, awaits `Share.Wake` for at most 5 ms.
 //! - `MUST NOT` busy-spin when the pool is empty: an idle worker waits on
 //!   `Wake` with a 5 ms timeout.
-//! - `MUST` exit the loop without panicking when `IsRunning` turns false and
-//!   no queued work remains.
+//! - `MUST` exit the loop without panicking when `IsRunning` turns false and no
+//!   queued work remains.
 //!
 //! ## Limits
 //!
