@@ -20,14 +20,12 @@
 use std::sync::Arc;
 
 use crossbeam_deque::{Injector, Steal, Stealer, Worker};
-
 use rand::RngExt;
 
 use super::Share;
 
 /// Everything one worker thread needs to run.
 pub struct Struct<TTask> {
-
 	/// The worker's index, used to avoid stealing from itself.
 	pub Identifier:usize,
 
@@ -39,7 +37,6 @@ pub struct Struct<TTask> {
 }
 
 impl<TTask> Struct<TTask> {
-
 	/// Attempts to steal one task for a priority level.
 	///
 	/// Tries the global injector first, then walks every peer once from a

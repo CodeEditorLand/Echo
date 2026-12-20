@@ -34,7 +34,6 @@ use super::Concurrency;
 
 /// A fluent builder for a scheduler pool.
 pub struct Struct {
-
 	/// The number of workers to spawn.
 	Count:usize,
 
@@ -43,7 +42,6 @@ pub struct Struct {
 }
 
 impl Struct {
-
 	/// Creates a builder with system-appropriate defaults.
 	///
 	/// ## Returns
@@ -130,7 +128,6 @@ impl Struct {
 
 		Common::Telemetry::Capture::Event::Fn(
 			"land:echo:scheduler:start",
-
 			Some(vec![("worker_count", WorkerCount.as_str())]),
 		);
 

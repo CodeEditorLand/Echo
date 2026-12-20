@@ -223,7 +223,7 @@ graph LR
 
 | Path                    | Protocol / Mechanism             | Use Case                                                                         |
 | ----------------------- | -------------------------------- | -------------------------------------------------------------------------------- |
-| `Mountain` ⛰️ → Echo 📣  | `Submit(Future, Priority::Enum)` | Dispatch `ActionEffect`-derived futures to the worker pool at `Normal` priority  |
+| `Mountain` ⛰️ → Echo 📣 | `Submit(Future, Priority::Enum)` | Dispatch `ActionEffect`-derived futures to the worker pool at `Normal` priority  |
 | Worker → Peer Worker    | `crossbeam-deque` steal          | Idle workers pull a batch from a peer's local deques, skipping themselves        |
 | Worker → Injector Queue | `crossbeam-deque` steal          | Workers fall back to the global injector when local and peer deques are empty    |
 | Worker → `Share::Wake`  | `tokio::sync::Notify`            | Idle workers sleep until a submission wakes one, with a five-millisecond timeout |
@@ -253,7 +253,7 @@ graph LR
 | Task Priority     | `Configuration/Source/Task/Priority.rs`               | `Task::Priority::Enum`: `High`, `Normal`, `Low`, ordered                                                                    |
 | Tests             | `Configuration/Source/Test.rs`                        | Unit tests: rank maps to deque, highest priority first, submitted task runs, zero count yields a pool, `Stop` is idempotent |
 | Build Script      | `Configuration/Build.rs`                              | Bakes `CARGO_PKG_VERSION` through `Connective::Environment::Package_Boilerplate`                                            |
-| Element Card      | `Source/Template.rs`                                  | The `Land/Element/README.md` index card: emoji `📣` plus repository link                                                     |
+| Element Card      | `Source/Template.rs`                                  | The `Land/Element/README.md` index card: emoji `📣` plus repository link                                                    |
 | Assembly Test     | `Test/Assembly.rs`                                    | `Connective::Element_Assembly_Test!(Echo, "Echo")` - the assembly graph must fold and validate                              |
 
 ---
@@ -320,9 +320,9 @@ worker pool; every other Element either submits to it or runs on the caller's
 | Consumer                | How Echo is Used                                                                                                                                                                                                  |
 | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Mountain** ⛰️         | `RunTime/Execute/Run.rs` submits an `Action::Struct` at `Task::Priority::Enum::Normal` and awaits the oneshot reply; checks `Echo::Scheduler::InWorker()` and runs a child effect inline instead of re-submitting |
-| **Common** 🧩            | Supplies shared types and `Common::Telemetry::Capture::Event::Fn`, which `Builder::Struct::Build` calls for `land:echo:scheduler:start`; `ActionEffect` is a Common/Mountain pattern, not an Echo type            |
+| **Common** 🧩           | Supplies shared types and `Common::Telemetry::Capture::Event::Fn`, which `Builder::Struct::Build` calls for `land:echo:scheduler:start`; `ActionEffect` is a Common/Mountain pattern, not an Echo type            |
 | **Any `Tokio` runtime** | Echo spawns its workers with `tokio::spawn`, so it runs inside any `Tokio`-based `Rust` application without its own runtime                                                                                       |
-| **Maintain** 📚          | Collects `Source/Template.rs` through `Grammar::Template!` to write the Element index card                                                                                                                        |
+| **Maintain** 📚         | Collects `Source/Template.rs` through `Grammar::Template!` to write the Element index card                                                                                                                        |
 
 ---
 
@@ -414,7 +414,7 @@ if let Ok(mut Scheduler) = Arc::try_unwrap(Scheduler) {
 | `rand`            | Random victim selection when a worker steals from a peer                                                          |
 | `num_cpus`        | Default worker count (`num_cpus::get().max(2)`)                                                                   |
 | `log`             | Structured logging for scheduler and worker lifecycle, including straggler and join-error warnings                |
-| `Common` 🧩        | Shared workspace types and `Telemetry::Capture::Event::Fn` for the scheduler start event                          |
+| `Common` 🧩       | Shared workspace types and `Telemetry::Capture::Event::Fn` for the scheduler start event                          |
 | `Connective`      | `Element_Assembly!` for `Configuration/Source/Assembly.rs` and `Package_Boilerplate` for `Configuration/Build.rs` |
 | `Composite`       | The `Composite::Assembly` model the assembly declaration folds into                                               |
 
@@ -443,7 +443,7 @@ Echo is designed to be compatible with:
 | Target                  | Integration                                                                                                                                            |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Mountain** ⛰️         | Primary consumer - submits `ActionEffect`-derived futures via `Submit(Future, Priority::Enum)` and checks `Scheduler::InWorker()` before child effects |
-| **Common** 🧩            | Shared types and `Telemetry::Capture::Event`; `ActionEffect` is a Common/Mountain pattern, not part of Echo                                            |
+| **Common** 🧩           | Shared types and `Telemetry::Capture::Event`; `ActionEffect` is a Common/Mountain pattern, not part of Echo                                            |
 | **Any `Tokio` runtime** | Echo spawns workers with `tokio::spawn` and integrates with any `Tokio`-based `Rust` application                                                       |
 
 ---

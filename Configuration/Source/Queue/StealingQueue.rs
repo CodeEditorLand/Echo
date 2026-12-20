@@ -30,13 +30,11 @@ pub mod Share;
 
 /// A generic, priority-aware, work-stealing queue.
 pub struct Struct<TTask:Prioritized::Trait<Kind = Priority::Enum>> {
-
 	/// The components every thread shares.
 	Share:Arc<Share::Struct<TTask>>,
 }
 
 impl<TTask:Prioritized::Trait<Kind = Priority::Enum>> Struct<TTask> {
-
 	/// Builds the whole queue system for `Count` workers.
 	///
 	/// ## Parameters
@@ -114,7 +112,6 @@ impl<TTask:Prioritized::Trait<Kind = Priority::Enum>> Struct<TTask> {
 		for Identifier in 0..Count {
 			let (Some(High), Some(Normal), Some(Low)) =
 				(High.next(), Normal.next(), Low.next())
-
 			else {
 				break;
 			};

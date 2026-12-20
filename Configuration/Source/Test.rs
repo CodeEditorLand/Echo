@@ -32,7 +32,6 @@ use crate::{
 
 /// Wait until `Done` is true, or fail after a bounded number of polls.
 async fn Wait(Done:impl Fn() -> bool) {
-
 	for _ in 0..400 {
 		if Done() {
 			return;
@@ -46,7 +45,6 @@ async fn Wait(Done:impl Fn() -> bool) {
 
 #[test]
 fn a_task_ranks_its_priority_into_the_queue_level() {
-
 	let High = Task::Struct::Create(async {}, Task::Priority::Enum::High);
 
 	assert_eq!(High.Rank(), Priority::Enum::High);
@@ -62,7 +60,6 @@ fn a_task_ranks_its_priority_into_the_queue_level() {
 
 #[test]
 fn the_queue_creates_one_context_per_worker() {
-
 	let (_Queue, Contexts) = StealingQueue::Struct::<Task::Struct>::Create(3);
 
 	assert_eq!(Contexts.len(), 3);
@@ -74,7 +71,6 @@ fn the_queue_creates_one_context_per_worker() {
 
 #[tokio::test]
 async fn a_submitted_task_runs() {
-
 	let mut Scheduler =
 		Scheduler::Builder::Struct::Create().WithWorkerCount(1).Build();
 
@@ -86,7 +82,6 @@ async fn a_submitted_task_runs() {
 		async move {
 			Marker.store(true, Ordering::SeqCst);
 		},
-
 		Task::Priority::Enum::Normal,
 	);
 
@@ -97,7 +92,6 @@ async fn a_submitted_task_runs() {
 
 #[tokio::test]
 async fn high_priority_runs_before_normal_and_low() {
-
 	let mut Scheduler =
 		Scheduler::Builder::Struct::Create().WithWorkerCount(1).Build();
 
@@ -108,9 +102,7 @@ async fn high_priority_runs_before_normal_and_low() {
 	// pass and must pick High, then Normal, then Low.
 	for (Label, Priority) in [
 		(1u8, Task::Priority::Enum::Low),
-
 		(2u8, Task::Priority::Enum::Normal),
-
 		(3u8, Task::Priority::Enum::High),
 	] {
 		let Order = Order.clone();
@@ -119,7 +111,6 @@ async fn high_priority_runs_before_normal_and_low() {
 			async move {
 				Order.lock().expect("order lock").push(Label);
 			},
-
 			Priority,
 		);
 	}
@@ -137,7 +128,6 @@ async fn high_priority_runs_before_normal_and_low() {
 
 #[tokio::test]
 async fn a_zero_worker_count_falls_back_to_a_usable_pool() {
-
 	let mut Scheduler =
 		Scheduler::Builder::Struct::Create().WithWorkerCount(0).Build();
 
@@ -149,7 +139,6 @@ async fn a_zero_worker_count_falls_back_to_a_usable_pool() {
 		async move {
 			Marker.store(true, Ordering::SeqCst);
 		},
-
 		Task::Priority::Enum::High,
 	);
 
@@ -160,7 +149,6 @@ async fn a_zero_worker_count_falls_back_to_a_usable_pool() {
 
 #[tokio::test]
 async fn stop_is_idempotent() {
-
 	let mut Scheduler =
 		Scheduler::Builder::Struct::Create().WithWorkerCount(1).Build();
 
@@ -172,7 +160,6 @@ async fn stop_is_idempotent() {
 
 #[tokio::test]
 async fn a_panicking_task_does_not_kill_its_worker() {
-
 	let mut Scheduler =
 		Scheduler::Builder::Struct::Create().WithWorkerCount(1).Build();
 
@@ -180,7 +167,6 @@ async fn a_panicking_task_does_not_kill_its_worker() {
 		async {
 			panic!("intentional task panic");
 		},
-
 		Task::Priority::Enum::Normal,
 	);
 
@@ -192,7 +178,6 @@ async fn a_panicking_task_does_not_kill_its_worker() {
 		async move {
 			Marker.store(true, Ordering::SeqCst);
 		},
-
 		Task::Priority::Enum::Normal,
 	);
 
@@ -203,7 +188,6 @@ async fn a_panicking_task_does_not_kill_its_worker() {
 
 #[tokio::test]
 async fn stop_drains_queued_tasks_before_workers_exit() {
-
 	let mut Scheduler =
 		Scheduler::Builder::Struct::Create().WithWorkerCount(1).Build();
 
@@ -219,7 +203,6 @@ async fn stop_drains_queued_tasks_before_workers_exit() {
 
 			let _ = GateReceiver.await;
 		},
-
 		Task::Priority::Enum::High,
 	);
 
@@ -234,7 +217,6 @@ async fn stop_drains_queued_tasks_before_workers_exit() {
 			async move {
 				Count.fetch_add(1, Ordering::SeqCst);
 			},
-
 			Task::Priority::Enum::Low,
 		);
 	}
@@ -255,7 +237,6 @@ async fn stop_drains_queued_tasks_before_workers_exit() {
 
 #[tokio::test]
 async fn local_low_batch_does_not_delay_a_high_injector_task() {
-
 	let (Queue, mut Contexts) =
 		StealingQueue::Struct::<Task::Struct>::Create(1);
 
@@ -267,7 +248,6 @@ async fn local_low_batch_does_not_delay_a_high_injector_task() {
 		async move {
 			LowOrder.lock().expect("order lock").push(1);
 		},
-
 		Task::Priority::Enum::Low,
 	));
 
@@ -277,7 +257,6 @@ async fn local_low_batch_does_not_delay_a_high_injector_task() {
 		async move {
 			HighOrder.lock().expect("order lock").push(2);
 		},
-
 		Task::Priority::Enum::High,
 	));
 
@@ -292,7 +271,6 @@ async fn local_low_batch_does_not_delay_a_high_injector_task() {
 
 #[test]
 fn steal_takes_from_a_peer_but_never_from_self() {
-
 	let (_Queue, mut Contexts) =
 		StealingQueue::Struct::<Task::Struct>::Create(2);
 
@@ -303,9 +281,7 @@ fn steal_takes_from_a_peer_but_never_from_self() {
 
 	let Stolen = Contexts[0].Steal(
 		&Contexts[0].Share.Injector.0,
-
 		&Contexts[0].Share.Stealer.0,
-
 		&Contexts[0].Local.0,
 	);
 
@@ -321,9 +297,7 @@ fn steal_takes_from_a_peer_but_never_from_self() {
 
 	let SelfSteal = Contexts[0].Steal(
 		&Contexts[0].Share.Injector.0,
-
 		&Contexts[0].Share.Stealer.0,
-
 		&Contexts[0].Local.0,
 	);
 
@@ -332,7 +306,6 @@ fn steal_takes_from_a_peer_but_never_from_self() {
 
 #[tokio::test]
 async fn many_workers_steal_every_priority_without_losing_tasks() {
-
 	let mut Scheduler =
 		Scheduler::Builder::Struct::Create().WithWorkerCount(4).Build();
 
@@ -353,7 +326,6 @@ async fn many_workers_steal_every_priority_without_losing_tasks() {
 			async move {
 				Count.fetch_add(1, Ordering::SeqCst);
 			},
-
 			Priority,
 		);
 	}
@@ -367,7 +339,6 @@ async fn many_workers_steal_every_priority_without_losing_tasks() {
 
 #[tokio::test]
 async fn a_zero_queue_limit_is_refused_and_the_task_still_runs() {
-
 	let mut Scheduler = Scheduler::Builder::Struct::Create()
 		.WithWorkerCount(1)
 		.WithQueue("zero", Scheduler::Concurrency::Enum::Limit(0))
@@ -379,11 +350,9 @@ async fn a_zero_queue_limit_is_refused_and_the_task_still_runs() {
 
 	Scheduler.SubmitTo(
 		"zero",
-
 		async move {
 			Marker.store(true, Ordering::SeqCst);
 		},
-
 		Task::Priority::Enum::Normal,
 	);
 
@@ -394,11 +363,9 @@ async fn a_zero_queue_limit_is_refused_and_the_task_still_runs() {
 
 #[tokio::test]
 async fn a_named_queue_limit_gates_concurrency() {
-
 	let mut Scheduler = Scheduler::Builder::Struct::Create()
 		.WithWorkerCount(2)
 		.WithQueue("limited", Scheduler::Concurrency::Enum::Limit(1))
-
 		// A later zero limit must be refused without clobbering Limit(1).
 		.WithQueue("limited", Scheduler::Concurrency::Enum::Limit(0))
 		.Build();
@@ -418,7 +385,6 @@ async fn a_named_queue_limit_gates_concurrency() {
 
 		Scheduler.SubmitTo(
 			"limited",
-
 			async move {
 				let Now = Active.fetch_add(1, Ordering::SeqCst) + 1;
 
@@ -430,7 +396,6 @@ async fn a_named_queue_limit_gates_concurrency() {
 
 				Done.fetch_add(1, Ordering::SeqCst);
 			},
-
 			Task::Priority::Enum::Normal,
 		);
 	}
@@ -444,7 +409,6 @@ async fn a_named_queue_limit_gates_concurrency() {
 
 #[tokio::test]
 async fn priority_orders_tasks_across_named_queues() {
-
 	let mut Scheduler = Scheduler::Builder::Struct::Create()
 		.WithWorkerCount(1)
 		.WithQueue("low", Scheduler::Concurrency::Enum::Limit(1))
@@ -459,20 +423,16 @@ async fn priority_orders_tasks_across_named_queues() {
 	// "low", regardless of which named queue each task belongs to.
 	for (Label, Queue, Priority) in [
 		(1u8, "low", Task::Priority::Enum::Low),
-
 		(2u8, "normal", Task::Priority::Enum::Normal),
-
 		(3u8, "high", Task::Priority::Enum::High),
 	] {
 		let Order = Order.clone();
 
 		Scheduler.SubmitTo(
 			Queue,
-
 			async move {
 				Order.lock().expect("order lock").push(Label);
 			},
-
 			Priority,
 		);
 	}
@@ -488,7 +448,6 @@ async fn priority_orders_tasks_across_named_queues() {
 
 #[tokio::test]
 async fn named_queue_limits_are_independent() {
-
 	let mut Scheduler = Scheduler::Builder::Struct::Create()
 		.WithWorkerCount(4)
 		.WithQueue("one", Scheduler::Concurrency::Enum::Limit(1))
@@ -509,7 +468,6 @@ async fn named_queue_limits_are_independent() {
 	// one task at a time, while "two" must still reach its own cap of two.
 	let Queues = vec![
 		("one", OneActive.clone(), OnePeak.clone()),
-
 		("two", TwoActive.clone(), TwoPeak.clone()),
 	];
 
@@ -523,7 +481,6 @@ async fn named_queue_limits_are_independent() {
 
 			Scheduler.SubmitTo(
 				Queue,
-
 				async move {
 					let Now = Active.fetch_add(1, Ordering::SeqCst) + 1;
 
@@ -536,7 +493,6 @@ async fn named_queue_limits_are_independent() {
 
 					Done.fetch_add(1, Ordering::SeqCst);
 				},
-
 				Task::Priority::Enum::Normal,
 			);
 		}
@@ -553,7 +509,6 @@ async fn named_queue_limits_are_independent() {
 
 #[tokio::test]
 async fn low_priority_is_not_starved_after_a_high_priority_burst() {
-
 	let mut Scheduler =
 		Scheduler::Builder::Struct::Create().WithWorkerCount(1).Build();
 
@@ -566,7 +521,6 @@ async fn low_priority_is_not_starved_after_a_high_priority_burst() {
 			async move {
 				HighDone.fetch_add(1, Ordering::SeqCst);
 			},
-
 			Task::Priority::Enum::High,
 		);
 	}
@@ -579,7 +533,6 @@ async fn low_priority_is_not_starved_after_a_high_priority_burst() {
 		async move {
 			Marker.store(true, Ordering::SeqCst);
 		},
-
 		Task::Priority::Enum::Low,
 	);
 
@@ -592,7 +545,6 @@ async fn low_priority_is_not_starved_after_a_high_priority_burst() {
 
 #[tokio::test]
 async fn stop_abandons_a_stuck_worker_after_the_timeout() {
-
 	let mut Scheduler =
 		Scheduler::Builder::Struct::Create().WithWorkerCount(1).Build();
 
@@ -606,7 +558,6 @@ async fn stop_abandons_a_stuck_worker_after_the_timeout() {
 
 			std::future::pending::<()>().await;
 		},
-
 		Task::Priority::Enum::Normal,
 	);
 
@@ -620,7 +571,6 @@ async fn stop_abandons_a_stuck_worker_after_the_timeout() {
 
 	assert!(
 		Elapsed >= std::time::Duration::from_secs(5),
-
 		"stopped before the worker timeout: {Elapsed:?}"
 	);
 
@@ -633,7 +583,6 @@ async fn stop_abandons_a_stuck_worker_after_the_timeout() {
 
 #[tokio::test]
 async fn in_worker_is_true_inside_a_task_and_false_outside() {
-
 	assert!(!Scheduler::InWorker());
 
 	let mut Scheduler =
@@ -647,7 +596,6 @@ async fn in_worker_is_true_inside_a_task_and_false_outside() {
 		async move {
 			*Marker.lock().expect("seen lock") = Some(Scheduler::InWorker());
 		},
-
 		Task::Priority::Enum::Normal,
 	);
 

@@ -25,7 +25,6 @@ pub mod Priority;
 
 /// A single schedulable unit of work.
 pub struct Struct {
-
 	/// The operation a worker will await.
 	pub Operation:Operation::Type,
 
@@ -34,7 +33,6 @@ pub struct Struct {
 }
 
 impl Struct {
-
 	/// Creates a task from a future and a priority.
 	///
 	/// ## Parameters
@@ -50,7 +48,6 @@ impl Struct {
 
 /// Exposes the task's priority to the queue as its rank.
 impl Prioritized::Trait for Struct {
-
 	/// The kind of priority the queue system uses.
 	type Kind = crate::Queue::Priority::Enum;
 

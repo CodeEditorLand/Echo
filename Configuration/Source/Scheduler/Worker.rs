@@ -37,20 +37,17 @@ use std::{
 };
 
 use log::{trace, warn};
-
 use tokio::time::{Duration, timeout};
 
 use crate::{Queue::StealingQueue::Context, Task};
 
 /// A task future whose polls are guarded so a panic cannot kill the worker.
 struct Guarded {
-
 	/// The future being polled.
 	Operation:Task::Operation::Type,
 }
 
 impl Future for Guarded {
-
 	/// `Ok(())` when the task completed, or the panic payload it raised.
 	type Output = Result<(), Box<dyn std::any::Any + Send>>;
 
@@ -75,7 +72,6 @@ impl Future for Guarded {
 
 /// One worker thread's loop over the queue.
 pub struct Struct {
-
 	/// This worker's own deques and its view of the shared half.
 	Context:Context::Struct<Task::Struct>,
 
@@ -84,7 +80,6 @@ pub struct Struct {
 }
 
 impl Struct {
-
 	/// Creates a worker from its context and the pool's flag.
 	///
 	/// ## Parameters
@@ -131,7 +126,6 @@ impl Struct {
 
 					let _ = timeout(
 						Duration::from_millis(5),
-
 						self.Context.Share.Wake.notified(),
 					)
 					.await;
@@ -146,7 +140,6 @@ impl Struct {
 	async fn Execute(Identifier:usize, Task:Task::Struct) {
 		trace!(
 			"[Worker {}] Executing task with priority: {:?}.",
-
 			Identifier, Task.Priority
 		);
 
@@ -162,7 +155,6 @@ impl Struct {
 
 			warn!(
 				"[Worker {}] Task panicked; worker continues: {}.",
-
 				Identifier, Message
 			);
 		}
@@ -181,9 +173,7 @@ impl Struct {
 			.or_else(|| {
 				self.StealLevel(
 					&self.Context.Share.Injector.0,
-
 					&self.Context.Share.Stealer.0,
-
 					&self.Context.Local.0,
 				)
 			})
@@ -191,9 +181,7 @@ impl Struct {
 			.or_else(|| {
 				self.StealLevel(
 					&self.Context.Share.Injector.1,
-
 					&self.Context.Share.Stealer.1,
-
 					&self.Context.Local.1,
 				)
 			})
@@ -201,9 +189,7 @@ impl Struct {
 			.or_else(|| {
 				self.StealLevel(
 					&self.Context.Share.Injector.2,
-
 					&self.Context.Share.Stealer.2,
-
 					&self.Context.Local.2,
 				)
 			})
