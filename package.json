@@ -19,14 +19,14 @@
 	"license": "SEE LICENSE IN LICENSE",
 	"private": false,
 	"dependencies": {
-		"@codeeditorland/common": "0.0.1"
+		"@codeeditorland/common": "0.0.6"
 	},
 	"devDependencies": {
-		"@cloudflare/workers-types": "5.20261214.1",
+		"@cloudflare/workers-types": "5.20261217.1",
 		"@playform/build": "0.3.6",
 		"@types/dotenv": "8.2.3",
-		"miniflare": "5.20261208.1",
-		"wrangler": "4.173.1"
+		"miniflare": "5.20261216.0",
+		"wrangler": "4.176.0"
 	},
 	"publishConfig": {
 		"access": "public",
