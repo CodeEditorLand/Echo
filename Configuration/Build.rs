@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `main() -> Result<(), Box<dyn std::error::Error>>`: reads `Cargo.toml`
-//!   through `Connective::Environment::Package_Boilerplate`, emits
+//!   through `Compositional::Environment::Package_Boilerplate`, emits
 //!   `CARGO_PKG_VERSION` from the manifest's own version and declares the rerun
 //!   trigger for the manifest.
 //! - Refuses a manifest that cannot be read or parsed, or a directive that
@@ -12,7 +12,7 @@
 //! ## Limits
 //!
 //! - The manifest read and version extraction are delegated to
-//!   `Connective::Environment::Package_Boilerplate`; this file adds no parsing
+//!   `Compositional::Environment::Package_Boilerplate`; this file adds no parsing
 //!   of its own.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
@@ -34,13 +34,13 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use Connective::Build::Build;
+use Compositional::Build::Build;
 
 /// Emits the crate's Cargo build directives from the package manifest.
 fn main() -> Result<(), Box<dyn std::error::Error>> {
 	let mut Directives = Build::New();
 
-	Connective::Environment::Package_Boilerplate(&mut Directives)?;
+	Compositional::Environment::Package_Boilerplate(&mut Directives)?;
 
 	Directives.Emit()?;
 

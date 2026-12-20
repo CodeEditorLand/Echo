@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Connective::Element_Assembly_Test!(Echo, "Echo")`: generates the tests
+//! - `Compositional::Element_Assembly_Test!(Echo, "Echo")`: generates the tests
 //!   that fold and validate `Echo::Assembly`.
 //! - `MUST` fail when `Assembly::Graph` does not fold or `Check` finds a
 //!   material without an address (mechanism: macro-generated test assertions).
@@ -31,4 +31,4 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-Connective::Element_Assembly_Test!(Echo, "Echo");
+Compositional::Element_Assembly_Test!(Echo, "Echo");
