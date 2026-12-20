@@ -12,8 +12,8 @@
 //! ## Limits
 //!
 //! - The manifest read and version extraction are delegated to
-//!   `Compositional::Environment::Package_Boilerplate`; this file adds no parsing
-//!   of its own.
+//!   `Compositional::Environment::Package_Boilerplate`; this file adds no
+//!   parsing of its own.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
