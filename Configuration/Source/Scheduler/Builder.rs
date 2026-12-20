@@ -7,7 +7,7 @@
 //! - `WithWorkerCount(Count: usize) -> Self`: sets the worker count; a count of
 //!   `0` is replaced by the logical CPU count, at least two.
 //! - `WithQueue(Name: &str, Limit: Concurrency::Enum) -> Self`: records a
-//!   named-queue limit.
+//!   named-queue limit; a zero `Limit` is refused and not recorded.
 //! - `Build(self) -> super::Struct`: emits the `land:echo:scheduler:start`
 //!   telemetry event and starts the pool.
 //! - Refuses a zero worker count when `WithWorkerCount` runs (mechanism: `if`
@@ -15,8 +15,9 @@
 //!
 //! ## Limits
 //!
-//! - The recorded named-queue limits are reserved for future use; `Build`
-//!   passes them to `Scheduler::Struct::Create`, which ignores them.
+//! - Named-queue limits are passed to `Scheduler::Struct::Create` and enforced
+//!   for tasks submitted with `SubmitTo`; untagged `Submit` tasks are not
+//!   subject to them.
 //! - `MUST NOT` start a pool except through `Build`:
 //!   `Scheduler::Struct::Create` is crate-private.
 
@@ -31,7 +32,7 @@ pub struct Struct {
 	/// The number of workers to spawn.
 	Count:usize,
 
-	/// Named-queue limits, reserved for future use.
+	/// Named-queue limits, enforced for `Scheduler::Struct::SubmitTo`.
 	Configuration:HashMap<String, Concurrency::Enum>,
 }
 
@@ -74,7 +75,10 @@ impl Struct {
 		self
 	}
 
-	/// Records a named-queue limit (reserved for future use).
+	/// Records a named-queue limit.
+	///
+	/// A zero `Limit` is refused: the builder warns and leaves any existing
+	/// entry for `Name` unchanged.
 	///
 	/// ## Parameters
 	///
@@ -85,7 +89,19 @@ impl Struct {
 	///
 	/// The builder, for chaining.
 	pub fn WithQueue(mut self, Name:&str, Limit:Concurrency::Enum) -> Self {
-		self.Configuration.insert(Name.to_string(), Limit);
+		match Limit {
+			Concurrency::Enum::Limit(0) => {
+				warn!(
+					"[SchedulerBuilder] Named queue '{}' has a zero \
+					 concurrency limit; ignoring it.",
+					Name
+				);
+			},
+
+			_ => {
+				self.Configuration.insert(Name.to_string(), Limit);
+			},
+		}
 
 		self
 	}

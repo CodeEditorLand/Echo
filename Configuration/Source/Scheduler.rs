@@ -4,6 +4,10 @@
 //!
 //! - `Submit<F>(&self, Operation: F, Priority: Task::Priority::Enum)`: wraps
 //!   the future in `Task::Struct` and submits it to the pool's queue.
+//! - `SubmitTo<F>(&self, Name: &str, Operation: F, Priority:
+//!   Task::Priority::Enum)`: like `Submit`, but gates the task on the named
+//!   queue's semaphore when that queue carries a `Limit`; an unknown name or
+//!   `Unlimited` submits ungated.
 //! - `Stop(&mut self)`: signals every worker, waits at most `StopTimeout` (5 s)
 //!   per handle, warns about stragglers and abnormal exits and drops any handle
 //!   that timed out.
@@ -19,8 +23,10 @@
 //!   handle that does not stop in time is abandoned with a warning.
 //! - `Stop` is idempotent: a second call sees the flag already false and
 //!   returns.
-//! - Named-queue concurrency limits are accepted and stored but not enforced by
-//!   the pool.
+//! - Named-queue limits apply to `SubmitTo` tasks; a task waiting for a free
+//!   permit occupies its worker until one is released. Untagged `Submit` tasks
+//!   are not subject to named-queue limits. A zero limit is rejected by
+//!   `Builder::Struct::WithQueue` (and defensively skipped in `Create`).
 //! - Dropping the pool without `Stop` only flips the flag and warns; it does
 //!   not await the workers.
 //! - `Create` is crate-private; `Builder::Struct::Build` is the only caller.
@@ -36,6 +42,7 @@ use std::{
 
 use log::{info, warn};
 use tokio::{
+	sync::Semaphore,
 	task::JoinHandle,
 	time::{Duration, timeout},
 };
@@ -80,6 +87,9 @@ pub struct Struct {
 
 	/// The flag every worker reads to learn it should stop.
 	IsRunning:Arc<AtomicBool>,
+
+	/// One semaphore per named queue that carries a finite concurrency limit.
+	QueueLimits:HashMap<String, Arc<Semaphore>>,
 }
 
 impl Struct {
@@ -90,7 +100,7 @@ impl Struct {
 	/// ## Parameters
 	///
 	/// * `WorkerCount` - Number of workers to spawn.
-	/// * `_Configuration` - Named-queue limits, reserved for future use.
+	/// * `Configuration` - Named-queue limits enforced by `SubmitTo`.
 	///
 	/// # Panics
 	///
@@ -99,7 +109,7 @@ impl Struct {
 	pub(crate) fn Create(
 		WorkerCount:usize,
 
-		_Configuration:HashMap<String, Concurrency::Enum>,
+		Configuration:HashMap<String, Concurrency::Enum>,
 	) -> Self {
 		info!("[Scheduler] Creating scheduler with {} workers.", WorkerCount);
 
@@ -121,7 +131,27 @@ impl Struct {
 			WorkerHandles.push(WorkerHandle);
 		}
 
-		Self { IsRunning, Queue, WorkerHandles }
+		let mut QueueLimits = HashMap::new();
+
+		for (Name, Limit) in Configuration {
+			match Limit {
+				Concurrency::Enum::Limit(0) => {
+					warn!(
+						"[Scheduler] Named queue '{}' has a zero concurrency \
+						 limit; ignoring it.",
+						Name
+					);
+				},
+
+				Concurrency::Enum::Limit(Cap) => {
+					QueueLimits.insert(Name, Arc::new(Semaphore::new(Cap)));
+				},
+
+				Concurrency::Enum::Unlimited => {},
+			}
+		}
+
+		Self { IsRunning, Queue, QueueLimits, WorkerHandles }
 	}
 
 	/// Submits one task to the pool's queue.
@@ -137,6 +167,52 @@ impl Struct {
 	where
 		F: Future<Output = ()> + Send + 'static, {
 		self.Queue.Submit(Task::Struct::Create(Operation, Priority));
+	}
+
+	/// Submits one task to a named queue, honouring that queue's limit.
+	///
+	/// A queue configured with `Concurrency::Enum::Limit` wraps `Operation` so
+	/// the task holds one semaphore permit for its whole run; a queue that is
+	/// unknown or configured as `Unlimited` submits without gating.
+	///
+	/// ## Parameters
+	///
+	/// * `Name` - The named queue this task belongs to.
+	/// * `Operation` - The future to execute.
+	/// * `Priority` - The priority for this task.
+	pub fn SubmitTo<F>(
+		&self,
+		Name:&str,
+		Operation:F,
+		Priority:Task::Priority::Enum,
+	) where
+		F: Future<Output = ()> + Send + 'static, {
+		let Some(Limit) = self.QueueLimits.get(Name).cloned() else {
+			self.Submit(Operation, Priority);
+
+			return;
+		};
+
+		let QueueName = Name.to_string();
+
+		self.Queue.Submit(Task::Struct::Create(
+			async move {
+				match Limit.acquire_owned().await {
+					Ok(_Permit) => {
+						Operation.await;
+					},
+
+					Err(Closed) => {
+						warn!(
+							"[Scheduler] Named queue '{}' semaphore is \
+							 closed; dropping task.",
+							QueueName
+						);
+					},
+				}
+			},
+			Priority,
+		));
 	}
 
 	/// Signals every worker to stop and waits for it to exit.

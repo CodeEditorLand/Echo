@@ -13,8 +13,10 @@
 //!
 //! - Nothing at this level: declaration file; `Scheduler::Struct` owns the pool
 //!   and `Queue` owns the work-stealing queue system.
-//! - Queued work is not drained on shutdown: `Scheduler::Struct::Stop` signals
-//!   the workers and abandons a handle that will not stop.
+//! - Shutdown drains queued work: `Scheduler::Struct::Stop` signals the
+//!   workers, which finish queued tasks before exiting, bounded by the
+//!   per-worker `StopTimeout`; a handle that does not stop in time is
+//!   abandoned with a warning.
 //!
 //! Schema index: the crate root declares its modules.
 //!

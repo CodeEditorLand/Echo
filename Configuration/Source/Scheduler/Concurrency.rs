@@ -8,17 +8,17 @@
 //!
 //! ## Limits
 //!
-//! - Declaration only: the scheduler does not read or enforce `Limit`, and
-//!   `Limit(0)` is not rejected here.
+//! - `Limit(0)` is rejected by `Builder::Struct::WithQueue` (and skipped in
+//!   `Scheduler::Struct::Create`) rather than rejected by this enum's type.
 //! - Carries a value, never a parsed or rendered spelling.
 
 /// The concurrency limit recorded for one named queue.
 #[derive(Debug, Clone, Copy)]
 pub enum Enum {
-	/// Requested cap on concurrently running tasks; the scheduler does not
-	/// enforce it yet.
+	/// Requested cap on concurrently running tasks; enforced by
+	/// `Scheduler::Struct::SubmitTo`.
 	Limit(usize),
 
-	/// No concurrency cap requested; the scheduler does not enforce it yet.
+	/// No concurrency cap requested; `SubmitTo` runs the task ungated.
 	Unlimited,
 }
