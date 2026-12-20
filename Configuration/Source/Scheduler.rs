@@ -182,8 +182,11 @@ impl Struct {
 	/// * `Priority` - The priority for this task.
 	pub fn SubmitTo<F>(
 		&self,
+
 		Name:&str,
+
 		Operation:F,
+
 		Priority:Task::Priority::Enum,
 	) where
 		F: Future<Output = ()> + Send + 'static, {

@@ -15,8 +15,8 @@
 //!   and `Queue` owns the work-stealing queue system.
 //! - Shutdown drains queued work: `Scheduler::Struct::Stop` signals the
 //!   workers, which finish queued tasks before exiting, bounded by the
-//!   per-worker `StopTimeout`; a handle that does not stop in time is
-//!   abandoned with a warning.
+//!   per-worker `StopTimeout`; a handle that does not stop in time is abandoned
+//!   with a warning.
 //!
 //! Schema index: the crate root declares its modules.
 //!
