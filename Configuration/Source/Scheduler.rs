@@ -14,7 +14,9 @@
 //!
 //! ## Limits
 //!
-//! - Shutdown is not a drain: queued work that no worker picked up is not run.
+//! - Shutdown drains: `Scheduler::Struct::Stop` sets the flag and workers
+//!   finish queued work before exiting, bounded by `StopTimeout` per worker;
+//!   a handle that does not stop in time is abandoned with a warning.
 //! - `Stop` is idempotent: a second call sees the flag already false and
 //!   returns.
 //! - Named-queue concurrency limits are accepted and stored but not enforced by

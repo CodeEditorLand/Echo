@@ -5,17 +5,21 @@
 //! - `Create(Context: Context::Struct<Task::Struct>, IsRunning:
 //!   Arc<AtomicBool>) -> Self`: binds one worker to its context and the pool's
 //!   stop flag.
-//! - `Run(self)`: loops while `IsRunning` is true, preferring local deques
-//!   (`High`, `Normal`, `Low`), then stealing from the injectors in the same
-//!   order, then awaiting `Share.Wake` for at most 5 ms.
+//! - `Run(self)`: loops preferring local deques (`High`, `Normal`, `Low`),
+//!   then stealing from the injectors in the same order; when the stop flag is
+//!   false it drains every queued task and exits once no task is left; when
+//!   idle while running, awaits `Share.Wake` for at most 5 ms.
 //! - `MUST NOT` busy-spin when the pool is empty: an idle worker waits on
 //!   `Wake` with a 5 ms timeout.
-//! - `MUST` exit the loop without panicking when `IsRunning` turns false.
+//! - `MUST` exit the loop without panicking when `IsRunning` turns false and
+//!   no queued work remains.
 //!
 //! ## Limits
 //!
 //! - Work is cooperative: a task that never yields blocks its worker.
 //! - The steal order is fixed here: `High`, then `Normal`, then `Low`.
+//! - Draining is bounded by `Scheduler::Stop`'s per-worker `StopTimeout`; a
+//!   queue that does not empty in time is abandoned with a warning.
 
 use std::sync::{
 	Arc,
@@ -55,15 +59,17 @@ impl Struct {
 		Self { Context, IsRunning }
 	}
 
-	/// Runs tasks until the pool's flag says stop.
+	/// Runs tasks until the pool's flag says stop and the queue is drained.
 	///
-	/// Prefers the local deques, then steals, then waits up to 5 ms on
-	/// `Share.Wake` before checking again. The loop exits when `IsRunning`
-	/// turns false, which `Stop` or a drop does.
+	/// Prefers the local deques, then steals; when the flag is false and no
+	/// task is left anywhere, exits. While running and idle, waits up to 5 ms
+	/// on `Share.Wake` before checking again.
 	pub async fn Run(self) {
 		trace!("[Worker {}] Starting run loop.", self.Context.Identifier);
 
-		while self.IsRunning.load(Ordering::Relaxed) {
+		loop {
+			let Running = self.IsRunning.load(Ordering::Relaxed);
+
 			// First, take from this worker's own deques.
 			let TaskOption = self.PopLocal();
 
@@ -96,8 +102,13 @@ impl Struct {
 				},
 
 				None => {
-					// No work anywhere: wait for a submission, or re-poll
-					// after 5 ms if the notification was missed.
+					// Nothing left anywhere: stop once asked, else wait for a
+					// submission or re-poll after 5 ms if the notification
+					// was missed.
+					if !Running {
+						break;
+					}
+
 					let _ = timeout(
 						Duration::from_millis(5),
 						self.Context.Share.Wake.notified(),
