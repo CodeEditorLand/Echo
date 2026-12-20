@@ -61,11 +61,17 @@ impl<TTask> Struct<TTask> {
 
 		Local:&'a Worker<TTask>,
 	) -> Option<TTask> {
-		// Move a batch into the local deque and take one task at once.
-		match Injector.steal_batch_and_pop(Local) {
-			Steal::Success(Task) => return Some(Task),
+		// Move a batch into the local deque and take one task at once. A
+		// contended steal is retried so a transient conflict is not mistaken
+		// for an empty level.
+		loop {
+			match Injector.steal_batch_and_pop(Local) {
+				Steal::Success(Task) => return Some(Task),
 
-			_ => {},
+				Steal::Empty => break,
+
+				Steal::Retry => continue,
+			}
 		}
 
 		let Count = Stealers.len();
@@ -88,10 +94,14 @@ impl<TTask> Struct<TTask> {
 				continue;
 			}
 
-			match Stealers[Index].steal_batch_and_pop(Local) {
-				Steal::Success(Task) => return Some(Task),
+			loop {
+				match Stealers[Index].steal_batch_and_pop(Local) {
+					Steal::Success(Task) => return Some(Task),
 
-				_ => {},
+					Steal::Empty => break,
+
+					Steal::Retry => continue,
+				}
 			}
 		}
 

@@ -235,6 +235,10 @@ impl Struct {
 
 		info!("[Scheduler] Stopping worker threads...");
 
+		// Wake workers that are idle on `Share.Wake` so they observe the
+		// stop flag immediately instead of waiting for the poll timeout.
+		self.Queue.Wake();
+
 		let mut Stragglers = 0usize;
 
 		let mut Abnormal = 0usize;
@@ -302,6 +306,8 @@ impl Drop for Struct {
 			);
 
 			self.IsRunning.store(false, Ordering::Relaxed);
+
+			self.Queue.Wake();
 		}
 	}
 }
