@@ -47,6 +47,7 @@ use std::{
 };
 
 use log::{info, warn};
+
 use tokio::{
 	sync::Semaphore,
 	task::JoinHandle,
@@ -73,6 +74,7 @@ pub fn InWorker() -> bool { InsideWorker.try_with(|_| ()).is_ok() }
 
 /// Run `Future` with the worker marker set.
 pub(crate) async fn RunInside<F:Future>(Future:F) -> F::Output {
+
 	InsideWorker.scope((), Future).await
 }
 
@@ -85,6 +87,7 @@ const StopTimeout:Duration = Duration::from_secs(5);
 
 /// A pool of workers over one work-stealing queue.
 pub struct Struct {
+
 	/// The queue every submission goes through.
 	Queue:StealingQueue::Struct<Task::Struct>,
 
@@ -99,6 +102,7 @@ pub struct Struct {
 }
 
 impl Struct {
+
 	/// Creates the pool and starts its workers.
 	///
 	/// Called only by `Builder::Struct::Build`.
@@ -170,6 +174,7 @@ impl Struct {
 	/// * `Operation` - The future to execute.
 	/// * `Priority` - The priority for this task.
 	pub fn Submit<F>(&self, Operation:F, Priority:Task::Priority::Enum)
+
 	where
 		F: Future<Output = ()> + Send + 'static, {
 		self.Queue.Submit(Task::Struct::Create(Operation, Priority));
@@ -220,6 +225,7 @@ impl Struct {
 					},
 				}
 			},
+
 			Priority,
 		));
 	}
@@ -304,6 +310,7 @@ impl Struct {
 
 /// Signals the workers when the pool is dropped without `Stop`.
 impl Drop for Struct {
+
 	fn drop(&mut self) {
 		if self.IsRunning.load(Ordering::Relaxed) {
 			warn!(

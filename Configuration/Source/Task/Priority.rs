@@ -14,6 +14,7 @@
 /// The execution priority of a task.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Enum {
+
 	/// Highest priority; drained before `Normal` and `Low`.
 	High,
 
