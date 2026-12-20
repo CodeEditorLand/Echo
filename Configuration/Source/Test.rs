@@ -486,7 +486,8 @@ async fn named_queue_limits_are_independent() {
 
 					Peak.fetch_max(Now, Ordering::SeqCst);
 
-					tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+					tokio::time::sleep(std::time::Duration::from_millis(50))
+						.await;
 
 					Active.fetch_sub(1, Ordering::SeqCst);
 

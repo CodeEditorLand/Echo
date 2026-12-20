@@ -9,10 +9,11 @@
 //! ## Limits
 //!
 //! - `Limit(0)` is rejected by `Builder::Struct::WithQueue` (and skipped in
-//!   `Scheduler::Struct::Create`) rather than rejected by this enum's type;
-//!   the refusal is pinned by `Test::a_zero_queue_limit_is_refused_and_the_task_still_runs`.
-//! - Limits are per named queue: two queues each carry their own cap, pinned
-//!   by `Test::named_queue_limits_are_independent`.
+//!   `Scheduler::Struct::Create`) rather than rejected by this enum's type; the
+//!   refusal is pinned by
+//!   `Test::a_zero_queue_limit_is_refused_and_the_task_still_runs`.
+//! - Limits are per named queue: two queues each carry their own cap, pinned by
+//!   `Test::named_queue_limits_are_independent`.
 //! - Carries a value, never a parsed or rendered spelling.
 
 /// The concurrency limit recorded for one named queue.
