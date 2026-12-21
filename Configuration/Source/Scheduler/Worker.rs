@@ -147,15 +147,14 @@ impl Struct {
 			crate::Scheduler::RunInside(Guarded { Operation:Task.Operation })
 				.await
 		{
-			let Message = Panic
-				.downcast_ref::<&str>()
-				.map(|Text| (*Text).to_string())
-				.or_else(|| Panic.downcast_ref::<String>().cloned())
-				.unwrap_or_else(|| "non-string panic payload".to_string());
-
 			warn!(
 				"[Worker {}] Task panicked; worker continues: {}.",
-				Identifier, Message
+				Identifier,
+				Panic
+					.downcast_ref::<&str>()
+					.map(|Text| (*Text).to_string())
+					.or_else(|| Panic.downcast_ref::<String>().cloned())
+					.unwrap_or_else(|| "non-string panic payload".to_string())
 			);
 		}
 	}

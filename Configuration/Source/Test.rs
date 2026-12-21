@@ -119,9 +119,7 @@ async fn high_priority_runs_before_normal_and_low() {
 
 	Wait(|| Snapshot.lock().expect("order lock").len() == 3).await;
 
-	let Seen = Order.lock().expect("order lock").clone();
-
-	assert_eq!(Seen, vec![3, 2, 1]);
+	assert_eq!(Order.lock().expect("order lock").clone(), vec![3, 2, 1]);
 
 	Scheduler.Stop().await;
 }
@@ -260,11 +258,12 @@ async fn local_low_batch_does_not_delay_a_high_injector_task() {
 		Task::Priority::Enum::High,
 	));
 
-	let Context = Contexts.remove(0);
-
-	let IsRunning = Arc::new(AtomicBool::new(false));
-
-	Scheduler::Worker::Struct::Create(Context, IsRunning).Run().await;
+	Scheduler::Worker::Struct::Create(
+		Contexts.remove(0),
+		Arc::new(AtomicBool::new(false)),
+	)
+	.Run()
+	.await;
 
 	assert_eq!(*Order.lock().expect("order lock"), vec![2, 1]);
 }
@@ -279,15 +278,17 @@ fn steal_takes_from_a_peer_but_never_from_self() {
 		.0
 		.push(Task::Struct::Create(async {}, Task::Priority::Enum::High));
 
-	let Stolen = Contexts[0].Steal(
-		&Contexts[0].Share.Injector.0,
-		&Contexts[0].Share.Stealer.0,
-		&Contexts[0].Local.0,
+	assert_eq!(
+		Contexts[0]
+			.Steal(
+				&Contexts[0].Share.Injector.0,
+				&Contexts[0].Share.Stealer.0,
+				&Contexts[0].Local.0,
+			)
+			.expect("peer task is stealable")
+			.Priority,
+		Task::Priority::Enum::High
 	);
-
-	let Stolen = Stolen.expect("peer task is stealable");
-
-	assert_eq!(Stolen.Priority, Task::Priority::Enum::High);
 
 	// A task only in this worker's own deque must not be stolen by itself.
 	Contexts[0]
@@ -295,13 +296,15 @@ fn steal_takes_from_a_peer_but_never_from_self() {
 		.0
 		.push(Task::Struct::Create(async {}, Task::Priority::Enum::High));
 
-	let SelfSteal = Contexts[0].Steal(
-		&Contexts[0].Share.Injector.0,
-		&Contexts[0].Share.Stealer.0,
-		&Contexts[0].Local.0,
+	assert!(
+		Contexts[0]
+			.Steal(
+				&Contexts[0].Share.Injector.0,
+				&Contexts[0].Share.Stealer.0,
+				&Contexts[0].Local.0,
+			)
+			.is_none()
 	);
-
-	assert!(SelfSteal.is_none());
 }
 
 #[tokio::test]
@@ -386,9 +389,10 @@ async fn a_named_queue_limit_gates_concurrency() {
 		Scheduler.SubmitTo(
 			"limited",
 			async move {
-				let Now = Active.fetch_add(1, Ordering::SeqCst) + 1;
-
-				Peak.fetch_max(Now, Ordering::SeqCst);
+				Peak.fetch_max(
+					Active.fetch_add(1, Ordering::SeqCst) + 1,
+					Ordering::SeqCst,
+				);
 
 				tokio::time::sleep(std::time::Duration::from_millis(25)).await;
 
@@ -482,9 +486,10 @@ async fn named_queue_limits_are_independent() {
 			Scheduler.SubmitTo(
 				Queue,
 				async move {
-					let Now = Active.fetch_add(1, Ordering::SeqCst) + 1;
-
-					Peak.fetch_max(Now, Ordering::SeqCst);
+					Peak.fetch_max(
+						Active.fetch_add(1, Ordering::SeqCst) + 1,
+						Ordering::SeqCst,
+					);
 
 					tokio::time::sleep(std::time::Duration::from_millis(50))
 						.await;

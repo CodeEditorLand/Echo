@@ -130,11 +130,9 @@ impl Struct {
 		for Context in Contexts.into_iter() {
 			let IsRunning = IsRunning.clone();
 
-			let WorkerHandle = tokio::spawn(async move {
+			WorkerHandles.push(tokio::spawn(async move {
 				Worker::Struct::Create(Context, IsRunning).Run().await;
-			});
-
-			WorkerHandles.push(WorkerHandle);
+			}));
 		}
 
 		let mut QueueLimits = HashMap::new();
