@@ -9,11 +9,6 @@ send_metrics = false
 tsconfig = "./tsconfig.json"
 workers_dev = false
 
-[build]
-command = "npm run prepublishOnly"
-cwd = "."
-watch_dir = "./Configuration/Source"
-
 [dev]
 ip = "127.0.0.1"
 port = 4000
