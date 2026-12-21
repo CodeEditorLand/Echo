@@ -42,6 +42,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 	Compositional::Environment::Package_Boilerplate(&mut Directives)?;
 
+	let Package = std::env::current_dir()?;
+
+	Maintain::Identity::Emit::Fn(&mut Directives, &Package)?;
+
 	Directives.Emit()?;
 
 	Ok(())
