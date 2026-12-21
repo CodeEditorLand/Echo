@@ -48,5 +48,5 @@ pub fn Report(EchoRoot:&Path) -> Result<Summary, String> {
 
 /// Hard boundary gate: returns the exact counts when green, refuses otherwise.
 pub fn Check(EchoRoot:&Path) -> Result<String, String> {
-	Common::Boundary::Check_Named(EchoRoot, "echo")
+	Common::Boundary::Check_Named(EchoRoot, "echo", true)
 }
