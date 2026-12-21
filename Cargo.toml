@@ -1,7 +1,7 @@
 [build-dependencies]
 Connective = { workspace = true }
 Compositional = { workspace = true }
-Maintain = { workspace = true }
+Identity = { workspace = true }
 
 serde = { workspace = true }
 toml = { workspace = true }
