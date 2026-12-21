@@ -2,21 +2,21 @@
 	"name": "@codeeditorland/echo",
 	"version": "0.0.1",
 	"type": "module",
-	"description": "Echo 📣",
+	"description": "Echo 📣 - The work-stealing task scheduler with per-priority injectors and worker deques.",
 	"repository": {
 		"type": "git",
 		"url": "git+https://github.com/CodeEditorLand/Echo.git"
 	},
-	"homepage": "https://GitHub.Com/CodeEditorLand/Echo?tab=readme-ov-file",
+	"homepage": "https://github.com/CodeEditorLand/Echo?tab=readme-ov-file",
 	"bugs": {
-		"url": "https://GitHub.Com/CodeEditorLand/Echo/issues"
+		"url": "https://github.com/CodeEditorLand/Echo/issues"
 	},
 	"author": {
 		"name": "Source 🖋️ Open 👐🏻",
 		"email": "Source/Open@Editor.Land",
 		"url": "https://Editor.Land"
 	},
-	"license": "SEE LICENSE IN LICENSE",
+	"license": "CC0-1.0",
 	"private": false,
 	"dependencies": {
 		"@codeeditorland/common": "0.0.6"
