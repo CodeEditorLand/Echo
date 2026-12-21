@@ -1,21 +1,49 @@
-/Target/*
+# =============================================================================
+# Git Ignore Configuration for Echo
+# =============================================================================
 
-!/Target/debug
-!/Target/release
-!/Target/x86_64-pc-windows-msvc
+# Build output
+/Target/
+Cargo.lock
+.turbo/
 
-/Target/debug/*
-/Target/release/*
-/Target/x86_64-pc-windows-msvc/*
+# Rust formatter backup files
+*.rs.bk
 
-!/Target/debug/libEcho.rlib
+# Backup files
+*.backup
 
-!/Target/release/libEcho.rlib
-
-!/Target/x86_64-pc-windows-msvc/libEcho.rlib
-
+# Documentation build output (Documentation/Rust cargo target directory)
 Documentation/Rust/debug
 Documentation/Rust/release
 Documentation/Rust/.rustc_info.json
 Documentation/Rust/.rustdoc_fingerprint.json
 Documentation/Rust/CACHEDIR.TAG
+
+# Node.js / TypeScript
+node_modules/
+tsconfig.tsbuildinfo
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+npm-debug.log*
+
+# IDE
+.vscode/
+.idea/
+*.iml
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# This Element intentionally tracks its tsconfig.tsbuildinfo
+!tsconfig.tsbuildinfo
