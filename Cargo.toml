@@ -1,55 +1,14 @@
-[build-dependencies]
-Identity = { workspace = true }
-
-[dependencies]
-Connective = { workspace = true }
-Compositional = { workspace = true }
-Composite = { workspace = true }
-
-# async-trait = { workspace = true }
-# config = { workspace = true }
-# dashmap = { workspace = true }
-# env_logger = { workspace = true }
-# futures = { workspace = true }
-log = { workspace = true }
-# metrics = { workspace = true }
-rand = { workspace = true }
-serde = { workspace = true }
-# serde_json = { workspace = true }
-# thiserror = { workspace = true }
-tokio = { workspace = true }
-# tokio-console = { workspace = true, optional = true }
-# tokio-tungstenite = { workspace = true }
-# unbug = { workspace = true }
-crossbeam-deque = { workspace = true }
-num_cpus = { workspace = true }
-Common = { workspace = true }
-Store = { workspace = true }
-
-[features]
-# Development = ["tokio-console"]
-default = []
-
-[lib]
-crate-type = ["rlib"]
-name = "Echo"
-path = "Configuration/Source/Library.rs"
-
-[lints]
-workspace = true
+# Echo - the work-stealing task scheduler.
 
 [package]
-build = "Configuration/Build.rs"
+authors.workspace = true
 autobenches = false
 autobins = false
 autoexamples = false
 autotests = false
-description = "Echo 📣"
-edition = "2024"
-license-file = "LICENSE"
-name = "Echo"
-publish = false
-repository = "https://github.com/CodeEditorLand/Echo"
+build = "Configuration/Build.rs"
+description = "Echo 📣 - The work-stealing task scheduler with per-priority injectors and worker deques."
+edition.workspace = true
 include = [
 	"Configuration/Source/**/*",
 	"LICENSE",
@@ -58,11 +17,16 @@ include = [
 	"Configuration/Build.rs",
 	"Cargo.toml",
 ]
-version = "0.0.1"
+license.workspace = true
+name = "Echo"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
 
 [package.metadata.docs.rs]
-cargo-args = ["-Zunstable-options", "-Zrustdoc-scrape-examples"]
 all-features = true
+cargo-args = ["-Zunstable-options", "-Zrustdoc-scrape-examples"]
 default-target = "x86_64-unknown-linux-gnu"
 targets = [
 	"x86_64-unknown-linux-gnu",
@@ -70,6 +34,51 @@ targets = [
 	"aarch64-apple-darwin",
 ]
 
+[lints]
+workspace = true
+
+[lib]
+crate-type = ["rlib"]
+name = "Echo"
+path = "Configuration/Source/Library.rs"
+
+[features]
+default = []
+# Development = ["tokio-console"]
+
+[dependencies]
+# --- Workspace crates ---
+Common = { workspace = true }
+Composite = { workspace = true }
+Compositional = { workspace = true }
+Connective = { workspace = true }
+Store = { workspace = true }
+
+# --- External crates ---
+crossbeam-deque = { workspace = true }
+log = { workspace = true }
+num_cpus = { workspace = true }
+rand = { workspace = true }
+serde = { workspace = true }
+tokio = { workspace = true }
+
+# Kept for later use; uncomment when the crate grows the matching capability.
+# async-trait = { workspace = true }
+# config = { workspace = true }
+# dashmap = { workspace = true }
+# env_logger = { workspace = true }
+# futures = { workspace = true }
+# metrics = { workspace = true }
+# serde_json = { workspace = true }
+# thiserror = { workspace = true }
+# tokio-console = { workspace = true, optional = true }
+# tokio-tungstenite = { workspace = true }
+# unbug = { workspace = true }
+
+[build-dependencies]
+Identity = { workspace = true }
+
+# Tests live under Test/ (not Cargo's default tests/), so each target is declared here.
 [[test]]
 name = "Assembly"
 path = "Test/Assembly.rs"
