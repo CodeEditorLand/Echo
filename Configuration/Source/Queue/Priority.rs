@@ -14,6 +14,7 @@
 /// The deque a task is placed in.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Enum {
+
 	/// Highest priority; drained before `Normal` and `Low`.
 	High,
 
