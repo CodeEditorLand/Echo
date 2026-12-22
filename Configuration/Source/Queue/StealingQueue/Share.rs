@@ -11,12 +11,10 @@
 //! - Holds no local deque: the worker-owned deques live in `Context::Struct`.
 
 use crossbeam_deque::{Injector, Stealer};
-
 use tokio::sync::Notify;
 
 /// The components of the queue that every thread may read.
 pub struct Struct<TTask> {
-
 	/// One global multi-producer queue per level, in `High`, `Normal`,
 	/// `Low` order.
 	pub Injector:(Injector<TTask>, Injector<TTask>, Injector<TTask>),
