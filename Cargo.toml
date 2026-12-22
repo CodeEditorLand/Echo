@@ -51,15 +51,12 @@ default = []
 Common = { workspace = true }
 Composite = { workspace = true }
 Compositional = { workspace = true }
-Connective = { workspace = true }
-Store = { workspace = true }
 
 # --- External crates ---
 crossbeam-deque = { workspace = true }
 log = { workspace = true }
 num_cpus = { workspace = true }
 rand = { workspace = true }
-serde = { workspace = true }
 tokio = { workspace = true }
 
 # Kept for later use; uncomment when the crate grows the matching capability.
