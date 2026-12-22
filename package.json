@@ -19,7 +19,7 @@
 	"license": "CC0-1.0",
 	"private": false,
 	"dependencies": {
-		"@codeeditorland/common": "0.0.1"
+		"@codeeditorland/common": "0.0.6"
 	},
 	"devDependencies": {
 		"@cloudflare/workers-types": "5.20261217.1",
