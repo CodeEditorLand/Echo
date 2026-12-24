@@ -244,7 +244,7 @@ graph LR
 | Component         | Path                                                  | Description                                                                                                                     |
 | ----------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | Library Entry     | `Configuration/Source/Library.rs`                     | Crate root (`rlib`): declares `Assembly`, `Boundary`, `Queue`, `Scheduler`, `Task` and the `#[cfg(test)]` test module           |
-| Assembly          | `Configuration/Source/Assembly.rs`                    | `Composite::Assembly`: materials `Task`, `Queue`, `Scheduler`; requires `clock`, provides `scheduler`                           |
+| Assembly          | `Configuration/Source/Assembly.rs`                    | `Composite::Material::Assembly::Struct`: materials `Task`, `Queue`, `Scheduler`; requires `clock`, provides `scheduler`                           |
 | Scheduler         | `Configuration/Source/Scheduler.rs`                   | `Scheduler::Struct`: `Submit`, `SubmitTo`, `Stop` (five-second per-worker bound, idempotent), `Drop`, `InWorker()`, `RunInside` |
 | Scheduler Builder | `Configuration/Source/Scheduler/Builder.rs`           | `Scheduler::Builder::Struct`: `Create`, `WithWorkerCount`, `WithQueue`, `Build` (emits start telemetry)                         |
 | Concurrency       | `Configuration/Source/Scheduler/Concurrency.rs`       | `Scheduler::Concurrency::Enum`: `Limit(usize)` or `Unlimited`, the per-name queue answer                                        |
@@ -259,7 +259,7 @@ graph LR
 | Operation         | `Configuration/Source/Task/Operation.rs`              | `Task::Operation::Type`: `Pin<Box<dyn Future<Output = ()> + Send>>`                                                             |
 | Task Priority     | `Configuration/Source/Task/Priority.rs`               | `Task::Priority::Enum`: `High`, `Normal`, `Low`, ordered                                                                        |
 | Tests             | `Configuration/Source/Test.rs`                        | Unit tests: rank maps to deque, highest priority first, submitted task runs, zero count yields a pool, `Stop` is idempotent     |
-| Build Script      | `Configuration/Build.rs`                              | Emits the package version and build identity directives through `Identity::Emit::Standard`                                      |
+| Build Script      | `Configuration/Build.rs`                              | Emits the package version and build identity directives through `Identity::Emit::Standard::Fn`                                    |
 | Element Card      | `Source/Template.rs`                                  | The `Land/Element/README.md` index card: emoji `📣` plus repository link                                                        |
 | Assembly Test     | `Test/Assembly.rs`                                    | `Compositional::Element_Assembly_Test!(Echo, "Echo")` - the assembly graph must fold and validate                               |
 
@@ -273,7 +273,7 @@ Element/Echo/
 │   ├── Build.rs                    # Bake CARGO_PKG_VERSION from Cargo.toml
 │   └── Source/                     # Echo crate root (rlib), path = Configuration/Source/Library.rs
 │       ├── Library.rs              # Module index: Assembly, Boundary, Queue, Scheduler, Task, Test
-│       ├── Assembly.rs             # Composite::Assembly: Task, Queue, Scheduler
+│       ├── Assembly.rs             # Composite::Material::Assembly::Struct: Task, Queue, Scheduler
 │       ├── Boundary.rs             # Product-plane boundary gate
 │       ├── Scheduler.rs            # Scheduler::Struct: Submit, SubmitTo, Stop, Drop, InWorker, RunInside
 │       ├── Scheduler/
@@ -328,7 +328,7 @@ worker pool; every other Element either submits to it or runs on the caller's
 
 | Consumer                | How Echo is Used                                                                                                                                                                                                  |
 | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Mountain** ⛰️         | `RunTime/Execute/Run.rs` submits an `Action::Struct` at `Task::Priority::Enum::Normal` and awaits the oneshot reply; checks `Echo::Scheduler::InWorker()` and runs a child effect inline instead of re-submitting |
+| **Mountain** ⛰️         | `RunTime/Execute/Run.rs` submits an `Action::Struct` at `Task::Priority::Enum::Normal` and awaits the oneshot reply; checks `Echo::Scheduler::InWorker::Fn()` and runs a child effect inline instead of re-submitting |
 | **Common** 🧩           | Supplies shared types and `Common::Telemetry::Capture::Event::Fn`, which `Builder::Struct::Build` calls for `land:echo:scheduler:start`; `ActionEffect` is a Common/Mountain pattern, not an Echo type            |
 | **Any `Tokio` runtime** | Echo spawns its workers with `tokio::spawn`, so it runs inside any `Tokio`-based `Rust` application without its own runtime                                                                                       |
 | **Maintain** 📚         | Collects `Source/Template.rs` through `Grammar::Template!` to write the Element index card                                                                                                                        |
@@ -407,7 +407,7 @@ child effect to the same pool:
 ```rust
 use Echo::Scheduler;
 
-if Scheduler::InWorker() {
+if Scheduler::InWorker::Fn() {
     // Already on a worker: await the child inline instead of submitting it.
 }
 ```
@@ -435,7 +435,7 @@ if let Ok(mut Scheduler) = Arc::try_unwrap(Scheduler) {
 | `Common` 🧩       | Shared workspace types and `Telemetry::Capture::Event::Fn` for the scheduler start event                       |
 | `Compositional`   | `Element_Assembly!` for `Configuration/Source/Assembly.rs` and `Element_Assembly_Test!` for `Test/Assembly.rs` |
 | `Identity`        | Build-script directives for `Configuration/Build.rs`                                                           |
-| `Composite`       | The `Composite::Assembly` model the assembly declaration folds into                                            |
+| `Composite`       | The `Composite::Material::Assembly::Struct` model the assembly declaration folds into                                            |
 
 ---
 
@@ -461,7 +461,7 @@ Echo is designed to be compatible with:
 
 | Target                  | Integration                                                                                                                                            |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Mountain** ⛰️         | Primary consumer - submits `ActionEffect`-derived futures via `Submit(Future, Priority::Enum)` and checks `Scheduler::InWorker()` before child effects |
+| **Mountain** ⛰️         | Primary consumer - submits `ActionEffect`-derived futures via `Submit(Future, Priority::Enum)` and checks `Scheduler::InWorker::Fn()` before child effects |
 | **Common** 🧩           | Shared types and `Telemetry::Capture::Event`; `ActionEffect` is a Common/Mountain pattern, not part of Echo                                            |
 | **Any `Tokio` runtime** | Echo spawns workers with `tokio::spawn` and integrates with any `Tokio`-based `Rust` application                                                       |
 
