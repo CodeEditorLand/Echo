@@ -1,0 +1,36 @@
+//! # Scheduler::Builder::Build: start the pool
+//!
+//! ## Contract
+//!
+//! - `Fn(self) -> Scheduler::Struct`: emits the
+//!   `land:echo:scheduler:start` telemetry event and starts the pool.
+//!
+//! ## Limits
+//!
+//! - Panics when called outside a Tokio runtime, because the pool spawns its
+//!   workers with `tokio::spawn`.
+
+impl super::Struct {
+	/// Builds the pool and starts its workers.
+	///
+	/// # Panics
+	///
+	/// Panics when called outside a Tokio runtime, because the pool spawns
+	/// its workers with `tokio::spawn`.
+	///
+	/// ## Returns
+	///
+	/// A running `Scheduler::Struct`.
+	pub fn Build(self) -> super::super::Struct {
+		// Telemetry: emit one `land:echo:scheduler:start` event per built
+		// pool with its worker count; a no-op when telemetry is disabled.
+		let WorkerCount = format!("{}", self.Count);
+
+		Common::Telemetry::Capture::Event::Fn(
+			"land:echo:scheduler:start",
+			Some(vec![("worker_count", WorkerCount.as_str())]),
+		);
+
+		super::super::Struct::Create(self.Count, self.Configuration)
+	}
+}
