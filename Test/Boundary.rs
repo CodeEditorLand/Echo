@@ -3,8 +3,9 @@
 //! ## Contract
 //!
 //! - `Common::Boundary_Tests!(Echo)`: the shared boundary gate tests from
-//!   `Common::Boundary` (`Scan_Text`, `Deps_Of`, `Facades_Of`, `Report`,
-//!   `Check`).
+//!   `Common::Boundary` (`Boundary::Scan::Scan_Text::Fn`,
+//!   `Boundary::Scan::Deps_Of::Fn`, `Boundary::Scan::Facades_Of::Fn`,
+//!   `Boundary::Report::Fn` and `Boundary::Check::Fn`).
 //! - `MUST` the live Echo tree have no forbidden references, research files,
 //!   forbidden dependencies, local ledgers or facades, `Silent == 0`,
 //!   `Plane_Declared`, and `Check` passes with the exact counts.
