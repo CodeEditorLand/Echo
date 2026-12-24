@@ -1,16 +1,5 @@
 //! # Echo::Test::NamedQueues::NamedQueueLimitsAreIndependent: named queue limits are independent
 
-use std::sync::Arc;
-use std::sync::atomic::{AtomicUsize, Ordering};
-
-use crate::Queue::Prioritized::Trait as _;
-
-use crate::Scheduler;
-
-use crate::Task;
-
-use super::super::Support::Wait::Fn as Wait;
-
 #[tokio::test]
 async fn Fn() {
 	let mut Scheduler = Scheduler::Builder::Struct::Create()
@@ -72,3 +61,14 @@ async fn Fn() {
 
 	Scheduler.Stop().await;
 }
+
+use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
+
+use crate::Queue::Prioritized::Trait as _;
+
+use crate::Scheduler;
+
+use crate::Task;
+
+use super::super::Support::Wait::Fn as Wait;

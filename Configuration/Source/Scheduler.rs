@@ -38,21 +38,6 @@
 //!   not await the workers.
 //! - `Create` is crate-private; `Builder::Struct::Build` is the only caller.
 
-use std::{
-	collections::HashMap,
-	sync::{
-		Arc,
-		atomic::AtomicBool,
-	},
-};
-
-use tokio::{
-	sync::Semaphore,
-	task::JoinHandle,
-};
-
-use crate::{Queue::StealingQueue, Task};
-
 tokio::task_local! {
 	// Set while a task runs on an Echo worker so `InWorker` can report it. A
 	// task that awaits another effect must not submit it to the same bounded
@@ -90,3 +75,18 @@ pub mod RunInside;
 pub mod StopTimeout;
 
 pub mod Worker;
+
+use std::{
+	collections::HashMap,
+	sync::{
+		Arc,
+		atomic::AtomicBool,
+	},
+};
+
+use tokio::{
+	sync::Semaphore,
+	task::JoinHandle,
+};
+
+use crate::{Queue::StealingQueue, Task};

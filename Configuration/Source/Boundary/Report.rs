@@ -9,11 +9,11 @@
 //!
 //! - Scans text, not a Rust AST.
 
-use std::path::Path;
-
-use super::Summary;
-
 /// Builds the boundary report for `EchoRoot`.
 pub fn Fn(EchoRoot:&Path) -> Result<Summary::Type, String> {
 	Common::Boundary::Report_With(EchoRoot, true)
 }
+
+use std::path::Path;
+
+use super::Summary;

@@ -8,12 +8,6 @@
 //!
 //! - Accepts only a `Send + 'static` future with `Output = ()`.
 
-use std::future::Future;
-
-use super::Priority;
-
-use super::Struct;
-
 impl Struct {
 	/// Creates a task from a future and a priority.
 	///
@@ -27,3 +21,9 @@ impl Struct {
 		Self { Operation:Box::pin(Operation), Priority }
 	}
 }
+
+use std::future::Future;
+
+use super::Priority;
+
+use super::Struct;

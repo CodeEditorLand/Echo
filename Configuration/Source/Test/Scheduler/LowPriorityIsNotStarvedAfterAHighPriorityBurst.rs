@@ -1,16 +1,5 @@
 //! # Echo::Test::Scheduler::LowPriorityIsNotStarvedAfterAHighPriorityBurst: low priority is not starved after a high priority burst
 
-use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
-
-use crate::Queue::Prioritized::Trait as _;
-
-use crate::Scheduler;
-
-use crate::Task;
-
-use super::super::Support::Wait::Fn as Wait;
-
 #[tokio::test]
 async fn Fn() {
 	let mut Scheduler =
@@ -46,3 +35,14 @@ async fn Fn() {
 
 	Scheduler.Stop().await;
 }
+
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+
+use crate::Queue::Prioritized::Trait as _;
+
+use crate::Scheduler;
+
+use crate::Task;
+
+use super::super::Support::Wait::Fn as Wait;

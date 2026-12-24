@@ -15,13 +15,6 @@
 //! - Renders markup only: `Maintain Template` collects this file through
 //!   `Grammar::Template!`; it does not write `Land/Element/README.md` itself.
 
-use topcoat::{
-	context::Cx,
-	view::{View, view},
-};
-
-use crate::Template::Model::Struct as Model;
-
 /// The emoji this Element's index card leads with.
 pub const Emoji:&str = "📣";
 
@@ -33,3 +26,10 @@ pub fn Template(Model:&Model) -> impl View + use<'_> {
 		(Emoji) " [**" (Model.Name.clone()) "**](" (Model.URL.clone()) ")"
 	}
 }
+
+use topcoat::{
+	context::Cx,
+	view::{View, view},
+};
+
+use crate::Template::Model::Struct as Model;

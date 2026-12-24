@@ -12,7 +12,7 @@
 //! - The alias enforces no pinning policy beyond `Pin<Box<..>>`; the future is
 //!   pinned at the submission site.
 
-use std::{future::Future, pin::Pin};
-
 /// A boxed, pinned, send-safe asynchronous operation.
 pub type Type = Pin<Box<dyn Future<Output = ()> + Send>>;
+
+use std::{future::Future, pin::Pin};

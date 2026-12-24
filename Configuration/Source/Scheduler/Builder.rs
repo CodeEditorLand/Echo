@@ -26,10 +26,6 @@
 //! - `MUST NOT` start a pool except through `Build`:
 //!   `Scheduler::Struct::Create` is crate-private.
 
-use std::collections::HashMap;
-
-use super::Concurrency;
-
 /// A fluent builder for a scheduler pool.
 pub struct Struct {
 	/// The number of workers to spawn.
@@ -48,3 +44,7 @@ pub mod Default;
 pub mod WithQueue;
 
 pub mod WithWorkerCount;
+
+use std::collections::HashMap;
+
+use super::Concurrency;

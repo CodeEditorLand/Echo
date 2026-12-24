@@ -9,8 +9,6 @@
 //!
 //! - The steal order is fixed: `High`, then `Normal`, then `Low`.
 
-use crate::Task;
-
 impl super::Struct {
 	/// Returns the next task, highest priority level first.
 	///
@@ -47,3 +45,5 @@ impl super::Struct {
 			})
 	}
 }
+
+use crate::Task;

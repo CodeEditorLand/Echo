@@ -10,11 +10,6 @@
 //!
 //! - With one worker there is no peer to steal from.
 
-use crossbeam_deque::{Injector, Steal, Stealer, Worker};
-use rand::RngExt;
-
-use super::Struct;
-
 impl<TTask> Struct<TTask> {
 	/// Attempts to steal one task for a priority level.
 	///
@@ -87,3 +82,8 @@ impl<TTask> Struct<TTask> {
 		None
 	}
 }
+
+use crossbeam_deque::{Injector, Steal, Stealer, Worker};
+use rand::RngExt;
+
+use super::Struct;

@@ -9,10 +9,6 @@
 //!
 //! - A zero limit leaves any existing entry for `Name` unchanged.
 
-use log::warn;
-
-use super::super::Concurrency;
-
 impl super::Struct {
 	/// Records a named-queue limit.
 	///
@@ -45,3 +41,7 @@ impl super::Struct {
 		self
 	}
 }
+
+use log::warn;
+
+use super::super::Concurrency;

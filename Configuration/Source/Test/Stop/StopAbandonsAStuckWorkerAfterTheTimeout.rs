@@ -1,16 +1,5 @@
 //! # Echo::Test::Stop::StopAbandonsAStuckWorkerAfterTheTimeout: stop abandons a stuck worker after the timeout
 
-use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
-
-use crate::Queue::Prioritized::Trait as _;
-
-use crate::Scheduler;
-
-use crate::Task;
-
-use super::super::Support::Wait::Fn as Wait;
-
 #[tokio::test]
 async fn Fn() {
 	let mut Scheduler =
@@ -48,3 +37,14 @@ async fn Fn() {
 
 	assert!(Again.elapsed() < std::time::Duration::from_secs(1));
 }
+
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
+
+use crate::Queue::Prioritized::Trait as _;
+
+use crate::Scheduler;
+
+use crate::Task;
+
+use super::super::Support::Wait::Fn as Wait;

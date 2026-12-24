@@ -9,10 +9,6 @@
 //!
 //! - Does not gate on named-queue limits; `SubmitTo::Fn` does.
 
-use std::future::Future;
-
-use crate::Task;
-
 impl super::super::Struct {
 	/// Submits one task to the pool's queue.
 	///
@@ -29,3 +25,7 @@ impl super::super::Struct {
 		self.Queue.Submit(Task::Struct::Create(Operation, Priority));
 	}
 }
+
+use std::future::Future;
+
+use crate::Task;

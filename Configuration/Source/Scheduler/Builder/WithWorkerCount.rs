@@ -9,8 +9,6 @@
 //!
 //! - Does not start a pool; `Build::Fn` does.
 
-use log::warn;
-
 impl super::Struct {
 	/// Sets the number of workers to spawn.
 	///
@@ -39,3 +37,5 @@ impl super::Struct {
 		self
 	}
 }
+
+use log::warn;

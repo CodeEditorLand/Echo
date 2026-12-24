@@ -9,10 +9,6 @@
 //!
 //! - Thread-safe; callable from any context.
 
-use super::super::{Prioritized, Priority};
-
-use super::Struct;
-
 impl<TTask:Prioritized::Trait<Kind = Priority::Enum>> Struct<TTask> {
 	/// Submits one task to the injector for its priority.
 	///
@@ -33,3 +29,7 @@ impl<TTask:Prioritized::Trait<Kind = Priority::Enum>> Struct<TTask> {
 		self.Share.Wake.notify_one();
 	}
 }
+
+use super::super::{Prioritized, Priority};
+
+use super::Struct;

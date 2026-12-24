@@ -1,11 +1,5 @@
 //! # Echo::Test::Queue::ATaskRanksItsPriorityIntoTheQueueLevel: a task ranks its priority into the queue level
 
-use crate::Queue::Prioritized::Trait as _;
-
-use crate::Queue::Priority;
-
-use crate::Task;
-
 #[test]
 fn Fn() {
 	let High = Task::Struct::Create(async {}, Task::Priority::Enum::High);
@@ -20,3 +14,9 @@ fn Fn() {
 
 	assert_eq!(Low.Rank(), Priority::Enum::Low);
 }
+
+use crate::Queue::Prioritized::Trait as _;
+
+use crate::Queue::Priority;
+
+use crate::Task;

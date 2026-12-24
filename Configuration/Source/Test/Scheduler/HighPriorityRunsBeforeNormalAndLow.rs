@@ -1,15 +1,5 @@
 //! # Echo::Test::Scheduler::HighPriorityRunsBeforeNormalAndLow: high priority runs before normal and low
 
-use std::sync::{Arc, Mutex};
-
-use crate::Queue::Prioritized::Trait as _;
-
-use crate::Scheduler;
-
-use crate::Task;
-
-use super::super::Support::Wait::Fn as Wait;
-
 #[tokio::test]
 async fn Fn() {
 	let mut Scheduler =
@@ -43,3 +33,13 @@ async fn Fn() {
 
 	Scheduler.Stop().await;
 }
+
+use std::sync::{Arc, Mutex};
+
+use crate::Queue::Prioritized::Trait as _;
+
+use crate::Scheduler;
+
+use crate::Task;
+
+use super::super::Support::Wait::Fn as Wait;

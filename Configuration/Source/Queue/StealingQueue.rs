@@ -18,10 +18,6 @@
 //! - The shared half is behind one `Arc`; `Struct<TTask>` is a handle, not the
 //!   queue storage.
 
-use std::sync::Arc;
-
-use super::{Prioritized, Priority};
-
 /// A generic, priority-aware, work-stealing queue.
 pub struct Struct<TTask:Prioritized::Trait<Kind = Priority::Enum>> {
 	/// The components every thread shares.
@@ -37,3 +33,7 @@ pub mod Share;
 pub mod Submit;
 
 pub mod Wake;
+
+use std::sync::Arc;
+
+use super::{Prioritized, Priority};

@@ -1,16 +1,5 @@
 //! # Echo::Test::Scheduler::LocalLowBatchDoesNotDelayAHighInjectorTask: a local low batch does not delay a high injector task
 
-use std::sync::{Arc, Mutex};
-use std::sync::atomic::AtomicBool;
-
-use crate::Queue::Prioritized::Trait as _;
-
-use crate::Queue::StealingQueue;
-
-use crate::Scheduler;
-
-use crate::Task;
-
 #[tokio::test]
 async fn Fn() {
 	let (Queue, mut Contexts) =
@@ -45,3 +34,14 @@ async fn Fn() {
 
 	assert_eq!(*Order.lock().expect("order lock"), vec![2, 1]);
 }
+
+use std::sync::{Arc, Mutex};
+use std::sync::atomic::AtomicBool;
+
+use crate::Queue::Prioritized::Trait as _;
+
+use crate::Queue::StealingQueue;
+
+use crate::Scheduler;
+
+use crate::Task;

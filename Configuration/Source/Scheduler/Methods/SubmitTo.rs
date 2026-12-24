@@ -11,12 +11,6 @@
 //! - A task waiting for a free permit occupies its worker until one is
 //!   released.
 
-use std::future::Future;
-
-use log::warn;
-
-use crate::Task;
-
 impl super::super::Struct {
 	/// Submits one task to a named queue, honouring that queue's limit.
 	///
@@ -67,3 +61,9 @@ impl super::super::Struct {
 		));
 	}
 }
+
+use std::future::Future;
+
+use log::warn;
+
+use crate::Task;

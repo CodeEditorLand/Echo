@@ -1,11 +1,5 @@
 //! # Echo::Test::Queue::StealTakesFromAPeerButNeverFromSelf: a worker steals from a peer but never from itself
 
-use crate::Queue::Prioritized::Trait as _;
-
-use crate::Queue::StealingQueue;
-
-use crate::Task;
-
 #[test]
 fn Fn() {
 	let (_Queue, mut Contexts) =
@@ -44,3 +38,9 @@ fn Fn() {
 			.is_none()
 	);
 }
+
+use crate::Queue::Prioritized::Trait as _;
+
+use crate::Queue::StealingQueue;
+
+use crate::Task;

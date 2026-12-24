@@ -11,13 +11,6 @@
 //! - Idempotent: a second call sees the flag already false and returns.
 //! - Never propagates a join failure or panic.
 
-use std::sync::atomic::Ordering;
-
-use log::{info, warn};
-use tokio::time::timeout;
-
-use super::super::StopTimeout;
-
 impl super::super::Struct {
 	/// Signals every worker to stop and waits for it to exit.
 	///
@@ -96,3 +89,10 @@ impl super::super::Struct {
 		}
 	}
 }
+
+use std::sync::atomic::Ordering;
+
+use log::{info, warn};
+use tokio::time::timeout;
+
+use super::super::StopTimeout;

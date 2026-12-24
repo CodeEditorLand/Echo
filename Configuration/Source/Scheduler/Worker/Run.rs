@@ -10,11 +10,6 @@
 //!
 //! - A task that never yields blocks its worker.
 
-use std::sync::atomic::Ordering;
-
-use log::trace;
-use tokio::time::{Duration, timeout};
-
 impl super::Struct {
 	/// Runs tasks until the pool's flag says stop and the queue is drained.
 	///
@@ -54,3 +49,8 @@ impl super::Struct {
 		trace!("[Worker {}] Run loop finished.", self.Context.Identifier);
 	}
 }
+
+use std::sync::atomic::Ordering;
+
+use log::trace;
+use tokio::time::{Duration, timeout};

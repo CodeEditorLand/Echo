@@ -9,8 +9,6 @@
 //!
 //! - Delegates to `Context::Struct::Steal`.
 
-use crate::Task;
-
 impl super::Struct {
 	/// Steals one task for one priority level.
 	pub(super) fn StealLevel(
@@ -25,3 +23,5 @@ impl super::Struct {
 		self.Context.Steal(Injector, Stealers, Local)
 	}
 }
+
+use crate::Task;

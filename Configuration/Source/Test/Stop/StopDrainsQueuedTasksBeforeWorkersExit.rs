@@ -1,16 +1,5 @@
 //! # Echo::Test::Stop::StopDrainsQueuedTasksBeforeWorkersExit: stop drains queued tasks before workers exit
 
-use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
-
-use crate::Queue::Prioritized::Trait as _;
-
-use crate::Scheduler;
-
-use crate::Task;
-
-use super::super::Support::Wait::Fn as Wait;
-
 #[tokio::test]
 async fn Fn() {
 	let mut Scheduler =
@@ -59,3 +48,14 @@ async fn Fn() {
 
 	assert_eq!(Count.load(Ordering::SeqCst), 3);
 }
+
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+
+use crate::Queue::Prioritized::Trait as _;
+
+use crate::Scheduler;
+
+use crate::Task;
+
+use super::super::Support::Wait::Fn as Wait;

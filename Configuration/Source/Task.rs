@@ -15,8 +15,6 @@
 //!
 //! - A task reports nothing: its output is `()`.
 
-use crate::Queue::Prioritized;
-
 /// A single schedulable unit of work.
 pub struct Struct {
 	/// The operation a worker will await.
@@ -33,3 +31,5 @@ pub mod ImplPrioritized;
 pub mod Operation;
 
 pub mod Priority;
+
+use crate::Queue::Prioritized;

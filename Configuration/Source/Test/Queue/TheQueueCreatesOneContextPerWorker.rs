@@ -1,11 +1,5 @@
 //! # Echo::Test::Queue::TheQueueCreatesOneContextPerWorker: the queue creates one context per worker
 
-use crate::Queue::Prioritized::Trait as _;
-
-use crate::Queue::StealingQueue;
-
-use crate::Task;
-
 #[test]
 fn Fn() {
 	let (_Queue, Contexts) = StealingQueue::Struct::<Task::Struct>::Create(3);
@@ -16,3 +10,9 @@ fn Fn() {
 		assert_eq!(Context.Identifier, Index);
 	}
 }
+
+use crate::Queue::Prioritized::Trait as _;
+
+use crate::Queue::StealingQueue;
+
+use crate::Task;

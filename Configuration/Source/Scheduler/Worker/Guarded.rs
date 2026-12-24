@@ -11,8 +11,6 @@
 //!
 //! - Wraps one operation only.
 
-use crate::Task;
-
 /// A task future whose polls are guarded so a panic cannot kill the worker.
 pub struct Struct {
 	/// The future being polled.
@@ -20,3 +18,5 @@ pub struct Struct {
 }
 
 pub mod ImplFuture;
+
+use crate::Task;

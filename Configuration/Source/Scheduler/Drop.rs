@@ -9,10 +9,6 @@
 //!
 //! - Does not await the workers.
 
-use std::sync::atomic::Ordering;
-
-use log::warn;
-
 impl Drop for super::Struct {
 	fn drop(&mut self) {
 		if self.IsRunning.load(Ordering::Relaxed) {
@@ -27,3 +23,7 @@ impl Drop for super::Struct {
 		}
 	}
 }
+
+use std::sync::atomic::Ordering;
+
+use log::warn;

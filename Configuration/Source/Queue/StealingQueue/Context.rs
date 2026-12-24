@@ -17,12 +17,6 @@
 //! - `crossbeam_deque::Worker` is not shareable: the deques are owned and the
 //!   context is moved, never cloned.
 
-use std::sync::Arc;
-
-use crossbeam_deque::Worker;
-
-use super::Share;
-
 /// Everything one worker thread needs to run.
 pub struct Struct<TTask> {
 	/// The worker's index, used to avoid stealing from itself.
@@ -36,3 +30,9 @@ pub struct Struct<TTask> {
 }
 
 pub mod Steal;
+
+use std::sync::Arc;
+
+use crossbeam_deque::Worker;
+
+use super::Share;

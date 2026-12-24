@@ -10,9 +10,6 @@
 //!
 //! - Holds no local deque: the worker-owned deques live in `Context::Struct`.
 
-use crossbeam_deque::{Injector, Stealer};
-use tokio::sync::Notify;
-
 /// The components of the queue that every thread may read.
 pub struct Struct<TTask> {
 	/// One global multi-producer queue per level, in `High`, `Normal`,
@@ -26,3 +23,6 @@ pub struct Struct<TTask> {
 	/// starts the next task without waiting for the poll timeout.
 	pub Wake:Notify,
 }
+
+use crossbeam_deque::{Injector, Stealer};
+use tokio::sync::Notify;

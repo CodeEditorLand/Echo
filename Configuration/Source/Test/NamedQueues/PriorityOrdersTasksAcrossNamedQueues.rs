@@ -1,15 +1,5 @@
 //! # Echo::Test::NamedQueues::PriorityOrdersTasksAcrossNamedQueues: priority orders tasks across named queues
 
-use std::sync::{Arc, Mutex};
-
-use crate::Queue::Prioritized::Trait as _;
-
-use crate::Scheduler;
-
-use crate::Task;
-
-use super::super::Support::Wait::Fn as Wait;
-
 #[tokio::test]
 async fn Fn() {
 	let mut Scheduler = Scheduler::Builder::Struct::Create()
@@ -48,3 +38,13 @@ async fn Fn() {
 
 	Scheduler.Stop().await;
 }
+
+use std::sync::{Arc, Mutex};
+
+use crate::Queue::Prioritized::Trait as _;
+
+use crate::Scheduler;
+
+use crate::Task;
+
+use super::super::Support::Wait::Fn as Wait;

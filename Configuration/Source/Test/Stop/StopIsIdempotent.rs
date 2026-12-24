@@ -1,9 +1,5 @@
 //! # Echo::Test::Stop::StopIsIdempotent: stop is idempotent
 
-use crate::Queue::Prioritized::Trait as _;
-
-use crate::Scheduler;
-
 #[tokio::test]
 async fn Fn() {
 	let mut Scheduler =
@@ -14,3 +10,7 @@ async fn Fn() {
 	// The second stop sees the flag already false and returns without waiting.
 	Scheduler.Stop().await;
 }
+
+use crate::Queue::Prioritized::Trait as _;
+
+use crate::Scheduler;

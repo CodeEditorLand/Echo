@@ -10,18 +10,6 @@
 //!
 //! - The shared half is behind one `Arc`.
 
-use std::sync::Arc;
-
-use crossbeam_deque::{Injector, Stealer, Worker};
-
-use super::super::{Prioritized, Priority};
-
-use super::Context;
-
-use super::Share;
-
-use super::Struct;
-
 impl<TTask:Prioritized::Trait<Kind = Priority::Enum>> Struct<TTask> {
 	/// Builds the whole queue system for `Count` workers.
 	///
@@ -116,3 +104,15 @@ impl<TTask:Prioritized::Trait<Kind = Priority::Enum>> Struct<TTask> {
 		(Self { Share }, Contexts)
 	}
 }
+
+use std::sync::Arc;
+
+use crossbeam_deque::{Injector, Stealer, Worker};
+
+use super::super::{Prioritized, Priority};
+
+use super::Context;
+
+use super::Share;
+
+use super::Struct;

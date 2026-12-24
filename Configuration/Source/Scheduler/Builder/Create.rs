@@ -9,8 +9,6 @@
 //!
 //! - Does not start a pool; `Build::Fn` does.
 
-use std::collections::HashMap;
-
 impl super::Struct {
 	/// Creates a builder with system-appropriate defaults.
 	///
@@ -23,3 +21,5 @@ impl super::Struct {
 		Self { Configuration:HashMap::new(), Count:Default }
 	}
 }
+
+use std::collections::HashMap;

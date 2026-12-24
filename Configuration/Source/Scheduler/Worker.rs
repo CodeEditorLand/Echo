@@ -25,13 +25,6 @@
 //! - Draining is bounded by `Scheduler::Struct::Stop`'s per-worker `StopTimeout::Const`;
 //!   a queue that does not empty in time is abandoned with a warning.
 
-use std::sync::{
-	Arc,
-	atomic::AtomicBool,
-};
-
-use crate::{Queue::StealingQueue::Context, Task};
-
 /// One worker thread's loop over the queue.
 pub struct Struct {
 	/// This worker's own deques and its view of the shared half.
@@ -52,3 +45,10 @@ pub mod NextTask;
 pub mod Run;
 
 pub mod StealLevel;
+
+use std::sync::{
+	Arc,
+	atomic::AtomicBool,
+};
+
+use crate::{Queue::StealingQueue::Context, Task};

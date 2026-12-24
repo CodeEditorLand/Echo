@@ -9,13 +9,6 @@
 //!
 //! - Catches a panic at the poll boundary only.
 
-use std::future::Future;
-use std::panic::AssertUnwindSafe;
-use std::pin::Pin;
-use std::task::{Context as PollContext, Poll};
-
-use super::Struct;
-
 impl Future for Struct {
 	/// `Ok(())` when the task completed, or the panic payload it raised.
 	type Output = Result<(), Box<dyn std::any::Any + Send>>;
@@ -38,3 +31,10 @@ impl Future for Struct {
 		}
 	}
 }
+
+use std::future::Future;
+use std::panic::AssertUnwindSafe;
+use std::pin::Pin;
+use std::task::{Context as PollContext, Poll};
+
+use super::Struct;

@@ -1,15 +1,5 @@
 //! # Echo::Test::Scheduler::InWorkerIsTrueInsideATaskAndFalseOutside: in-worker is true inside a task and false outside
 
-use std::sync::{Arc, Mutex};
-
-use crate::Queue::Prioritized::Trait as _;
-
-use crate::Scheduler;
-
-use crate::Task;
-
-use super::super::Support::Wait::Fn as Wait;
-
 #[tokio::test]
 async fn Fn() {
 	assert!(!Scheduler::InWorker::Fn());
@@ -36,3 +26,13 @@ async fn Fn() {
 
 	Scheduler.Stop().await;
 }
+
+use std::sync::{Arc, Mutex};
+
+use crate::Queue::Prioritized::Trait as _;
+
+use crate::Scheduler;
+
+use crate::Task;
+
+use super::super::Support::Wait::Fn as Wait;

@@ -9,13 +9,6 @@
 //!
 //! - Does not start the loop; `Run::Fn` does.
 
-use std::sync::{
-	Arc,
-	atomic::AtomicBool,
-};
-
-use crate::{Queue::StealingQueue::Context, Task};
-
 impl super::Struct {
 	/// Creates a worker from its context and the pool's flag.
 	///
@@ -35,3 +28,10 @@ impl super::Struct {
 		Self { Context, IsRunning }
 	}
 }
+
+use std::sync::{
+	Arc,
+	atomic::AtomicBool,
+};
+
+use crate::{Queue::StealingQueue::Context, Task};
