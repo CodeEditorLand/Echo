@@ -188,7 +188,7 @@ Worker
 
 ## Scheduler Configuration ⚙️
 
-The `SchedulerBuilder` provides builder-pattern configuration:
+The `Scheduler::Builder::Struct` provides builder-pattern configuration:
 
 ```rust
 use echo::SchedulerBuilder;
