@@ -46,6 +46,3 @@ npm-debug.log*
 # OS
 .DS_Store
 Thumbs.db
-
-# This Element intentionally tracks its tsconfig.tsbuildinfo
-!tsconfig.tsbuildinfo
