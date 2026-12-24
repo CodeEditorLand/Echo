@@ -1,0 +1,42 @@
+//! # Scheduler::Worker::Execute: run one task, isolate panics
+//!
+//! ## Contract
+//!
+//! - `Fn(Identifier, Task)`: executes one task inside `Guarded::Struct`,
+//!   catching a panic so the worker stays alive.
+//!
+//! ## Limits
+//!
+//! - Logs a panic payload; it never propagates it.
+
+use log::{trace, warn};
+
+use crate::Task;
+
+use super::Guarded::Struct as Guarded;
+
+impl super::Struct {
+	/// Executes one task, catching a panic so the worker stays alive.
+	pub(super) async fn Execute(Identifier:usize, Task:Task::Struct) {
+		trace!(
+			"[Worker {}] Executing task with priority: {:?}.",
+			Identifier, Task.Priority
+		);
+
+		if let Err(Panic) = crate::Scheduler::RunInside::Fn(Guarded {
+			Operation:Task.Operation,
+		})
+		.await
+		{
+			warn!(
+				"[Worker {}] Task panicked; worker continues: {}.",
+				Identifier,
+				Panic
+					.downcast_ref::<&str>()
+					.map(|Text| (*Text).to_string())
+					.or_else(|| Panic.downcast_ref::<String>().cloned())
+					.unwrap_or_else(|| "non-string panic payload".to_string())
+			);
+		}
+	}
+}
