@@ -2,25 +2,26 @@
 //!
 //! ## Contract
 //!
-//! - `Submit<F>(&self, Operation: F, Priority: Task::Priority::Enum)`: wraps
-//!   the future in `Task::Struct` and submits it to the pool's queue.
-//! - `SubmitTo<F>(&self, Name: &str, Operation: F, Priority:
+//! - `Struct::Submit<F>(&self, Operation: F, Priority: Task::Priority::Enum)`:
+//!   wraps the future in `Task::Struct` and submits it to the pool's queue.
+//! - `Struct::SubmitTo<F>(&self, Name: &str, Operation: F, Priority:
 //!   Task::Priority::Enum)`: like `Submit`, but gates the task on the named
 //!   queue's semaphore when that queue carries a `Limit`; an unknown name or
 //!   `Unlimited` submits ungated.
-//! - `Stop(&mut self)`: signals every worker, waits at most `StopTimeout` (5 s)
-//!   per handle, warns about stragglers and abnormal exits and drops any handle
-//!   that timed out.
-//! - `InWorker() -> bool`: true while the current task runs on an Echo worker
-//!   (mechanism: `tokio::task_local!`).
+//! - `Struct::Stop(&mut self)`: signals every worker, waits at most
+//!   `StopTimeout::Const` (5 s) per handle, warns about stragglers and abnormal
+//!   exits and drops any handle that timed out.
+//! - `InWorker::Fn() -> bool`: true while the current task runs on an Echo
+//!   worker (mechanism: `tokio::task_local!`).
+//! - `RunInside::Fn(Future)`: runs a future with the worker marker set.
 //! - `MUST NOT` propagate a worker join failure or panic during `Stop`; it is
 //!   logged and counted.
 //!
 //! ## Limits
 //!
 //! - Shutdown drains: `Scheduler::Struct::Stop` sets the flag and workers
-//!   finish queued work before exiting, bounded by `StopTimeout` per worker; a
-//!   handle that does not stop in time is abandoned with a warning.
+//!   finish queued work before exiting, bounded by `StopTimeout::Const` per
+//!   worker; a handle that does not stop in time is abandoned with a warning.
 //! - `Stop` is idempotent: a second call sees the flag already false and
 //!   returns.
 //! - Named-queue limits apply to `SubmitTo` tasks; a task waiting for a free
@@ -39,27 +40,18 @@
 
 use std::{
 	collections::HashMap,
-	future::Future,
 	sync::{
 		Arc,
-		atomic::{AtomicBool, Ordering},
+		atomic::AtomicBool,
 	},
 };
 
-use log::{info, warn};
 use tokio::{
 	sync::Semaphore,
 	task::JoinHandle,
-	time::{Duration, timeout},
 };
 
 use crate::{Queue::StealingQueue, Task};
-
-pub mod Builder;
-
-pub mod Concurrency;
-
-pub mod Worker;
 
 tokio::task_local! {
 	// Set while a task runs on an Echo worker so `InWorker` can report it. A
@@ -67,21 +59,6 @@ tokio::task_local! {
 	// pool: every worker may be occupied by a parent awaiting a child.
 	static InsideWorker:();
 }
-
-/// True when the current task is executing on an Echo worker.
-pub fn InWorker() -> bool { InsideWorker.try_with(|_| ()).is_ok() }
-
-/// Run `Future` with the worker marker set.
-pub(crate) async fn RunInside<F:Future>(Future:F) -> F::Output {
-	InsideWorker.scope((), Future).await
-}
-
-/// Maximum time `Stop` waits for one worker handle before it warns, drops
-/// that handle and continues shutting down. A single stuck worker must not
-/// block shutdown.
-///
-/// Implementation detail: `StopTimeout` is read only by `Stop`.
-const StopTimeout:Duration = Duration::from_secs(5);
 
 /// A pool of workers over one work-stealing queue.
 pub struct Struct {
@@ -98,220 +75,18 @@ pub struct Struct {
 	QueueLimits:HashMap<String, Arc<Semaphore>>,
 }
 
-impl Struct {
-	/// Creates the pool and starts its workers.
-	///
-	/// Called only by `Builder::Struct::Build`.
-	///
-	/// ## Parameters
-	///
-	/// * `WorkerCount` - Number of workers to spawn.
-	/// * `Configuration` - Named-queue limits enforced by `SubmitTo`.
-	///
-	/// # Panics
-	///
-	/// Panics when called outside a Tokio runtime, because each worker is
-	/// started with `tokio::spawn`.
-	pub(crate) fn Create(
-		WorkerCount:usize,
+pub mod Builder;
 
-		Configuration:HashMap<String, Concurrency::Enum>,
-	) -> Self {
-		info!("[Scheduler] Creating scheduler with {} workers.", WorkerCount);
+pub mod Concurrency;
 
-		let IsRunning = Arc::new(AtomicBool::new(true));
+pub mod Drop;
 
-		let (Queue, Contexts) =
-			StealingQueue::Struct::<Task::Struct>::Create(WorkerCount);
+pub mod InWorker;
 
-		let mut WorkerHandles = Vec::with_capacity(WorkerCount);
+pub mod Methods;
 
-		// One task per worker; each consumes its own context.
-		for Context in Contexts.into_iter() {
-			let IsRunning = IsRunning.clone();
+pub mod RunInside;
 
-			WorkerHandles.push(tokio::spawn(async move {
-				Worker::Struct::Create(Context, IsRunning).Run().await;
-			}));
-		}
+pub mod StopTimeout;
 
-		let mut QueueLimits = HashMap::new();
-
-		for (Name, Limit) in Configuration {
-			match Limit {
-				Concurrency::Enum::Limit(0) => {
-					warn!(
-						"[Scheduler] Named queue '{}' has a zero concurrency \
-						 limit; ignoring it.",
-						Name
-					);
-				},
-
-				Concurrency::Enum::Limit(Cap) => {
-					QueueLimits.insert(Name, Arc::new(Semaphore::new(Cap)));
-				},
-
-				Concurrency::Enum::Unlimited => {},
-			}
-		}
-
-		Self { IsRunning, Queue, QueueLimits, WorkerHandles }
-	}
-
-	/// Submits one task to the pool's queue.
-	///
-	/// The next free worker takes it according to its priority and the steal
-	/// order.
-	///
-	/// ## Parameters
-	///
-	/// * `Operation` - The future to execute.
-	/// * `Priority` - The priority for this task.
-	pub fn Submit<F>(&self, Operation:F, Priority:Task::Priority::Enum)
-	where
-		F: Future<Output = ()> + Send + 'static, {
-		self.Queue.Submit(Task::Struct::Create(Operation, Priority));
-	}
-
-	/// Submits one task to a named queue, honouring that queue's limit.
-	///
-	/// A queue configured with `Concurrency::Enum::Limit` wraps `Operation` so
-	/// the task holds one semaphore permit for its whole run; a queue that is
-	/// unknown or configured as `Unlimited` submits without gating.
-	///
-	/// ## Parameters
-	///
-	/// * `Name` - The named queue this task belongs to.
-	/// * `Operation` - The future to execute.
-	/// * `Priority` - The priority for this task.
-	pub fn SubmitTo<F>(
-		&self,
-
-		Name:&str,
-
-		Operation:F,
-
-		Priority:Task::Priority::Enum,
-	) where
-		F: Future<Output = ()> + Send + 'static, {
-		let Some(Limit) = self.QueueLimits.get(Name).cloned() else {
-			self.Submit(Operation, Priority);
-
-			return;
-		};
-
-		let QueueName = Name.to_string();
-
-		self.Queue.Submit(Task::Struct::Create(
-			async move {
-				match Limit.acquire_owned().await {
-					Ok(_Permit) => {
-						Operation.await;
-					},
-
-					Err(Closed) => {
-						warn!(
-							"[Scheduler] Named queue '{}' semaphore is \
-							 closed; dropping task.",
-							QueueName
-						);
-					},
-				}
-			},
-			Priority,
-		));
-	}
-
-	/// Signals every worker to stop and waits for it to exit.
-	///
-	/// ## Shutdown bound
-	///
-	/// Waits at most `StopTimeout` per worker. A worker that does not stop
-	/// in time is warned about by pool index, its handle is dropped and the
-	/// remaining workers are still awaited. A join failure is warned about
-	/// and never panics or reaches the caller.
-	pub async fn Stop(&mut self) {
-		if !self.IsRunning.swap(false, Ordering::Relaxed) {
-			info!("[Scheduler] Stop already initiated.");
-
-			return;
-		}
-
-		info!("[Scheduler] Stopping worker threads...");
-
-		// Wake workers that are idle on `Share.Wake` so they observe the
-		// stop flag immediately instead of waiting for the poll timeout.
-		self.Queue.Wake();
-
-		let mut Stragglers = 0usize;
-
-		let mut Abnormal = 0usize;
-
-		for (Index, Handle) in self.WorkerHandles.drain(..).enumerate() {
-			match timeout(StopTimeout, Handle).await {
-				// Clean exit, including a handle that had already finished.
-				Ok(Ok(())) => {},
-
-				// The task was cancelled before its loop could finish.
-				Ok(Err(Error)) if Error.is_cancelled() => {
-					Abnormal += 1;
-
-					warn!(
-						"[Scheduler] Worker {} was cancelled before it \
-						 stopped: {}.",
-						Index, Error
-					);
-				},
-
-				// The task panicked; never unwrap or propagate the error.
-				Ok(Err(Error)) => {
-					Abnormal += 1;
-
-					warn!(
-						"[Scheduler] Worker {} ended abnormally while \
-						 stopping: {}.",
-						Index, Error
-					);
-				},
-
-				// Still running: warn by index, drop the handle so the wait
-				// ends, then continue with the remaining workers.
-				Err(_) => {
-					Stragglers += 1;
-
-					warn!(
-						"[Scheduler] Worker {} did not stop within {:?}; \
-						 abandoning its handle and continuing shutdown.",
-						Index, StopTimeout
-					);
-				},
-			}
-		}
-
-		if Stragglers == 0 && Abnormal == 0 {
-			info!("[Scheduler] All workers stopped successfully.");
-		} else {
-			warn!(
-				"[Scheduler] Stop finished with {} worker(s) still running \
-				 after the {:?} wait and {} worker(s) ending abnormally.",
-				Stragglers, StopTimeout, Abnormal
-			);
-		}
-	}
-}
-
-/// Signals the workers when the pool is dropped without `Stop`.
-impl Drop for Struct {
-	fn drop(&mut self) {
-		if self.IsRunning.load(Ordering::Relaxed) {
-			warn!(
-				"[Scheduler] Dropped without explicit stop. Signaling workers \
-				 to terminate."
-			);
-
-			self.IsRunning.store(false, Ordering::Relaxed);
-
-			self.Queue.Wake();
-		}
-	}
-}
+pub mod Worker;

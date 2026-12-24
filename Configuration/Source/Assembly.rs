@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Declares the `Composite::Assembly` for Echo through
+//! - Declares the `Composite::Material::Assembly::Struct` for Echo through
 //!   `Compositional::Element_Assembly!`: materials `Task`, `Queue` and
 //!   `Scheduler`, required provider `clock`, provided key `scheduler`.
 //! - `MUST` name every material with a `Division`, an `Operation` and its input

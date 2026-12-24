@@ -2,11 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - Delegates every rule to `Common::Boundary`: `FORBIDDEN_TOKENS`,
-//!   `FORBIDDEN_DEPS`, `Scan_Text`, `Deps_Of`, `Facades_Of`, `Summary`,
-//!   `Report` and `Check`.
-//! - `Report(EchoRoot)` scans the Echo tree with the silent-null scan enabled;
-//!   `Check(EchoRoot)` refuses as `echo_boundary refused: <detail>`.
+//! - Delegates every rule to `Common::Boundary`: `Scan::Scan_Text::Fn`,
+//!   `Scan::Deps_Of::Fn`, `Scan::Facades_Of::Fn`, `Report::Fn`, `Check::Fn`,
+//!   and the `Summary::Type` type and forbidden tables in `Constants`.
+//! - `Report::Fn(EchoRoot)` scans the Echo tree with the silent-null scan
+//!   enabled; `Check::Fn(EchoRoot)` refuses as `echo_boundary refused:
+//!   <detail>`.
 //! - `MUST NOT` read a source key to decide.
 //!
 //! ## Limits
@@ -14,39 +15,21 @@
 //! - Scans text, not a Rust AST; `//` comments outside string and char literals
 //!   are stripped.
 //! - Echo has no generated tree; the gate does not read Water ledgers.
+//!
+//! ## Hierarchy
+//!
+//! - `Constants`: the forbidden token/dependency tables.
+//! - `Summary`: the report type alias.
+//! - `Scan`: `Scan_Text`, `Deps_Of`, `Facades_Of`.
+//! - `Report`: the tree scan.
+//! - `Check`: the hard gate.
 
-use std::path::Path;
+pub mod Check;
 
-/// Product-plane boundary report.
-pub type Summary = Common::Boundary::Summary;
+pub mod Constants;
 
-/// Research/driver artifacts the product plane must never reference.
-pub const FORBIDDEN_TOKENS:[&str; 8] = Common::Boundary::FORBIDDEN_TOKENS;
+pub mod Report;
 
-/// Research/driver crates a product Element must never depend on.
-pub const FORBIDDEN_DEPS:[&str; 17] = Common::Boundary::FORBIDDEN_DEPS;
+pub mod Scan;
 
-/// Line-numbered hits of a forbidden token in code lines.
-pub fn Scan_Text(Text:&str) -> Vec<(usize, &'static str)> {
-	Common::Boundary::Scan_Text(Text)
-}
-
-/// Forbidden dependency names declared in a Cargo manifest.
-pub fn Deps_Of(Manifest:&str) -> Vec<String> {
-	Common::Boundary::Deps_Of(Manifest)
-}
-
-/// `pub use` facade lines found in product source, line-numbered.
-pub fn Facades_Of(Text:&str) -> Vec<(usize, String)> {
-	Common::Boundary::Facades_Of(Text)
-}
-
-/// Builds the boundary report for `EchoRoot`.
-pub fn Report(EchoRoot:&Path) -> Result<Summary, String> {
-	Common::Boundary::Report_With(EchoRoot, true)
-}
-
-/// Hard boundary gate: returns the exact counts when green, refuses otherwise.
-pub fn Check(EchoRoot:&Path) -> Result<String, String> {
-	Common::Boundary::Check_Named(EchoRoot, "echo", true)
-}
+pub mod Summary;
