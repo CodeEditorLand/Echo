@@ -1,0 +1,31 @@
+//! # Scheduler::Methods::Submit: submit one task to the pool
+//!
+//! ## Contract
+//!
+//! - `Fn<F>(&self, Operation, Priority)`: wraps the future in `Task::Struct`
+//!   and submits it to the pool's queue.
+//!
+//! ## Limits
+//!
+//! - Does not gate on named-queue limits; `SubmitTo::Fn` does.
+
+use std::future::Future;
+
+use crate::Task;
+
+impl super::super::Struct {
+	/// Submits one task to the pool's queue.
+	///
+	/// The next free worker takes it according to its priority and the steal
+	/// order.
+	///
+	/// ## Parameters
+	///
+	/// * `Operation` - The future to execute.
+	/// * `Priority` - The priority for this task.
+	pub fn Submit<F>(&self, Operation:F, Priority:Task::Priority::Enum)
+	where
+		F: Future<Output = ()> + Send + 'static, {
+		self.Queue.Submit(Task::Struct::Create(Operation, Priority));
+	}
+}

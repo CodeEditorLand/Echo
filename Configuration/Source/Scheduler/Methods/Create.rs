@@ -1,0 +1,87 @@
+//! # Scheduler::Methods::Create: build the pool and start its workers
+//!
+//! ## Contract
+//!
+//! - `Fn(WorkerCount, Configuration) -> Struct`: creates the pool and starts
+//!   its workers; one semaphore per named queue with a finite limit.
+//!
+//! ## Limits
+//!
+//! - Panics when called outside a Tokio runtime, because each worker is
+//!   started with `tokio::spawn`.
+
+use std::collections::HashMap;
+use std::sync::{
+	Arc,
+	atomic::{AtomicBool, Ordering},
+};
+
+use log::{info, warn};
+use tokio::sync::Semaphore;
+
+use super::super::Concurrency;
+
+use super::super::Worker;
+
+use crate::{Queue::StealingQueue, Task};
+
+impl super::super::Struct {
+	/// Creates the pool and starts its workers.
+	///
+	/// Called only by `Builder::Struct::Build`.
+	///
+	/// ## Parameters
+	///
+	/// * `WorkerCount` - Number of workers to spawn.
+	/// * `Configuration` - Named-queue limits enforced by `SubmitTo`.
+	///
+	/// # Panics
+	///
+	/// Panics when called outside a Tokio runtime, because each worker is
+	/// started with `tokio::spawn`.
+	pub(crate) fn Create(
+		WorkerCount:usize,
+
+		Configuration:HashMap<String, Concurrency::Enum>,
+	) -> Self {
+		info!("[Scheduler] Creating scheduler with {} workers.", WorkerCount);
+
+		let IsRunning = Arc::new(AtomicBool::new(true));
+
+		let (Queue, Contexts) =
+			StealingQueue::Struct::<Task::Struct>::Create(WorkerCount);
+
+		let mut WorkerHandles = Vec::with_capacity(WorkerCount);
+
+		// One task per worker; each consumes its own context.
+		for Context in Contexts.into_iter() {
+			let IsRunning = IsRunning.clone();
+
+			WorkerHandles.push(tokio::spawn(async move {
+				Worker::Struct::Create(Context, IsRunning).Run().await;
+			}));
+		}
+
+		let mut QueueLimits = HashMap::new();
+
+		for (Name, Limit) in Configuration {
+			match Limit {
+				Concurrency::Enum::Limit(0) => {
+					warn!(
+						"[Scheduler] Named queue '{}' has a zero concurrency \
+						 limit; ignoring it.",
+						Name
+					);
+				},
+
+				Concurrency::Enum::Limit(Cap) => {
+					QueueLimits.insert(Name, Arc::new(Semaphore::new(Cap)));
+				},
+
+				Concurrency::Enum::Unlimited => {},
+			}
+		}
+
+		Self { IsRunning, Queue, QueueLimits, WorkerHandles }
+	}
+}
