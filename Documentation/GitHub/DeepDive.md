@@ -1,15 +1,17 @@
 # [Echo][Echo] 📣 Deep Dive
 
-[`Echo`][Echo] 📣 is the bounded work-stealing task scheduler for [`Land`][Land] 🏞️. This document
-goes beyond [Architecture.md](./Architecture.md) into the task, queue, scheduler
-and worker modules, the priority and named-queue rules, ownership and shutdown,
-the assembly and boundary gates, the test suite and the cost model.
+[`Echo`][Echo] 📣 is the bounded work-stealing task scheduler for
+[`Land`][Land] 🏞️. This document goes beyond
+[Architecture.md](./Architecture.md) into the task, queue, scheduler and worker
+modules, the priority and named-queue rules, ownership and shutdown, the
+assembly and boundary gates, the test suite and the cost model.
 
 The crate root is `Configuration/Source/Library.rs`; the manifest is
-`Cargo.toml`; the build script is `Configuration/Build.rs`. [`Maintain`][Maintain] 💪🏻 owns the
-build, update and format CLI; builds are single-Variant through
-`Maintain Build --Variant <name>` or `Maintain Build --Profile <name>`. [`Echo`][Echo] 📣
-has no shell scripts of its own.
+`Cargo.toml`; the build script is `Configuration/Build.rs`.
+[`Maintain`][Maintain] 💪🏻 owns the build, update and format CLI; builds are
+single-Variant through `Maintain Build --Variant <name>` or
+`Maintain Build --Profile <name>`. [`Echo`][Echo] 📣 has no shell scripts of its
+own.
 
 ---
 
@@ -43,8 +45,9 @@ has no shell scripts of its own.
 | `Scheduler` | `Configuration/Source/Scheduler.rs`                                    | Worker pool, builder, named-queue limits, stop flag and in-worker marker |
 | Scaffolding | `Configuration/Source/Assembly.rs`, `Configuration/Source/Boundary.rs` | Composite assembly declaration and product-plane boundary gate           |
 
-[`Echo`][Echo] 📣 is consumed by [`Mountain`][Mountain] ⛰️. [`Mountain`][Mountain] ⛰️'s `ApplicationRunTime` holds a
-shared `Arc<Echo::Scheduler::Struct>` and submits effect work to it at
+[`Echo`][Echo] 📣 is consumed by [`Mountain`][Mountain] ⛰️.
+[`Mountain`][Mountain] ⛰️'s `ApplicationRunTime` holds a shared
+`Arc<Echo::Scheduler::Struct>` and submits effect work to it at
 `Priority::Normal`, or applies the effect inline when
 `Echo::Scheduler::InWorker::Fn()` is true.
 
@@ -57,7 +60,7 @@ shared `Arc<Echo::Scheduler::Struct>` and submits effect work to it at
 | **Work Stealing**          | Lock-free `crossbeam-deque` structures with random peer starts keep workers productive. Idle workers pull from the global injector and then from peers' local deques.                    | `Queue::StealingQueue::Struct`, `Scheduler::Worker::Struct`                         |
 | **Priority Scheduling**    | Three closed priority tiers (`High`, `Normal`, `Low`) index three injectors and three local deques. `Queue::Prioritized::Trait` decouples rank assignment from the queue implementation. | `Task::Priority::Enum`, `Queue::Prioritized::Trait`                                 |
 | **Structured Concurrency** | A supervised pool with explicit startup (`Build`) and bounded shutdown (`Stop`, five seconds per worker, idempotent, `Drop` signals). The pool owns its queue and handles together.      | `Scheduler::Struct`, `Scheduler::Builder::Struct`                                   |
-| **Decoupling**             | The generic queue knows nothing about Tokio workers or [`Mountain`][Mountain] ⛰️; the scheduler owns the pool and the concrete task type.                                                               | `Queue::StealingQueue::Struct<TTask>`, `Task::Struct`, `Scheduler::Struct`          |
+| **Decoupling**             | The generic queue knows nothing about Tokio workers or [`Mountain`][Mountain] ⛰️; the scheduler owns the pool and the concrete task type.                                                | `Queue::StealingQueue::Struct<TTask>`, `Task::Struct`, `Scheduler::Struct`          |
 | **Composability**          | `Submit` accepts any `Future<Output = ()> + Send + 'static`, so the pool accepts any asynchronous `Rust` work.                                                                           | `Task::Struct`, `Scheduler::Struct::Submit`                                         |
 | **Panic Isolation**        | A task panic is caught at the poll boundary, logged and does not terminate its worker.                                                                                                   | `Scheduler::Worker::Guarded`                                                        |
 | **Explicit Refusal**       | A zero worker count, a fourth priority level, a shared local deque and a propagated join error are each refused or warned about by name instead of guessed at.                           | `Scheduler::Builder::Struct`, `Scheduler::Struct`, `StealingQueue::Context::Struct` |
@@ -425,16 +428,16 @@ the graph folds and validates.
 
 - `Boundary::Check::Fn(EchoRoot)` is the hard gate and refuses as
   `echo_boundary refused: <detail>`.
-- `Boundary::Report::Fn(EchoRoot)` scans the [Echo][Echo] 📣 tree with the silent-null scan
-  enabled.
+- `Boundary::Report::Fn(EchoRoot)` scans the [Echo][Echo] 📣 tree with the
+  silent-null scan enabled.
 - `Configuration/Source/Boundary/Constants.rs` re-exports views of
   `Common::Boundary::FORBIDDEN_DEPS` and `Common::Boundary::FORBIDDEN_TOKENS`;
   [`Echo`][Echo] 📣 owns no second list.
 - `Configuration/Source/Boundary/Scan.rs` delegates `Scan_Text`, `Deps_Of` and
   `Facades_Of` to `Common::Boundary`.
 - The gate scans text, not a Rust AST; line comments outside string and char
-  literals are stripped. [`Echo`][Echo] 📣 has no generated tree, so the gate does not read
-  [Water][Water] 💧 ledgers.
+  literals are stripped. [`Echo`][Echo] 📣 has no generated tree, so the gate
+  does not read [Water][Water] 💧 ledgers.
 
 `Test/Boundary.rs` runs the shared boundary tests for the [Echo][Echo] 📣 tree.
 
@@ -442,8 +445,9 @@ the graph folds and validates.
 
 ## Tests 🧪
 
-[`Echo`][Echo] 📣 has two test homes: `Configuration/Source/Test/` is the `cfg(test)` unit
-suite, and `Test/` holds the Cargo integration targets declared in `Cargo.toml`.
+[`Echo`][Echo] 📣 has two test homes: `Configuration/Source/Test/` is the
+`cfg(test)` unit suite, and `Test/` holds the Cargo integration targets declared
+in `Cargo.toml`.
 
 | Test path                                  | Covers                                                                                                                                                                                                                                                                                                                                    |
 | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -466,8 +470,8 @@ cargo test -p Echo
 
 ## Performance Model 📈
 
-[`Echo`][Echo] 📣 ships no benchmark harness and no performance-proof harness; the
-properties below are design properties, not measured numbers.
+[`Echo`][Echo] 📣 ships no benchmark harness and no performance-proof harness;
+the properties below are design properties, not measured numbers.
 
 | Property          | Implementation                                                                                   |
 | ----------------- | ------------------------------------------------------------------------------------------------ |
@@ -531,10 +535,10 @@ about and counted.
 
 ### Nested Work 🧭
 
-When a task already runs on an [Echo][Echo] 📣 worker, submitting a child to the same
-bounded pool can stall when every worker is a parent waiting on a child. Check
-`Echo::Scheduler::InWorker::Fn()` and apply the child inline, as [`Mountain`][Mountain] ⛰️'s
-`ApplicationRunTime` does:
+When a task already runs on an [Echo][Echo] 📣 worker, submitting a child to the
+same bounded pool can stall when every worker is a parent waiting on a child.
+Check `Echo::Scheduler::InWorker::Fn()` and apply the child inline, as
+[`Mountain`][Mountain] ⛰️'s `ApplicationRunTime` does:
 
 ```rust
 if Echo::Scheduler::InWorker::Fn() {

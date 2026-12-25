@@ -1,9 +1,10 @@
 # [Echo][Echo] 📣 - Work-Stealing Task Scheduler Element
 
-[`Echo`][Echo] 📣 is the bounded work-stealing task scheduler for [`Land`][Land] 🏞️. It provides three
-priority tiers (`High`, `Normal`, `Low`), per-priority injectors, per-worker
-local FIFO deques, named-queue concurrency limits and a bounded, idempotent
-shutdown. [`Mountain`][Mountain] ⛰️'s `ApplicationRunTime` is its consumer.
+[`Echo`][Echo] 📣 is the bounded work-stealing task scheduler for
+[`Land`][Land] 🏞️. It provides three priority tiers (`High`, `Normal`, `Low`),
+per-priority injectors, per-worker local FIFO deques, named-queue concurrency
+limits and a bounded, idempotent shutdown. [`Mountain`][Mountain] ⛰️'s
+`ApplicationRunTime` is its consumer.
 
 Refer to [Architecture.md](./Architecture.md) for the architecture overview and
 [DeepDive.md](./DeepDive.md) for component-level details.
@@ -53,9 +54,9 @@ Refer to [Architecture.md](./Architecture.md) for the architecture overview and
   warned about and never propagated. Dropping the pool without `Stop` signals
   the workers but does not await them.
 - **In-worker marker.** `Scheduler::InWorker::Fn()` is true while a task runs on
-  an [Echo][Echo] 📣 worker. [`Mountain`][Mountain] ⛰️'s `ApplicationRunTime` applies a nested effect
-  inline when the marker is set instead of submitting it to the same bounded
-  pool.
+  an [Echo][Echo] 📣 worker. [`Mountain`][Mountain] ⛰️'s `ApplicationRunTime`
+  applies a nested effect inline when the marker is set instead of submitting it
+  to the same bounded pool.
 - **Telemetry.** `Builder::Build` emits one `land:echo:scheduler:start` span per
   built pool with the `worker_count` attribute. Emission is OTLP-only and
   development opt-in; the event is a no-op when the gate is closed. Span
@@ -64,11 +65,11 @@ Refer to [Architecture.md](./Architecture.md) for the architecture overview and
   `Task`, `Queue` and `Scheduler` materials, requires `clock` and provides
   `scheduler`. `Configuration/Source/Boundary.rs` delegates the product-plane
   boundary gate to `Common::Boundary`.
-- **Build.** [`Maintain`][Maintain] 💪🏻 owns the build, update and format CLI. Builds are
-  single-Variant through `Maintain Build --Variant <name>` or
-  `Maintain Build --Profile <name>`. [`Echo`][Echo] 📣 has no shell scripts of its own;
-  `Configuration/Build.rs` emits the package version and build identity through
-  `Identity`.
+- **Build.** [`Maintain`][Maintain] 💪🏻 owns the build, update and format CLI.
+  Builds are single-Variant through `Maintain Build --Variant <name>` or
+  `Maintain Build --Profile <name>`. [`Echo`][Echo] 📣 has no shell scripts of
+  its own; `Configuration/Build.rs` emits the package version and build identity
+  through `Identity`.
 - **Tests.** The `cfg(test)` suite lives under `Configuration/Source/Test/`;
   `Test/Assembly.rs` and `Test/Boundary.rs` are the Cargo integration targets
   declared in `Cargo.toml`.
@@ -136,31 +137,37 @@ Refer to [Architecture.md](./Architecture.md) for the architecture overview and
 
 ## Boundaries 🛡️
 
-- **Land context.** [`Land`][Land] 🏞️ comprises 17 Elements: [`Air`][Air] 🪁, [`Cache`][Cache] 📦, [`Cocoon`][Cocoon] 🦋,
-  [`Common`][Common] 🧑🏻‍🏭, [`Echo`][Echo] 📣, [`Exchange`][Exchange] 🔁, [`Grove`][Grove] 🌳, [`Maintain`][Maintain] 💪🏻, [`Mist`][Mist] 🌫️, [`Mountain`][Mountain] ⛰️, [`Rest`][Rest] ⛱️,
-  [`SideCar`][SideCar] 🚃, [`Sky`][Sky] 🌌, [`Vine`][Vine] 🌿, [`Water`][Water] 💧, [`Wind`][Wind] 🍃 and [`Worker`][Worker] 🍩. [`Rest`][Rest] ⛱️ owns the
-  compiled VS Code tree. There is no Output Element.
-- **Consumers.** [`Mountain`][Mountain] ⛰️ is the only Cargo consumer of [`Echo`][Echo] 📣. It holds a
-  shared `Arc<Echo::Scheduler::Struct>` and submits effect work at
-  `Priority::Normal`, or applies the effect inline when
+- **Land context.** [`Land`][Land] 🏞️ comprises 17 Elements: [`Air`][Air] 🪁,
+  [`Cache`][Cache] 📦, [`Cocoon`][Cocoon] 🦋, [`Common`][Common] 🧑🏻‍🏭,
+  [`Echo`][Echo] 📣, [`Exchange`][Exchange] 🔁, [`Grove`][Grove] 🌳,
+  [`Maintain`][Maintain] 💪🏻, [`Mist`][Mist] 🌫️, [`Mountain`][Mountain] ⛰️,
+  [`Rest`][Rest] ⛱️, [`SideCar`][SideCar] 🚃, [`Sky`][Sky] 🌌,
+  [`Vine`][Vine] 🌿, [`Water`][Water] 💧, [`Wind`][Wind] 🍃 and
+  [`Worker`][Worker] 🍩. [`Rest`][Rest] ⛱️ owns the compiled VS Code tree. There
+  is no Output Element.
+- **Consumers.** [`Mountain`][Mountain] ⛰️ is the only Cargo consumer of
+  [`Echo`][Echo] 📣. It holds a shared `Arc<Echo::Scheduler::Struct>` and
+  submits effect work at `Priority::Normal`, or applies the effect inline when
   `Echo::Scheduler::InWorker::Fn()` is true.
-- **[Common][Common] 🧑🏻‍🏭 dependency.** [`Echo`][Echo] 📣 depends on [`Common`][Common] 🧑🏻‍🏭 for the boundary gate and
-  the start telemetry event; it does not depend on `Common::Effect` types.
-  `Submit` and `SubmitTo` accept any `Future<Output = ()> + Send + 'static`.
+- **[Common][Common] 🧑🏻‍🏭 dependency.** [`Echo`][Echo] 📣 depends on
+  [`Common`][Common] 🧑🏻‍🏭 for the boundary gate and the start telemetry event; it
+  does not depend on `Common::Effect` types. `Submit` and `SubmitTo` accept any
+  `Future<Output = ()> + Send + 'static`.
 - **Generic queue.** `Queue::StealingQueue::Struct` is generic over
   `Prioritized::Trait` and can be used outside the scheduler. The local deques
   are owned by one worker context and are never shared.
-- **No shell scripts.** [`Maintain`][Maintain] 💪🏻 owns the build, update and format CLI; builds
-  are single-Variant through `Maintain Build --Variant <name>` or
-  `Maintain Build --Profile <name>`. `Configuration/Build.rs` emits the package
-  version and build identity.
+- **No shell scripts.** [`Maintain`][Maintain] 💪🏻 owns the build, update and
+  format CLI; builds are single-Variant through
+  `Maintain Build --Variant <name>` or `Maintain Build --Profile <name>`.
+  `Configuration/Build.rs` emits the package version and build identity.
 - **No metrics API or benchmark harness.** Observability is the
   `land:echo:scheduler:start` event and scheduler/worker log lines. Throughput
   and latency are workload-dependent; the documented properties are design
   properties.
-- **Boundary gate.** The gate delegates to `Common::Boundary`, scans the [Echo][Echo] 📣
-  tree with the silent-null scan enabled, and owns no second forbidden-token or
-  forbidden-dependency list. [`Echo`][Echo] 📣 has no generated tree.
+- **Boundary gate.** The gate delegates to `Common::Boundary`, scans the
+  [Echo][Echo] 📣 tree with the silent-null scan enabled, and owns no second
+  forbidden-token or forbidden-dependency list. [`Echo`][Echo] 📣 has no
+  generated tree.
 
 ---
 
