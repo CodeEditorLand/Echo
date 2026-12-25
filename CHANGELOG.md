@@ -1,14 +1,14 @@
-# Changelog - Echo
+# Changelog - [Echo][Echo] 📣
 
-Echo is our high-performance work-stealing task scheduler - the Rust crate
-Mountain pulls in for fan-out workloads where a single tokio runtime would
+[Echo][Echo] 📣 is our high-performance work-stealing task scheduler - the Rust crate
+[Mountain][Mountain] ⛰️ pulls in for fan-out workloads where a single tokio runtime would
 either contend or under-saturate. This file records what we built in our voice,
 version by version. Format adapted from
 [Keep a Changelog](https://keepachangelog.com/).
 
 ## [v2.1] - Full Workbench Lift (April 2026)
 
-We did a documentation and surface-polish pass on Echo while the rest of the
+We did a documentation and surface-polish pass on [Echo][Echo] 📣 while the rest of the
 workbench-lift cycle was happening around it.
 
 ### Added
@@ -30,14 +30,14 @@ workbench-lift cycle was happening around it.
 ## [v2.0] - Editor Launch (Q1 2026)
 
 We carried the scheduler through the editor-launch cycle without breaking the
-Mountain integration. The workbench-fix commits in this window (`aa2b4f9`,
-`416e963`, both labelled `"fix(workbench)"`) were where Echo's call sites in
-Mountain stabilised against the new workbench boot order.
+[Mountain][Mountain] ⛰️ integration. The workbench-fix commits in this window (`aa2b4f9`,
+`416e963`, both labelled `"fix(workbench)"`) were where [Echo][Echo] 📣's call sites in
+[Mountain][Mountain] ⛰️ stabilised against the new workbench boot order.
 
 ### Changed
 
-- **Workbench fixes** (2026-02-13, 2026-02-14) - the consumer side in Mountain
-  learned to schedule its fan-out work through Echo cleanly during the new
+- **Workbench fixes** (2026-02-13, 2026-02-14) - the consumer side in [Mountain][Mountain] ⛰️
+  learned to schedule its fan-out work through [Echo][Echo] 📣 cleanly during the new
   bundled-electron boot path.
 
 ## [v1.3] - Dependency Maintenance (Q4 2025)
@@ -54,7 +54,7 @@ Documentation example formatting fixed (`6ed8a51`, 2025-07-06). Routine
 
 ## [v1.1] - Architecture Buildout (Scheduler Pivot, June 2025)
 
-The pivot cycle. Echo went from a hybrid scaffold to a real Rust work-stealing
+The pivot cycle. [Echo][Echo] 📣 went from a hybrid scaffold to a real Rust work-stealing
 scheduler with a published API surface.
 
 ### Added
@@ -122,6 +122,30 @@ Workers-adjacent crate or as a pure-Rust sidecar.
 ## [v0.0] - Project Inception (July 2024)
 
 First scaffold (`c978097`, 2024-07-02): Cloudflare Workers project template,
-GitHub Actions workflows, Dependabot config, the empty `Cargo.toml` shell. Echo
-existed as a placeholder for the work- stealing scheduler we knew Mountain would
+GitHub Actions workflows, Dependabot config, the empty `Cargo.toml` shell. [Echo][Echo] 📣
+existed as a placeholder for the work- stealing scheduler we knew [Mountain][Mountain] ⛰️ would
 need - the real implementation arrived in v1.1.
+
+---
+
+## Reference Links 🔗
+
+[Air]: https://GitHub.Com/CodeEditorLand/Air
+[Cache]: https://GitHub.Com/CodeEditorLand/Cache
+[Cocoon]: https://GitHub.Com/CodeEditorLand/Cocoon
+[Common]: https://GitHub.Com/CodeEditorLand/Common
+[Echo]: https://GitHub.Com/CodeEditorLand/Echo
+[Editor]: https://GitHub.Com/DependencyCodeEditorLand/Editor
+[Exchange]: https://GitHub.Com/CodeEditorLand/Exchange
+[Grove]: https://GitHub.Com/CodeEditorLand/Grove
+[Land]: https://GitHub.Com/CodeEditorLand/Land
+[Maintain]: https://GitHub.Com/CodeEditorLand/Maintain
+[Mist]: https://GitHub.Com/CodeEditorLand/Mist
+[Mountain]: https://GitHub.Com/CodeEditorLand/Mountain
+[Rest]: https://GitHub.Com/CodeEditorLand/Rest
+[SideCar]: https://GitHub.Com/CodeEditorLand/SideCar
+[Sky]: https://GitHub.Com/CodeEditorLand/Sky
+[Vine]: https://GitHub.Com/CodeEditorLand/Vine
+[Water]: https://GitHub.Com/CodeEditorLand/Water
+[Wind]: https://GitHub.Com/CodeEditorLand/Wind
+[Worker]: https://GitHub.Com/CodeEditorLand/Worker

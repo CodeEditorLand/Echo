@@ -39,14 +39,14 @@
 
 ---
 
-# **Echo**
+# [**Echo**][Echo] 📣
 
-**Plane / Owner** - Product plane, owner `Echo`: owns the work-stealing queue,
+**Plane / Owner** - Product plane, owner [`Echo`][Echo] 📣: owns the work-stealing queue,
 the scheduler pool and its tests; never reads `Research/Keys`, driver crates or
 `Research/` artifacts; the boundary gate delegates to `Common::Boundary`
 (`Test/Boundary.rs`).
 
-The Resilient, High-Performance Task Scheduler for `Land` 📣
+The Resilient, High-Performance Task Scheduler for [`Land`][Land] 🏞️ 📣
 
 > **`tokio::spawn` gives you fire-and-forget concurrency - no priority, no
 > backpressure, no structured shutdown. A scheduler without priority awareness
@@ -92,14 +92,14 @@ worker that will not stop is abandoned after a five-second bound."_
 
 ## Overview 📋
 
-**Echo** is the bounded work-stealing task scheduler for `Rust`. It decides
-which work runs when - and on which worker. `Mountain` ⛰️, the native
-`Rust`/`Tauri` backend, builds one pool and submits effect work to it. Echo
+[**Echo**][Echo] 📣 is the bounded work-stealing task scheduler for `Rust`. It decides
+which work runs when - and on which worker. [`Mountain`][Mountain] ⛰️, the native
+`Rust`/`Tauri` backend, builds one pool and submits effect work to it. [Echo][Echo] 📣
 itself knows nothing about effects: `Submit` and `SubmitTo` accept any
 `Future<Output = ()> + Send + 'static`.
 
 The standard `tokio::spawn` is fine for network I/O, but it has no priority, no
-named-queue backpressure and no structured shutdown. Echo adds three mechanisms:
+named-queue backpressure and no structured shutdown. [Echo][Echo] 📣 adds three mechanisms:
 
 - **Priorities** - Tasks carry `High`, `Normal` or `Low`. Each priority has one
   global injector and one local FIFO deque per worker. Workers check `High`,
@@ -116,12 +116,12 @@ named-queue backpressure and no structured shutdown. Echo adds three mechanisms:
 
 Callers keep latency-sensitive work ahead of background work by submitting at
 `High` and indexing at `Low`. Nested work does not deadlock the pool because
-`Mountain` checks `Scheduler::InWorker::Fn()` and applies a child effect inline
+[`Mountain`][Mountain] ⛰️ checks `Scheduler::InWorker::Fn()` and applies a child effect inline
 instead of submitting it to the same bounded pool. A task that panics does not
 take down its worker, and shutdown drains queued tasks within the per-worker
 timeout.
 
-Echo is three layers plus Element scaffolding. `Task` owns the schedulable unit:
+[Echo][Echo] 📣 is three layers plus Element scaffolding. `Task` owns the schedulable unit:
 a boxed future and its priority. `Queue` owns the generic priority-aware
 work-stealing queue and is usable outside the scheduler. `Scheduler` owns the
 worker pool, the builder API, named-queue semaphores and the in-worker marker.
@@ -188,8 +188,8 @@ worker pool, the builder API, named-queue semaphores and the in-worker marker.
 
 - **In-Worker Marker.**
 
-    `Scheduler::InWorker::Fn()` is true while a task runs on an Echo worker.
-    `Mountain`'s `ApplicationRunTime` uses this to apply a child effect inline
+    `Scheduler::InWorker::Fn()` is true while a task runs on an [Echo][Echo] 📣 worker.
+    [`Mountain`][Mountain] ⛰️'s `ApplicationRunTime` uses this to apply a child effect inline
     instead of resubmitting it to the same bounded pool, which avoids stalling
     when every worker is a parent waiting on a child.
 
@@ -215,7 +215,7 @@ worker pool, the builder API, named-queue semaphores and the in-worker marker.
 | **Work Stealing**          | Lock-free `crossbeam-deque` injectors and local FIFO deques; an idle worker tries the injector for a level, then peers from a random start, skipping itself.                             | `Queue::StealingQueue::Struct`, `Queue::StealingQueue::Context::Struct`, `Scheduler::Worker::Struct` |
 | **Priority Scheduling**    | Three closed priority tiers (`High`, `Normal`, `Low`) index three injectors and three local deques. `Queue::Prioritized::Trait` decouples rank assignment from the queue implementation. | `Task::Priority::Enum`, `Queue::Prioritized::Trait`, `Queue::Priority::Enum`                         |
 | **Structured Concurrency** | A supervised pool with explicit startup (`Build`) and bounded shutdown (`Stop`, five seconds per worker, idempotent, `Drop` signals). The pool owns its queue and its handles together.  | `Scheduler::Struct`, `Scheduler::Builder::Struct`                                                    |
-| **Decoupling**             | The generic queue knows nothing about `Tokio` workers or `Mountain`; the scheduler owns the pool and the concrete task type.                                                             | `Queue::StealingQueue::Struct<TTask>`, `Task::Struct`, `Scheduler::Struct`                           |
+| **Decoupling**             | The generic queue knows nothing about `Tokio` workers or [`Mountain`][Mountain] ⛰️; the scheduler owns the pool and the concrete task type.                                                             | `Queue::StealingQueue::Struct<TTask>`, `Task::Struct`, `Scheduler::Struct`                           |
 | **Composability**          | `Submit` and `SubmitTo` accept any `Future<Output = ()> + Send + 'static`, making the pool easy to integrate with any asynchronous `Rust` codebase.                                      | `Task::Struct`, `Scheduler::Struct::Submit`                                                          |
 | **Panic Isolation**        | A task panic is caught at the poll boundary, warned about and does not terminate its worker.                                                                                             | `Scheduler::Worker::Guarded`                                                                         |
 | **Explicit Refusal**       | A zero worker count, a fourth priority level, a shared local deque and a propagated join error are each refused, warned about or prevented by the type instead of guessed at.            | `Scheduler::Builder::Struct`, `Scheduler::Struct`, `StealingQueue::Context::Struct`                  |
@@ -280,13 +280,13 @@ graph LR
 
 | Path                    | Protocol / Mechanism                    | Use Case                                                                                                                           |
 | ----------------------- | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `Mountain` ⛰️ → Echo 📣 | `Submit(Future, Priority::Enum)`        | Dispatch effect work to the pool at `Priority::Normal`; `ApplicationRunTime` applies a nested effect inline when `InWorker` is set |
+| [`Mountain`][Mountain] ⛰️ → [Echo][Echo] 📣 | `Submit(Future, Priority::Enum)`        | Dispatch effect work to the pool at `Priority::Normal`; `ApplicationRunTime` applies a nested effect inline when `InWorker` is set |
 | Worker → Local Deque    | `crossbeam-deque::Worker` FIFO          | Each worker pops its own `High`, `Normal`, `Low` deque first at each level                                                         |
 | Worker → Injector       | `crossbeam-deque::Injector` steal       | A worker whose local deque for a level is empty calls `steal_batch_and_pop` on that level's injector                               |
 | Worker → Peer Worker    | `crossbeam-deque::Stealer` steal        | Workers walk every peer once from a random start, skipping themselves                                                              |
 | Worker → `Share::Wake`  | `tokio::sync::Notify`                   | Idle workers wait up to five milliseconds; a submission calls `notify_one`; `Stop` calls `notify_waiters` and leaves one permit    |
-| Anything → Echo         | `Submit` / `SubmitTo`                   | Any caller can submit any `Future<Output = ()> + Send + 'static`; `SubmitTo` gates on a named-queue semaphore                      |
-| Echo → Common           | `Common::Telemetry::Capture::Event::Fn` | One `land:echo:scheduler:start` event per built pool, with `worker_count`; OTLP-only and development opt-in                        |
+| Anything → [Echo][Echo] 📣         | `Submit` / `SubmitTo`                   | Any caller can submit any `Future<Output = ()> + Send + 'static`; `SubmitTo` gates on a named-queue semaphore                      |
+| [Echo][Echo] 📣 → [Common][Common] 🧑🏻‍🏭           | `Common::Telemetry::Capture::Event::Fn` | One `land:echo:scheduler:start` event per built pool, with `worker_count`; OTLP-only and development opt-in                        |
 
 ---
 
@@ -408,43 +408,43 @@ Element/Echo/
 
 ## In the Land Project 🔌
 
-**Echo** is the task scheduler of the **Land** Code Editor. `Mountain` ⛰️, the
+[**Echo**][Echo] 📣 is the task scheduler of the [**Land**][Land] 🏞️ Code Editor. [`Mountain`][Mountain] ⛰️, the
 native `Rust`/`Tauri` backend, builds one pool and holds a shared
 `Arc<Echo::Scheduler::Struct>`. Its `ApplicationRunTime`
 (`Element/Mountain/Configuration/Source/RunTime/Execute/Run.rs`) submits effect
 work to the pool at `Priority::Normal` and awaits a oneshot reply; when
 `Echo::Scheduler::InWorker::Fn()` is true it applies the effect inline instead
-of submitting it to the same bounded pool. `Mountain` wraps effects; Echo
+of submitting it to the same bounded pool. [`Mountain`][Mountain] ⛰️ wraps effects; [Echo][Echo] 📣
 schedules futures and does not depend on `Common::Effect` types.
 
-Echo sits alongside **Common** 🧩 (shared abstract foundation, boundary gate and
-telemetry capture), **Rest** 🌊 (bundler and server pipeline), **Cocoon** 🦋
-(extension host) and **Air** 🪁 (background daemon). `Mountain` is Echo's only
+[Echo][Echo] 📣 sits alongside [**Common**][Common] 🧑🏻‍🏭 (shared abstract foundation, boundary gate and
+telemetry capture), [**Rest**][Rest] ⛱️ (bundler and server pipeline), [**Cocoon**][Cocoon] 🦋
+(extension host) and [**Air**][Air] 🪁 (background daemon). [`Mountain`][Mountain] ⛰️ is [Echo][Echo] 📣's only
 Cargo consumer; any other caller holding a scheduler handle can submit through
 `Submit` or `SubmitTo`.
 
 ### Integration 🔗
 
-| Consumer                | How Echo is Used                                                                                                                                                                                                                  |
+| Consumer                | How [Echo][Echo] 📣 is Used                                                                                                                                                                                                                  |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Mountain** ⛰️         | Builds one pool, holds `Arc<Echo::Scheduler::Struct>`, submits effect work via `Submit(Future, Priority::Enum)` at `Normal`, and checks `Echo::Scheduler::InWorker::Fn()` to apply a child effect inline instead of re-submitting |
-| **Common** 🧩           | Supplies the boundary gate (`Common::Boundary`) and `Common::Telemetry::Capture::Event::Fn`, which `Builder::Build` calls for `land:echo:scheduler:start`; Echo does not depend on `Common::Effect` types                         |
-| **Any `Tokio` runtime** | Echo spawns its workers with `tokio::spawn`, so it runs inside any `Tokio`-based `Rust` application without its own runtime; `Build` panics outside a `Tokio` runtime                                                             |
-| **Maintain** 📚         | Owns the build, update and format CLI and collects `Source/Template.rs` through `Grammar::Template!` to write the Element index card                                                                                              |
+| [**Mountain**][Mountain] ⛰️         | Builds one pool, holds `Arc<Echo::Scheduler::Struct>`, submits effect work via `Submit(Future, Priority::Enum)` at `Normal`, and checks `Echo::Scheduler::InWorker::Fn()` to apply a child effect inline instead of re-submitting |
+| [**Common**][Common] 🧑🏻‍🏭           | Supplies the boundary gate (`Common::Boundary`) and `Common::Telemetry::Capture::Event::Fn`, which `Builder::Build` calls for `land:echo:scheduler:start`; [Echo][Echo] 📣 does not depend on `Common::Effect` types                         |
+| **Any `Tokio` runtime** | [Echo][Echo] 📣 spawns its workers with `tokio::spawn`, so it runs inside any `Tokio`-based `Rust` application without its own runtime; `Build` panics outside a `Tokio` runtime                                                             |
+| [**Maintain**][Maintain] 💪🏻         | Owns the build, update and format CLI and collects `Source/Template.rs` through `Grammar::Template!` to write the Element index card                                                                                              |
 
 ---
 
 ## Plane and ownership 🧭
 
 - **Plane:** Product plane.
-- **Owner:** Echo.
-- **Writes:** The Echo library, its tests and its Element card.
+- **Owner:** [Echo][Echo] 📣.
+- **Writes:** The [Echo][Echo] 📣 library, its tests and its Element card.
 - **Gates:** `cargo test -p Echo` and the Element boundary gate
   (`Test/Boundary.rs`).
 - **Boundary:** `Configuration/Source/Boundary.rs` delegates to
-  `Common::Boundary`; Echo owns no second forbidden-token or
+  `Common::Boundary`; [Echo][Echo] 📣 owns no second forbidden-token or
   forbidden-dependency list.
-- **No shell scripts:** `Maintain` owns the build, update and format CLI; Echo
+- **No shell scripts:** [`Maintain`][Maintain] 💪🏻 owns the build, update and format CLI; [Echo][Echo] 📣
   has no `.sh` scripts of its own.
 
 ---
@@ -455,12 +455,12 @@ Cargo consumer; any other caller holding a scheduler handle can submit through
 
 - **Rust** 1.85 or later (edition 2024; the workspace pins a nightly toolchain
   with `rustfmt`, `clippy` and `rust-src`)
-- A `Tokio` runtime with the time driver enabled (Echo uses `tokio::spawn` and
+- A `Tokio` runtime with the time driver enabled ([Echo][Echo] 📣 uses `tokio::spawn` and
   `tokio::time::timeout`)
 
 ### Build 📦
 
-`Maintain` owns the build CLI; builds are single-Variant through
+[`Maintain`][Maintain] 💪🏻 owns the build CLI; builds are single-Variant through
 `Maintain Build --Variant <name>` or `Maintain Build --Profile <name>`. The
 crate also builds directly with Cargo:
 
@@ -560,11 +560,11 @@ them.
 | Crate             | Purpose                                                                                                                              |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | `tokio`           | Async runtime powering worker tasks; `Notify` for idle wake, `Semaphore` for named-queue limits and `timeout` for the shutdown bound |
-| `crossbeam-deque` | Lock-free `Injector`, `Worker` and `Stealer` primitives for the three priority levels                                                |
+| `crossbeam-deque` | Lock-free `Injector`, [`Worker`][Worker] 🍩 and `Stealer` primitives for the three priority levels                                                |
 | `rand`            | Random start over peers when a worker steals                                                                                         |
 | `num_cpus`        | Default worker count (`num_cpus::get().max(2)`)                                                                                      |
 | `log`             | Structured logging for scheduler and worker lifecycle, including straggler and join-error warnings                                   |
-| `Common` 🧩       | Boundary gate and `Telemetry::Capture::Event::Fn` for the scheduler start event                                                      |
+| [`Common`][Common] 🧑🏻‍🏭       | Boundary gate and `Telemetry::Capture::Event::Fn` for the scheduler start event                                                      |
 | `Compositional`   | `Element_Assembly!` for `Configuration/Source/Assembly.rs` and `Element_Assembly_Test!` for `Test/Assembly.rs`                       |
 | `Identity`        | Build-script directives for `Configuration/Build.rs`                                                                                 |
 | `Composite`       | The `Composite::Material::Assembly::Struct` model the assembly declaration folds into                                                |
@@ -574,7 +574,7 @@ them.
 `Builder::Build` emits one `land:echo:scheduler:start` event per built pool with
 the `worker_count` attribute. Emission is OTLP-only and development opt-in: the
 event is a no-op when the gate is closed, and the gate requires a debug build
-plus `Capture` and `Emit`. Span timestamps are Unix-epoch nanoseconds. Echo
+plus `Capture` and `Emit`. Span timestamps are Unix-epoch nanoseconds. [Echo][Echo] 📣
 exposes no scheduler metrics API; throughput and latency are workload-dependent,
 and the documented properties are design properties.
 
@@ -582,7 +582,7 @@ and the documented properties are design properties.
 
 ## Security 🔒
 
-As a pure library crate, Echo provides architectural guarantees rather than
+As a pure library crate, [Echo][Echo] 📣 provides architectural guarantees rather than
 runtime enforcement:
 
 | Layer                   | Mechanism                                                                                                                                                                                    |
@@ -599,13 +599,13 @@ runtime enforcement:
 
 ## Compatibility 🔌
 
-Echo is designed to be compatible with:
+[Echo][Echo] 📣 is designed to be compatible with:
 
 | Target                  | Integration                                                                                                                                                                               |
 | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Mountain** ⛰️         | Only Cargo consumer - builds one pool, holds `Arc<Echo::Scheduler::Struct>`, submits effect work at `Normal` and checks `Scheduler::InWorker::Fn()` before applying a child effect inline |
-| **Common** 🧩           | Boundary gate and `Telemetry::Capture::Event::Fn`; Echo does not depend on `Common::Effect` types                                                                                         |
-| **Any `Tokio` runtime** | Echo spawns workers with `tokio::spawn` and integrates with any `Tokio`-based `Rust` application; `Build` requires a `Tokio` runtime                                                      |
+| [**Mountain**][Mountain] ⛰️         | Only Cargo consumer - builds one pool, holds `Arc<Echo::Scheduler::Struct>`, submits effect work at `Normal` and checks `Scheduler::InWorker::Fn()` before applying a child effect inline |
+| [**Common**][Common] 🧑🏻‍🏭           | Boundary gate and `Telemetry::Capture::Event::Fn`; [Echo][Echo] 📣 does not depend on `Common::Effect` types                                                                                         |
+| **Any `Tokio` runtime** | [Echo][Echo] 📣 spawns workers with `tokio::spawn` and integrates with any `Tokio`-based `Rust` application; `Build` requires a `Tokio` runtime                                                      |
 | **Generic queue users** | `Queue::StealingQueue::Struct<TTask>` is generic over `Prioritized::Trait` and usable outside the scheduler                                                                               |
 
 ---
@@ -632,14 +632,14 @@ Echo is designed to be compatible with:
   complete documentation index
 - [CHANGELOG](https://github.com/CodeEditorLand/Echo/tree/Current/CHANGELOG.md) -
   version history
-- **Mountain** ⛰️ - primary consumer, native `Tauri` desktop shell -
+- [**Mountain**][Mountain] ⛰️ - primary consumer, native `Tauri` desktop shell -
   [GitHub](https://github.com/CodeEditorLand/Mountain)
-- **Common** 🧩 - shared abstract foundation and telemetry -
+- [**Common**][Common] 🧑🏻‍🏭 - shared abstract foundation and telemetry -
   [GitHub](https://github.com/CodeEditorLand/Common)
 - [RustInfrastructure](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/RustInfrastructure.md) -
   `Rust` backend components
 - [Building](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/Building.md) -
-  build flow and `Maintain` commands
+  build flow and [`Maintain`][Maintain] 💪🏻 commands
 - [Architecture Overview](https://Editor.Land/Doc/architecture) - Land system
   architecture
 - [Why Rust](https://Editor.Land/Doc/why-rust)
@@ -667,7 +667,7 @@ for a history of changes.
 
 ## Funding & Acknowledgements 🙏🏻
 
-**Land** 🏞️ is proud to be an open-source endeavor. Our journey is significantly
+[**Land**][Land] 🏞️ is proud to be an open-source endeavor. Our journey is significantly
 supported by the organizations and projects that believe in the future of
 open-source software.
 
@@ -734,3 +734,27 @@ This project is funded through
 ([Source/Open@Editor.Land](mailto:Source/Open@Editor.Land)) |
 [GitHub Repository](https://github.com/CodeEditorLand/Echo) |
 [Report an Issue](https://github.com/CodeEditorLand/Echo/issues)
+
+---
+
+## Reference Links 🔗
+
+[Air]: https://GitHub.Com/CodeEditorLand/Air
+[Cache]: https://GitHub.Com/CodeEditorLand/Cache
+[Cocoon]: https://GitHub.Com/CodeEditorLand/Cocoon
+[Common]: https://GitHub.Com/CodeEditorLand/Common
+[Echo]: https://GitHub.Com/CodeEditorLand/Echo
+[Editor]: https://GitHub.Com/DependencyCodeEditorLand/Editor
+[Exchange]: https://GitHub.Com/CodeEditorLand/Exchange
+[Grove]: https://GitHub.Com/CodeEditorLand/Grove
+[Land]: https://GitHub.Com/CodeEditorLand/Land
+[Maintain]: https://GitHub.Com/CodeEditorLand/Maintain
+[Mist]: https://GitHub.Com/CodeEditorLand/Mist
+[Mountain]: https://GitHub.Com/CodeEditorLand/Mountain
+[Rest]: https://GitHub.Com/CodeEditorLand/Rest
+[SideCar]: https://GitHub.Com/CodeEditorLand/SideCar
+[Sky]: https://GitHub.Com/CodeEditorLand/Sky
+[Vine]: https://GitHub.Com/CodeEditorLand/Vine
+[Water]: https://GitHub.Com/CodeEditorLand/Water
+[Wind]: https://GitHub.Com/CodeEditorLand/Wind
+[Worker]: https://GitHub.Com/CodeEditorLand/Worker

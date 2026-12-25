@@ -1,14 +1,14 @@
-# Echo Deep Dive
+# [Echo][Echo] 📣 Deep Dive
 
-`Echo` is the bounded work-stealing task scheduler for `Land`. This document
+[`Echo`][Echo] 📣 is the bounded work-stealing task scheduler for [`Land`][Land] 🏞️. This document
 goes beyond [Architecture.md](./Architecture.md) into the task, queue, scheduler
 and worker modules, the priority and named-queue rules, ownership and shutdown,
 the assembly and boundary gates, the test suite and the cost model.
 
 The crate root is `Configuration/Source/Library.rs`; the manifest is
-`Cargo.toml`; the build script is `Configuration/Build.rs`. `Maintain` owns the
+`Cargo.toml`; the build script is `Configuration/Build.rs`. [`Maintain`][Maintain] 💪🏻 owns the
 build, update and format CLI; builds are single-Variant through
-`Maintain Build --Variant <name>` or `Maintain Build --Profile <name>`. `Echo`
+`Maintain Build --Variant <name>` or `Maintain Build --Profile <name>`. [`Echo`][Echo] 📣
 has no shell scripts of its own.
 
 ---
@@ -34,7 +34,7 @@ has no shell scripts of its own.
 
 ## Overview 📋
 
-`Echo` is two layers plus a worker pool:
+[`Echo`][Echo] 📣 is two layers plus a worker pool:
 
 | Layer       | Owner                                                                  | Responsibility                                                           |
 | ----------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------ |
@@ -43,7 +43,7 @@ has no shell scripts of its own.
 | `Scheduler` | `Configuration/Source/Scheduler.rs`                                    | Worker pool, builder, named-queue limits, stop flag and in-worker marker |
 | Scaffolding | `Configuration/Source/Assembly.rs`, `Configuration/Source/Boundary.rs` | Composite assembly declaration and product-plane boundary gate           |
 
-`Echo` is consumed by `Mountain`. `Mountain`'s `ApplicationRunTime` holds a
+[`Echo`][Echo] 📣 is consumed by [`Mountain`][Mountain] ⛰️. [`Mountain`][Mountain] ⛰️'s `ApplicationRunTime` holds a
 shared `Arc<Echo::Scheduler::Struct>` and submits effect work to it at
 `Priority::Normal`, or applies the effect inline when
 `Echo::Scheduler::InWorker::Fn()` is true.
@@ -57,7 +57,7 @@ shared `Arc<Echo::Scheduler::Struct>` and submits effect work to it at
 | **Work Stealing**          | Lock-free `crossbeam-deque` structures with random peer starts keep workers productive. Idle workers pull from the global injector and then from peers' local deques.                    | `Queue::StealingQueue::Struct`, `Scheduler::Worker::Struct`                         |
 | **Priority Scheduling**    | Three closed priority tiers (`High`, `Normal`, `Low`) index three injectors and three local deques. `Queue::Prioritized::Trait` decouples rank assignment from the queue implementation. | `Task::Priority::Enum`, `Queue::Prioritized::Trait`                                 |
 | **Structured Concurrency** | A supervised pool with explicit startup (`Build`) and bounded shutdown (`Stop`, five seconds per worker, idempotent, `Drop` signals). The pool owns its queue and handles together.      | `Scheduler::Struct`, `Scheduler::Builder::Struct`                                   |
-| **Decoupling**             | The generic queue knows nothing about Tokio workers or `Mountain`; the scheduler owns the pool and the concrete task type.                                                               | `Queue::StealingQueue::Struct<TTask>`, `Task::Struct`, `Scheduler::Struct`          |
+| **Decoupling**             | The generic queue knows nothing about Tokio workers or [`Mountain`][Mountain] ⛰️; the scheduler owns the pool and the concrete task type.                                                               | `Queue::StealingQueue::Struct<TTask>`, `Task::Struct`, `Scheduler::Struct`          |
 | **Composability**          | `Submit` accepts any `Future<Output = ()> + Send + 'static`, so the pool accepts any asynchronous `Rust` work.                                                                           | `Task::Struct`, `Scheduler::Struct::Submit`                                         |
 | **Panic Isolation**        | A task panic is caught at the poll boundary, logged and does not terminate its worker.                                                                                                   | `Scheduler::Worker::Guarded`                                                        |
 | **Explicit Refusal**       | A zero worker count, a fourth priority level, a shared local deque and a propagated join error are each refused or warned about by name instead of guessed at.                           | `Scheduler::Builder::Struct`, `Scheduler::Struct`, `StealingQueue::Context::Struct` |
@@ -255,7 +255,7 @@ closed semaphore is warned about and the task is dropped.
 
 `Scheduler::InWorker::Fn() -> bool` reads a `tokio::task_local!` marker.
 `Scheduler::RunInside::Fn(Future)` sets the marker while a future runs;
-`Worker::Execute` runs each task inside `RunInside`. `Mountain`'s
+`Worker::Execute` runs each task inside `RunInside`. [`Mountain`][Mountain] ⛰️'s
 `ApplicationRunTime` uses the marker to apply a nested effect inline rather than
 submitting it to the same bounded pool.
 
@@ -408,7 +408,7 @@ graph LR
 
 ## Assembly and Boundary 🧭
 
-`Configuration/Source/Assembly.rs` declares the Echo assembly through
+`Configuration/Source/Assembly.rs` declares the [Echo][Echo] 📣 assembly through
 `Compositional::Element_Assembly!`:
 
 | Material    | Division | Operation | Input → Output |
@@ -425,24 +425,24 @@ the graph folds and validates.
 
 - `Boundary::Check::Fn(EchoRoot)` is the hard gate and refuses as
   `echo_boundary refused: <detail>`.
-- `Boundary::Report::Fn(EchoRoot)` scans the Echo tree with the silent-null scan
+- `Boundary::Report::Fn(EchoRoot)` scans the [Echo][Echo] 📣 tree with the silent-null scan
   enabled.
 - `Configuration/Source/Boundary/Constants.rs` re-exports views of
   `Common::Boundary::FORBIDDEN_DEPS` and `Common::Boundary::FORBIDDEN_TOKENS`;
-  `Echo` owns no second list.
+  [`Echo`][Echo] 📣 owns no second list.
 - `Configuration/Source/Boundary/Scan.rs` delegates `Scan_Text`, `Deps_Of` and
   `Facades_Of` to `Common::Boundary`.
 - The gate scans text, not a Rust AST; line comments outside string and char
-  literals are stripped. `Echo` has no generated tree, so the gate does not read
-  Water ledgers.
+  literals are stripped. [`Echo`][Echo] 📣 has no generated tree, so the gate does not read
+  [Water][Water] 💧 ledgers.
 
-`Test/Boundary.rs` runs the shared boundary tests for the Echo tree.
+`Test/Boundary.rs` runs the shared boundary tests for the [Echo][Echo] 📣 tree.
 
 ---
 
 ## Tests 🧪
 
-`Echo` has two test homes: `Configuration/Source/Test/` is the `cfg(test)` unit
+[`Echo`][Echo] 📣 has two test homes: `Configuration/Source/Test/` is the `cfg(test)` unit
 suite, and `Test/` holds the Cargo integration targets declared in `Cargo.toml`.
 
 | Test path                                  | Covers                                                                                                                                                                                                                                                                                                                                    |
@@ -466,7 +466,7 @@ cargo test -p Echo
 
 ## Performance Model 📈
 
-`Echo` ships no benchmark harness and no performance-proof harness; the
+[`Echo`][Echo] 📣 ships no benchmark harness and no performance-proof harness; the
 properties below are design properties, not measured numbers.
 
 | Property          | Implementation                                                                                   |
@@ -531,9 +531,9 @@ about and counted.
 
 ### Nested Work 🧭
 
-When a task already runs on an Echo worker, submitting a child to the same
+When a task already runs on an [Echo][Echo] 📣 worker, submitting a child to the same
 bounded pool can stall when every worker is a parent waiting on a child. Check
-`Echo::Scheduler::InWorker::Fn()` and apply the child inline, as `Mountain`'s
+`Echo::Scheduler::InWorker::Fn()` and apply the child inline, as [`Mountain`][Mountain] ⛰️'s
 `ApplicationRunTime` does:
 
 ```rust
@@ -557,14 +557,14 @@ Span timestamps are Unix-epoch nanoseconds; the gate requires a debug build plus
 
 - [Architecture.md](./Architecture.md) - the architecture overview
 - [README.md](./README.md) - Element index, current shape and source map
-- [Common](https://github.com/CodeEditorLand/Common/tree/Current/Documentation/GitHub/Architecture.md) -
+- [Common](https://github.com/CodeEditorLand/Common/tree/Current/Documentation/GitHub/Architecture.md) 🧑🏻‍🏭 -
   `Effect::Action`, `Effect::RunTime` and the shared telemetry surface
-- [Mountain](https://github.com/CodeEditorLand/Mountain/tree/Current/Documentation/GitHub/Architecture.md) -
+- [Mountain](https://github.com/CodeEditorLand/Mountain/tree/Current/Documentation/GitHub/Architecture.md) ⛰️ -
   the `ApplicationRunTime` consumer
 - [RustInfrastructure](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/RustInfrastructure.md) -
   `Rust` backend components
 - [Building](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/Building.md) -
-  build flow and `Maintain` commands
+  build flow and [`Maintain`][Maintain] 💪🏻 commands
 
 ---
 
@@ -572,3 +572,27 @@ Span timestamps are Unix-epoch nanoseconds; the gate requires a debug build plus
 ([Source/Open@Editor.Land](mailto:Source/Open@Editor.Land)) |
 [GitHub Repository](https://github.com/CodeEditorLand/Echo) |
 [Report an Issue](https://github.com/CodeEditorLand/Echo/issues)
+
+---
+
+## Reference Links 🔗
+
+[Air]: https://GitHub.Com/CodeEditorLand/Air
+[Cache]: https://GitHub.Com/CodeEditorLand/Cache
+[Cocoon]: https://GitHub.Com/CodeEditorLand/Cocoon
+[Common]: https://GitHub.Com/CodeEditorLand/Common
+[Echo]: https://GitHub.Com/CodeEditorLand/Echo
+[Editor]: https://GitHub.Com/DependencyCodeEditorLand/Editor
+[Exchange]: https://GitHub.Com/CodeEditorLand/Exchange
+[Grove]: https://GitHub.Com/CodeEditorLand/Grove
+[Land]: https://GitHub.Com/CodeEditorLand/Land
+[Maintain]: https://GitHub.Com/CodeEditorLand/Maintain
+[Mist]: https://GitHub.Com/CodeEditorLand/Mist
+[Mountain]: https://GitHub.Com/CodeEditorLand/Mountain
+[Rest]: https://GitHub.Com/CodeEditorLand/Rest
+[SideCar]: https://GitHub.Com/CodeEditorLand/SideCar
+[Sky]: https://GitHub.Com/CodeEditorLand/Sky
+[Vine]: https://GitHub.Com/CodeEditorLand/Vine
+[Water]: https://GitHub.Com/CodeEditorLand/Water
+[Wind]: https://GitHub.Com/CodeEditorLand/Wind
+[Worker]: https://GitHub.Com/CodeEditorLand/Worker

@@ -1,14 +1,14 @@
-# Echo: Work-Stealing Task Scheduler
+# [Echo][Echo] 📣: Work-Stealing Task Scheduler
 
-`Echo` is a bounded work-stealing task scheduler for `Rust`. It is the execution
-engine `Mountain` uses for its async workloads: tasks carry a `High`, `Normal`
+[`Echo`][Echo] 📣 is a bounded work-stealing task scheduler for `Rust`. It is the execution
+engine [`Mountain`][Mountain] ⛰️ uses for its async workloads: tasks carry a `High`, `Normal`
 or `Low` priority, are submitted to one injector per priority level, and are run
 by a pool of workers that each own local FIFO deques and steal work when idle.
 
 The crate root is `Configuration/Source/Library.rs`; the manifest is
-`Cargo.toml`; the build script is `Configuration/Build.rs`. `Maintain` owns the
+`Cargo.toml`; the build script is `Configuration/Build.rs`. [`Maintain`][Maintain] 💪🏻 owns the
 build, update and format CLI; builds are single-Variant through
-`Maintain Build --Variant <name>` or `Maintain Build --Profile <name>`. `Echo`
+`Maintain Build --Variant <name>` or `Maintain Build --Profile <name>`. [`Echo`][Echo] 📣
 has no shell scripts of its own.
 
 ---
@@ -46,7 +46,7 @@ graph TB
 
 ## Overview 📋
 
-`Echo` is a task scheduler that separates generic queueing from the worker pool:
+[`Echo`][Echo] 📣 is a task scheduler that separates generic queueing from the worker pool:
 
 - `Queue` owns the priority-aware work-stealing queue and is generic over any
   type that states a rank.
@@ -62,16 +62,16 @@ graph TB
 | Language     | `Rust` (edition 2024)                                                                                                    |
 | Crate type   | Library (`rlib`); no binary                                                                                              |
 | Crate root   | `Configuration/Source/Library.rs`                                                                                        |
-| Dependencies | `Common`, `Composite`, `Compositional`, `crossbeam-deque`, `log`, `num_cpus`, `rand`, `tokio`                            |
-| Consumed by  | `Mountain`                                                                                                               |
-| Build        | `Maintain Build --Variant <name>` or `Maintain Build --Profile <name>`; `Maintain` owns the build, update and format CLI |
+| Dependencies | [`Common`][Common] 🧑🏻‍🏭, `Composite`, `Compositional`, `crossbeam-deque`, `log`, `num_cpus`, `rand`, `tokio`                            |
+| Consumed by  | [`Mountain`][Mountain] ⛰️                                                                                                               |
+| Build        | `Maintain Build --Variant <name>` or `Maintain Build --Profile <name>`; [`Maintain`][Maintain] 💪🏻 owns the build, update and format CLI |
 | Build script | `Configuration/Build.rs` emits the package version and build identity through `Identity`                                 |
 
 ---
 
 ## Architecture 🏗️
 
-`Echo` is organized into three core subsystems plus the Element scaffolding:
+[`Echo`][Echo] 📣 is organized into three core subsystems plus the Element scaffolding:
 
 ```text
 +------------------------------------------------------+
@@ -127,7 +127,7 @@ graph TB
 | `Configuration/Source/Scheduler/Methods/Stop.rs`            | Idempotent shutdown bounded by `StopTimeout::Const`                                                  |
 | `Configuration/Source/Scheduler/Concurrency.rs`             | `Concurrency::Enum { Limit(usize), Unlimited }`                                                      |
 | `Configuration/Source/Scheduler/Drop.rs`                    | Signals workers when the pool is dropped without `Stop`                                              |
-| `Configuration/Source/Scheduler/InWorker.rs`                | `InWorker::Fn() -> bool`, true inside an Echo worker task                                            |
+| `Configuration/Source/Scheduler/InWorker.rs`                | `InWorker::Fn() -> bool`, true inside an [Echo][Echo] 📣 worker task                                            |
 | `Configuration/Source/Scheduler/RunInside.rs`               | Runs a future with the worker marker set                                                             |
 | `Configuration/Source/Scheduler/StopTimeout.rs`             | `StopTimeout::Const = 5 s`                                                                           |
 | `Configuration/Source/Scheduler/Worker.rs`                  | `Worker::Struct` loop state                                                                          |
@@ -204,7 +204,7 @@ graph LR
     W3 -.->|"steal from peers"| W1
 ```
 
-`Echo` implements a work-stealing scheduler using `crossbeam-deque`'s
+[`Echo`][Echo] 📣 implements a work-stealing scheduler using `crossbeam-deque`'s
 injector/stealer pattern. `Queue::StealingQueue::Struct<TTask>` is a handle over
 `Arc<Share::Struct<TTask>>`; the shared half holds one injector and one stealer
 list per priority level plus a `tokio::sync::Notify`.
@@ -296,10 +296,10 @@ scheduler.Stop().await;
 
 ## Usage 💻
 
-### Integration with Mountain 🔗
+### Integration with [Mountain][Mountain] ⛰️ 🔗
 
-`Mountain` is the only Cargo consumer of `Echo`. It builds one pool and stores a
-shared `Arc<Echo::Scheduler::Struct>`; `Mountain`'s `ApplicationRunTime` submits
+[`Mountain`][Mountain] ⛰️ is the only Cargo consumer of [`Echo`][Echo] 📣. It builds one pool and stores a
+shared `Arc<Echo::Scheduler::Struct>`; [`Mountain`][Mountain] ⛰️'s `ApplicationRunTime` submits
 effect work to that pool at `Priority::Normal`, or applies the effect inline
 when `Echo::Scheduler::InWorker::Fn()` is true.
 
@@ -328,18 +328,18 @@ scheduler.Submit(
 );
 ```
 
-### Integration with Common 🔗
+### Integration with [Common][Common] 🧑🏻‍🏭 🔗
 
-`Echo` depends on `Common` for the boundary gate (`Common::Boundary`) and for
+[`Echo`][Echo] 📣 depends on [`Common`][Common] 🧑🏻‍🏭 for the boundary gate (`Common::Boundary`) and for
 the start telemetry event (`Common::Telemetry::Capture::Event::Fn`). It does not
 depend on `Common::Effect` types: `Submit` and `SubmitTo` accept any
-`Future<Output = ()> + Send + 'static`. `Mountain` wraps an effect in a task and
-applies it to the capability provider; `Echo` schedules the future.
+`Future<Output = ()> + Send + 'static`. [`Mountain`][Mountain] ⛰️ wraps an effect in a task and
+applies it to the capability provider; [`Echo`][Echo] 📣 schedules the future.
 
 ### In-Worker Marker 🧭
 
-`Echo::Scheduler::InWorker::Fn()` is true while the current task runs on an Echo
-worker. `Mountain`'s `ApplicationRunTime` checks it and applies a nested effect
+`Echo::Scheduler::InWorker::Fn()` is true while the current task runs on an [Echo][Echo] 📣
+worker. [`Mountain`][Mountain] ⛰️'s `ApplicationRunTime` checks it and applies a nested effect
 inline instead of submitting it to the same bounded pool, which avoids stalling
 when every worker is a parent waiting on a child.
 
@@ -367,7 +367,7 @@ shutdown bounds the wait per worker but cannot pre-empt a stuck task.
 
 ## Performance Characteristics 📈
 
-`Echo` ships no benchmark harness, so throughput and latency are
+[`Echo`][Echo] 📣 ships no benchmark harness, so throughput and latency are
 workload-dependent. The design properties below are the verifiable claims.
 
 | Property           | Implementation                                                                                                   |
@@ -385,7 +385,7 @@ workload-dependent. The design properties below are the verifiable claims.
 
 ## Assembly and Boundary 🧭
 
-`Configuration/Source/Assembly.rs` declares the Echo assembly:
+`Configuration/Source/Assembly.rs` declares the [Echo][Echo] 📣 assembly:
 
 | Material    | Division | Operation | Input → Output |
 | ----------- | -------- | --------- | -------------- |
@@ -399,14 +399,14 @@ The assembly requires `clock` and provides `scheduler`.
 
 - `Boundary::Check::Fn(EchoRoot)` is the hard gate and refuses as
   `echo_boundary refused: <detail>`.
-- `Boundary::Report::Fn(EchoRoot)` scans the Echo tree with the silent-null scan
+- `Boundary::Report::Fn(EchoRoot)` scans the [Echo][Echo] 📣 tree with the silent-null scan
   enabled.
 - `Configuration/Source/Boundary/Constants.rs` re-exports views of
   `Common::Boundary::FORBIDDEN_DEPS` and `Common::Boundary::FORBIDDEN_TOKENS`;
-  `Echo` owns no second list.
+  [`Echo`][Echo] 📣 owns no second list.
 - The gate scans text, not a Rust AST; line comments outside string and char
   literals are stripped.
-- `Echo` has no generated tree; the gate does not read Water ledgers.
+- [`Echo`][Echo] 📣 has no generated tree; the gate does not read [Water][Water] 💧 ledgers.
 
 `Configuration/Source/Test/` holds the `cfg(test)` suite; `Test/` holds the
 Cargo integration targets declared in `Cargo.toml`:
@@ -437,7 +437,7 @@ Cargo integration targets declared in `Cargo.toml`:
 > [Shim documentation](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/Shim.md).
 
 **Shim Modules:** No shim-specific modules - events routed through
-`Wind`/`Mountain`/`Cocoon`.
+[`Wind`][Wind] 🍃/[`Mountain`][Mountain] ⛰️/[`Cocoon`][Cocoon] 🦋.
 
 ---
 
@@ -445,14 +445,14 @@ Cargo integration targets declared in `Cargo.toml`:
 
 - [DeepDive.md](./DeepDive.md) - component-level details and test coverage
 - [README.md](./README.md) - Element index, current shape and source map
-- [Common](https://github.com/CodeEditorLand/Common/tree/Current/Documentation/GitHub/Architecture.md) -
+- [Common](https://github.com/CodeEditorLand/Common/tree/Current/Documentation/GitHub/Architecture.md) 🧑🏻‍🏭 -
   `Effect::Action`, `Effect::RunTime` and the shared telemetry surface
-- [Mountain](https://github.com/CodeEditorLand/Mountain/tree/Current/Documentation/GitHub/Architecture.md) -
+- [Mountain](https://github.com/CodeEditorLand/Mountain/tree/Current/Documentation/GitHub/Architecture.md) ⛰️ -
   the `ApplicationRunTime` consumer
 - [RustInfrastructure](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/RustInfrastructure.md) -
   `Rust` backend components
 - [Building](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/Building.md) -
-  build flow and `Maintain` commands
+  build flow and [`Maintain`][Maintain] 💪🏻 commands
 
 ---
 
@@ -460,3 +460,27 @@ Cargo integration targets declared in `Cargo.toml`:
 ([Source/Open@Editor.Land](mailto:Source/Open@Editor.Land)) |
 [GitHub Repository](https://github.com/CodeEditorLand/Echo) |
 [Report an Issue](https://github.com/CodeEditorLand/Echo/issues)
+
+---
+
+## Reference Links 🔗
+
+[Air]: https://GitHub.Com/CodeEditorLand/Air
+[Cache]: https://GitHub.Com/CodeEditorLand/Cache
+[Cocoon]: https://GitHub.Com/CodeEditorLand/Cocoon
+[Common]: https://GitHub.Com/CodeEditorLand/Common
+[Echo]: https://GitHub.Com/CodeEditorLand/Echo
+[Editor]: https://GitHub.Com/DependencyCodeEditorLand/Editor
+[Exchange]: https://GitHub.Com/CodeEditorLand/Exchange
+[Grove]: https://GitHub.Com/CodeEditorLand/Grove
+[Land]: https://GitHub.Com/CodeEditorLand/Land
+[Maintain]: https://GitHub.Com/CodeEditorLand/Maintain
+[Mist]: https://GitHub.Com/CodeEditorLand/Mist
+[Mountain]: https://GitHub.Com/CodeEditorLand/Mountain
+[Rest]: https://GitHub.Com/CodeEditorLand/Rest
+[SideCar]: https://GitHub.Com/CodeEditorLand/SideCar
+[Sky]: https://GitHub.Com/CodeEditorLand/Sky
+[Vine]: https://GitHub.Com/CodeEditorLand/Vine
+[Water]: https://GitHub.Com/CodeEditorLand/Water
+[Wind]: https://GitHub.Com/CodeEditorLand/Wind
+[Worker]: https://GitHub.Com/CodeEditorLand/Worker
