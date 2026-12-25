@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(self) -> Scheduler::Struct`: emits the
-//!   `land:echo:scheduler:start` telemetry event and starts the pool.
+//! - `Fn(self) -> Scheduler::Struct`: emits the `land:echo:scheduler:start`
+//!   telemetry event and starts the pool.
 //!
 //! ## Limits
 //!

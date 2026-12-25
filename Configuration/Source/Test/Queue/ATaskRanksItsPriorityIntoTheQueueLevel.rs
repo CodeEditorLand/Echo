@@ -15,8 +15,7 @@ fn Fn() {
 	assert_eq!(Low.Rank(), Priority::Enum::Low);
 }
 
-use crate::Queue::Prioritized::Trait as _;
-
-use crate::Queue::Priority;
-
-use crate::Task;
+use crate::{
+	Queue::{Prioritized::Trait as _, Priority},
+	Task,
+};

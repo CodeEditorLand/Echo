@@ -35,13 +35,10 @@ async fn Fn() {
 	assert_eq!(*Order.lock().expect("order lock"), vec![2, 1]);
 }
 
-use std::sync::{Arc, Mutex};
-use std::sync::atomic::AtomicBool;
+use std::sync::{Arc, Mutex, atomic::AtomicBool};
 
-use crate::Queue::Prioritized::Trait as _;
-
-use crate::Queue::StealingQueue;
-
-use crate::Scheduler;
-
-use crate::Task;
+use crate::{
+	Queue::{Prioritized::Trait as _, StealingQueue},
+	Scheduler,
+	Task,
+};

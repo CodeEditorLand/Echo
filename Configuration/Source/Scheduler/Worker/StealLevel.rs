@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&self, Injector, Stealers, Local) -> Option<Task::Struct>`: steals
-//!   one task for one priority level through the worker's context.
+//! - `Fn(&self, Injector, Stealers, Local) -> Option<Task::Struct>`: steals one
+//!   task for one priority level through the worker's context.
 //!
 //! ## Limits
 //!

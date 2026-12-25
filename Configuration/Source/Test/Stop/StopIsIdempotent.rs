@@ -11,6 +11,4 @@ async fn Fn() {
 	Scheduler.Stop().await;
 }
 
-use crate::Queue::Prioritized::Trait as _;
-
-use crate::Scheduler;
+use crate::{Queue::Prioritized::Trait as _, Scheduler};

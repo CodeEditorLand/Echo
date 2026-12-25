@@ -5,8 +5,8 @@
 //! - `Create::Fn(Count: usize) -> (Self, Vec<Context::Struct<TTask>>)`: builds
 //!   one injector and one set of stealers per priority level and one `Context`
 //!   per worker, in index order.
-//! - `Submit::Fn(&self, Task: TTask) -> ()`: pushes `<Task>` to the injector its
-//!   `Rank` names and notifies one idle worker.
+//! - `Submit::Fn(&self, Task: TTask) -> ()`: pushes `<Task>` to the injector
+//!   its `Rank` names and notifies one idle worker.
 //! - `MUST` place every accepted task in exactly one injector.
 //! - `MUST NOT` let the caller choose a deque: the target follows `Task.Rank()`
 //!   (mechanism: `match`).

@@ -72,7 +72,8 @@ impl super::super::Struct {
 					warn!(
 						"[Scheduler] Worker {} did not stop within {:?}; \
 						 abandoning its handle and continuing shutdown.",
-						Index, StopTimeout::Const
+						Index,
+						StopTimeout::Const
 					);
 				},
 			}
@@ -84,7 +85,9 @@ impl super::super::Struct {
 			warn!(
 				"[Scheduler] Stop finished with {} worker(s) still running \
 				 after the {:?} wait and {} worker(s) ending abnormally.",
-				Stragglers, StopTimeout::Const, Abnormal
+				Stragglers,
+				StopTimeout::Const,
+				Abnormal
 			);
 		}
 	}

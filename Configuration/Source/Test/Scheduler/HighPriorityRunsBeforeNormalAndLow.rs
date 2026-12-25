@@ -36,10 +36,5 @@ async fn Fn() {
 
 use std::sync::{Arc, Mutex};
 
-use crate::Queue::Prioritized::Trait as _;
-
-use crate::Scheduler;
-
-use crate::Task;
-
+use crate::{Queue::Prioritized::Trait as _, Scheduler, Task};
 use super::super::Support::Wait::Fn as Wait;

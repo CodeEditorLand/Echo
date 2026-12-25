@@ -2,8 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> bool`: true when the current task is executing on an Echo
-//!   worker.
+//! - `Fn() -> bool`: true when the current task is executing on an Echo worker.
 //!
 //! ## Limits
 //!

@@ -109,10 +109,9 @@ use std::sync::Arc;
 
 use crossbeam_deque::{Injector, Stealer, Worker};
 
-use super::super::{Prioritized, Priority};
-
-use super::Context;
-
-use super::Share;
-
-use super::Struct;
+use super::{
+	super::{Prioritized, Priority},
+	Context,
+	Share,
+	Struct,
+};

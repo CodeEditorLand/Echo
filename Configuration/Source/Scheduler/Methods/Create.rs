@@ -7,8 +7,8 @@
 //!
 //! ## Limits
 //!
-//! - Panics when called outside a Tokio runtime, because each worker is
-//!   started with `tokio::spawn`.
+//! - Panics when called outside a Tokio runtime, because each worker is started
+//!   with `tokio::spawn`.
 
 impl super::super::Struct {
 	/// Creates the pool and starts its workers.
@@ -71,17 +71,16 @@ impl super::super::Struct {
 	}
 }
 
-use std::collections::HashMap;
-use std::sync::{
-	Arc,
-	atomic::{AtomicBool, Ordering},
+use std::{
+	collections::HashMap,
+	sync::{
+		Arc,
+		atomic::{AtomicBool, Ordering},
+	},
 };
 
 use log::{info, warn};
 use tokio::sync::Semaphore;
 
-use super::super::Concurrency;
-
-use super::super::Worker;
-
+use super::super::{Concurrency, Worker};
 use crate::{Queue::StealingQueue, Task};

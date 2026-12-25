@@ -13,7 +13,8 @@ async fn Fn() {
 
 	Scheduler.Submit(
 		async move {
-			*Marker.lock().expect("seen lock") = Some(Scheduler::InWorker::Fn());
+			*Marker.lock().expect("seen lock") =
+				Some(Scheduler::InWorker::Fn());
 		},
 		Task::Priority::Enum::Normal,
 	);
@@ -29,10 +30,5 @@ async fn Fn() {
 
 use std::sync::{Arc, Mutex};
 
-use crate::Queue::Prioritized::Trait as _;
-
-use crate::Scheduler;
-
-use crate::Task;
-
+use crate::{Queue::Prioritized::Trait as _, Scheduler, Task};
 use super::super::Support::Wait::Fn as Wait;

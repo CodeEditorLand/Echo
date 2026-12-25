@@ -22,6 +22,7 @@ impl<TTask:Prioritized::Trait<Kind = Priority::Enum>> Struct<TTask> {
 	}
 }
 
-use super::super::{Prioritized, Priority};
-
-use super::Struct;
+use super::{
+	super::{Prioritized, Priority},
+	Struct,
+};

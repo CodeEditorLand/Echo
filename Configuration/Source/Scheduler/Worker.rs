@@ -22,8 +22,9 @@
 //! - Work is cooperative: a task that never yields blocks its worker.
 //! - The steal order is fixed here: `High`, then `Normal`, then `Low`; within a
 //!   level the local deque is tried before the injector and peers.
-//! - Draining is bounded by `Scheduler::Struct::Stop`'s per-worker `StopTimeout::Const`;
-//!   a queue that does not empty in time is abandoned with a warning.
+//! - Draining is bounded by `Scheduler::Struct::Stop`'s per-worker
+//!   `StopTimeout::Const`; a queue that does not empty in time is abandoned
+//!   with a warning.
 
 /// One worker thread's loop over the queue.
 pub struct Struct {
@@ -46,9 +47,6 @@ pub mod Run;
 
 pub mod StealLevel;
 
-use std::sync::{
-	Arc,
-	atomic::AtomicBool,
-};
+use std::sync::{Arc, atomic::AtomicBool};
 
 use crate::{Queue::StealingQueue::Context, Task};

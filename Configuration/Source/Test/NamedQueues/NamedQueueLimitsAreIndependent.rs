@@ -62,13 +62,10 @@ async fn Fn() {
 	Scheduler.Stop().await;
 }
 
-use std::sync::Arc;
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{
+	Arc,
+	atomic::{AtomicUsize, Ordering},
+};
 
-use crate::Queue::Prioritized::Trait as _;
-
-use crate::Scheduler;
-
-use crate::Task;
-
+use crate::{Queue::Prioritized::Trait as _, Scheduler, Task};
 use super::super::Support::Wait::Fn as Wait;

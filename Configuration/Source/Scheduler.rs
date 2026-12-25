@@ -78,15 +78,9 @@ pub mod Worker;
 
 use std::{
 	collections::HashMap,
-	sync::{
-		Arc,
-		atomic::AtomicBool,
-	},
+	sync::{Arc, atomic::AtomicBool},
 };
 
-use tokio::{
-	sync::Semaphore,
-	task::JoinHandle,
-};
+use tokio::{sync::Semaphore, task::JoinHandle};
 
 use crate::{Queue::StealingQueue, Task};

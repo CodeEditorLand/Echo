@@ -8,8 +8,8 @@
 //!   count of `0` is replaced by the logical CPU count, at least two.
 //! - `WithQueue::Fn(Name: &str, Limit: Concurrency::Enum) -> Self`: records a
 //!   named-queue limit; a zero `Limit` is refused and not recorded.
-//! - `Build::Fn(self) -> super::Struct`: emits the
-//!   `land:echo:scheduler:start` telemetry event and starts the pool.
+//! - `Build::Fn(self) -> super::Struct`: emits the `land:echo:scheduler:start`
+//!   telemetry event and starts the pool.
 //! - Refuses a zero worker count when `WithWorkerCount` runs (mechanism: `if`
 //!   fallback to `num_cpus::get().max(2)`).
 //!

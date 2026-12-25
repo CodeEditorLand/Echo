@@ -24,6 +24,4 @@ impl Struct {
 
 use std::future::Future;
 
-use super::Priority;
-
-use super::Struct;
+use super::{Priority, Struct};

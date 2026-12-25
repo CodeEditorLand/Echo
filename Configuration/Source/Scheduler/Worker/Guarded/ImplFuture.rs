@@ -32,9 +32,11 @@ impl Future for Struct {
 	}
 }
 
-use std::future::Future;
-use std::panic::AssertUnwindSafe;
-use std::pin::Pin;
-use std::task::{Context as PollContext, Poll};
+use std::{
+	future::Future,
+	panic::AssertUnwindSafe,
+	pin::Pin,
+	task::{Context as PollContext, Poll},
+};
 
 use super::Struct;

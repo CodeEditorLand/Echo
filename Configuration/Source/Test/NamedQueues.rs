@@ -4,8 +4,7 @@
 //!
 //! - `Schema index`: declares `ANamedQueueLimitGatesConcurrency`,
 //!   `AZeroQueueLimitIsRefusedAndTheTaskStillRuns`,
-//!   `NamedQueueLimitsAreIndependent`,
-//!   `PriorityOrdersTasksAcrossNamedQueues`.
+//!   `NamedQueueLimitsAreIndependent`, `PriorityOrdersTasksAcrossNamedQueues`.
 //!
 //! ## Limits
 //!

@@ -38,5 +38,4 @@ impl super::Struct {
 use log::{trace, warn};
 
 use crate::Task;
-
 use super::Guarded::Struct as Guarded;

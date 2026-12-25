@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(EchoRoot) -> Result<Summary::Type, String>`: delegates to
-//!   `Common::Boundary::Report_With(EchoRoot, true)` (silent-null scan enabled).
+//!   `Common::Boundary::Report_With(EchoRoot, true)` (silent-null scan
+//!   enabled).
 //!
 //! ## Limits
 //!

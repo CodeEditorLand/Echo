@@ -11,8 +11,7 @@ fn Fn() {
 	}
 }
 
-use crate::Queue::Prioritized::Trait as _;
-
-use crate::Queue::StealingQueue;
-
-use crate::Task;
+use crate::{
+	Queue::{Prioritized::Trait as _, StealingQueue},
+	Task,
+};

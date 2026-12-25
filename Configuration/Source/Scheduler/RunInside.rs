@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn<F: Future>(Future) -> F::Output`: runs `Future` with the worker
-//!   marker set.
+//! - `Fn<F: Future>(Future) -> F::Output`: runs `Future` with the worker marker
+//!   set.
 //!
 //! ## Limits
 //!
