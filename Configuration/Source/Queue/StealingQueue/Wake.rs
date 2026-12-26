@@ -11,6 +11,7 @@
 //!   waiting for the idle poll timeout.
 
 impl<TTask:Prioritized::Trait<Kind = Priority::Enum>> Struct<TTask> {
+
 	/// Wakes every idle worker and leaves one permit for a late waiter.
 	///
 	/// Used by pool shutdown so sleeping workers observe the stop flag

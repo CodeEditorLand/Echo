@@ -2,6 +2,7 @@
 
 #[tokio::test]
 async fn Fn() {
+
 	let mut Scheduler =
 		Scheduler::Builder::Struct::Create().WithWorkerCount(4).Build();
 
@@ -22,6 +23,7 @@ async fn Fn() {
 			async move {
 				Count.fetch_add(1, Ordering::SeqCst);
 			},
+
 			Priority,
 		);
 	}
@@ -39,4 +41,5 @@ use std::sync::{
 };
 
 use crate::{Queue::Prioritized::Trait as _, Scheduler, Task};
+
 use super::super::Support::Wait::Fn as Wait;

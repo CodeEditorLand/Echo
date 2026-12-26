@@ -19,6 +19,7 @@
 
 /// Everything one worker thread needs to run.
 pub struct Struct<TTask> {
+
 	/// The worker's index, used to avoid stealing from itself.
 	pub Identifier:usize,
 

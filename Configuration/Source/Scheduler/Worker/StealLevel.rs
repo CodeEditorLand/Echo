@@ -10,6 +10,7 @@
 //! - Delegates to `Context::Struct::Steal`.
 
 impl super::Struct {
+
 	/// Steals one task for one priority level.
 	pub(super) fn StealLevel(
 		&self,

@@ -10,6 +10,7 @@
 //! - Catches a panic at the poll boundary only.
 
 impl Future for Struct {
+
 	/// `Ok(())` when the task completed, or the panic payload it raised.
 	type Output = Result<(), Box<dyn std::any::Any + Send>>;
 

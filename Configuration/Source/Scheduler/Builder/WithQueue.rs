@@ -10,6 +10,7 @@
 //! - A zero limit leaves any existing entry for `Name` unchanged.
 
 impl super::Struct {
+
 	/// Records a named-queue limit.
 	///
 	/// A zero `Limit` is refused: the builder warns and leaves any existing

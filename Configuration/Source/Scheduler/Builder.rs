@@ -28,6 +28,7 @@
 
 /// A fluent builder for a scheduler pool.
 pub struct Struct {
+
 	/// The number of workers to spawn.
 	Count:usize,
 

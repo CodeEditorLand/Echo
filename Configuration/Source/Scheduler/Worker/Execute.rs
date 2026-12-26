@@ -10,10 +10,12 @@
 //! - Logs a panic payload; it never propagates it.
 
 impl super::Struct {
+
 	/// Executes one task, catching a panic so the worker stays alive.
 	pub(super) async fn Execute(Identifier:usize, Task:Task::Struct) {
 		trace!(
 			"[Worker {}] Executing task with priority: {:?}.",
+
 			Identifier, Task.Priority
 		);
 
@@ -24,7 +26,9 @@ impl super::Struct {
 		{
 			warn!(
 				"[Worker {}] Task panicked; worker continues: {}.",
+
 				Identifier,
+
 				Panic
 					.downcast_ref::<&str>()
 					.map(|Text| (*Text).to_string())
@@ -38,4 +42,5 @@ impl super::Struct {
 use log::{trace, warn};
 
 use crate::Task;
+
 use super::Guarded::Struct as Guarded;

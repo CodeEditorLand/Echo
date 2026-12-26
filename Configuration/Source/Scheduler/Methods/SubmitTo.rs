@@ -12,6 +12,7 @@
 //!   released.
 
 impl super::super::Struct {
+
 	/// Submits one task to a named queue, honouring that queue's limit.
 	///
 	/// A queue configured with `Concurrency::Enum::Limit` wraps `Operation` so
@@ -57,6 +58,7 @@ impl super::super::Struct {
 					},
 				}
 			},
+
 			Priority,
 		));
 	}

@@ -10,6 +10,7 @@
 //! - Thread-safe; callable from any context.
 
 impl<TTask:Prioritized::Trait<Kind = Priority::Enum>> Struct<TTask> {
+
 	/// Submits one task to the injector for its priority.
 	///
 	/// Thread-safe; callable from any context.

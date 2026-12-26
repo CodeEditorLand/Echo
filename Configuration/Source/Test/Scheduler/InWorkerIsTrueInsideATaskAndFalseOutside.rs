@@ -2,6 +2,7 @@
 
 #[tokio::test]
 async fn Fn() {
+
 	assert!(!Scheduler::InWorker::Fn());
 
 	let mut Scheduler =
@@ -16,6 +17,7 @@ async fn Fn() {
 			*Marker.lock().expect("seen lock") =
 				Some(Scheduler::InWorker::Fn());
 		},
+
 		Task::Priority::Enum::Normal,
 	);
 
@@ -31,4 +33,5 @@ async fn Fn() {
 use std::sync::{Arc, Mutex};
 
 use crate::{Queue::Prioritized::Trait as _, Scheduler, Task};
+
 use super::super::Support::Wait::Fn as Wait;

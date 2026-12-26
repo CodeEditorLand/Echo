@@ -11,6 +11,7 @@
 //!   workers with `tokio::spawn`.
 
 impl super::Struct {
+
 	/// Builds the pool and starts its workers.
 	///
 	/// # Panics
@@ -28,6 +29,7 @@ impl super::Struct {
 
 		Common::Telemetry::Capture::Event::Fn(
 			"land:echo:scheduler:start",
+
 			Some(vec![("worker_count", WorkerCount.as_str())]),
 		);
 

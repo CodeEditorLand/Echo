@@ -2,6 +2,7 @@
 
 #[tokio::test]
 async fn Fn() {
+
 	let mut Scheduler =
 		Scheduler::Builder::Struct::Create().WithWorkerCount(1).Build();
 
@@ -15,6 +16,7 @@ async fn Fn() {
 
 			std::future::pending::<()>().await;
 		},
+
 		Task::Priority::Enum::Normal,
 	);
 
@@ -28,6 +30,7 @@ async fn Fn() {
 
 	assert!(
 		Elapsed >= std::time::Duration::from_secs(5),
+
 		"stopped before the worker timeout: {Elapsed:?}"
 	);
 
@@ -44,4 +47,5 @@ use std::sync::{
 };
 
 use crate::{Queue::Prioritized::Trait as _, Scheduler, Task};
+
 use super::super::Support::Wait::Fn as Wait;
