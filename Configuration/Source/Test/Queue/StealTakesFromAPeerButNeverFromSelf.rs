@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let (_Queue, mut Contexts) =
 		StealingQueue::Struct::<Task::Struct>::Create(2);
 
@@ -15,14 +14,11 @@ fn Fn() {
 		Contexts[0]
 			.Steal(
 				&Contexts[0].Share.Injector.0,
-
 				&Contexts[0].Share.Stealer.0,
-
 				&Contexts[0].Local.0,
 			)
 			.expect("peer task is stealable")
 			.Priority,
-
 		Task::Priority::Enum::High
 	);
 
@@ -36,9 +32,7 @@ fn Fn() {
 		Contexts[0]
 			.Steal(
 				&Contexts[0].Share.Injector.0,
-
 				&Contexts[0].Share.Stealer.0,
-
 				&Contexts[0].Local.0,
 			)
 			.is_none()

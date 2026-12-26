@@ -2,7 +2,6 @@
 
 #[tokio::test]
 async fn Fn() {
-
 	let mut Scheduler = Scheduler::Builder::Struct::Create()
 		.WithWorkerCount(1)
 		.WithQueue("zero", Scheduler::Concurrency::Enum::Limit(0))
@@ -14,11 +13,9 @@ async fn Fn() {
 
 	Scheduler.SubmitTo(
 		"zero",
-
 		async move {
 			Marker.store(true, Ordering::SeqCst);
 		},
-
 		Task::Priority::Enum::Normal,
 	);
 
@@ -33,5 +30,4 @@ use std::sync::{
 };
 
 use crate::{Queue::Prioritized::Trait as _, Scheduler, Task};
-
 use super::super::Support::Wait::Fn as Wait;

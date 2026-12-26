@@ -47,7 +47,6 @@ tokio::task_local! {
 
 /// A pool of workers over one work-stealing queue.
 pub struct Struct {
-
 	/// The queue every submission goes through.
 	Queue:StealingQueue::Struct<Task::Struct>,
 

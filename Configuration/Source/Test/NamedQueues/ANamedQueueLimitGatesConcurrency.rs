@@ -2,11 +2,9 @@
 
 #[tokio::test]
 async fn Fn() {
-
 	let mut Scheduler = Scheduler::Builder::Struct::Create()
 		.WithWorkerCount(2)
 		.WithQueue("limited", Scheduler::Concurrency::Enum::Limit(1))
-
 		// A later zero limit must be refused without clobbering Limit(1).
 		.WithQueue("limited", Scheduler::Concurrency::Enum::Limit(0))
 		.Build();
@@ -26,11 +24,9 @@ async fn Fn() {
 
 		Scheduler.SubmitTo(
 			"limited",
-
 			async move {
 				Peak.fetch_max(
 					Active.fetch_add(1, Ordering::SeqCst) + 1,
-
 					Ordering::SeqCst,
 				);
 
@@ -40,7 +36,6 @@ async fn Fn() {
 
 				Done.fetch_add(1, Ordering::SeqCst);
 			},
-
 			Task::Priority::Enum::Normal,
 		);
 	}
@@ -58,5 +53,4 @@ use std::sync::{
 };
 
 use crate::{Queue::Prioritized::Trait as _, Scheduler, Task};
-
 use super::super::Support::Wait::Fn as Wait;

@@ -10,7 +10,6 @@
 //! - The steal order is fixed: `High`, then `Normal`, then `Low`.
 
 impl super::Struct {
-
 	/// Returns the next task, highest priority level first.
 	///
 	/// Within each level the local deque is checked before stealing, so a
@@ -24,9 +23,7 @@ impl super::Struct {
 			.or_else(|| {
 				self.StealLevel(
 					&self.Context.Share.Injector.0,
-
 					&self.Context.Share.Stealer.0,
-
 					&self.Context.Local.0,
 				)
 			})
@@ -34,9 +31,7 @@ impl super::Struct {
 			.or_else(|| {
 				self.StealLevel(
 					&self.Context.Share.Injector.1,
-
 					&self.Context.Share.Stealer.1,
-
 					&self.Context.Local.1,
 				)
 			})
@@ -44,9 +39,7 @@ impl super::Struct {
 			.or_else(|| {
 				self.StealLevel(
 					&self.Context.Share.Injector.2,
-
 					&self.Context.Share.Stealer.2,
-
 					&self.Context.Local.2,
 				)
 			})

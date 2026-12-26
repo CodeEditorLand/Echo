@@ -11,7 +11,6 @@
 //!   with `tokio::spawn`.
 
 impl super::super::Struct {
-
 	/// Creates the pool and starts its workers.
 	///
 	/// Called only by `Builder::Struct::Build`.
@@ -81,9 +80,7 @@ use std::{
 };
 
 use log::{info, warn};
-
 use tokio::sync::Semaphore;
 
 use super::super::{Concurrency, Worker};
-
 use crate::{Queue::StealingQueue, Task};

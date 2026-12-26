@@ -11,7 +11,6 @@
 //! - A task that never yields blocks its worker.
 
 impl super::Struct {
-
 	/// Runs tasks until the pool's flag says stop and the queue is drained.
 	///
 	/// Visits each level in `High`, `Normal`, `Low` order and, within a level,
@@ -40,7 +39,6 @@ impl super::Struct {
 
 					let _ = timeout(
 						Duration::from_millis(5),
-
 						self.Context.Share.Wake.notified(),
 					)
 					.await;
@@ -55,5 +53,4 @@ impl super::Struct {
 use std::sync::atomic::Ordering;
 
 use log::trace;
-
 use tokio::time::{Duration, timeout};

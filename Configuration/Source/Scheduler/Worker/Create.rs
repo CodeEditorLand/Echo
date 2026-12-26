@@ -10,7 +10,6 @@
 //! - Does not start the loop; `Run::Fn` does.
 
 impl super::Struct {
-
 	/// Creates a worker from its context and the pool's flag.
 	///
 	/// ## Parameters
