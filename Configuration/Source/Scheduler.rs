@@ -57,7 +57,7 @@ pub struct Struct {
 	IsRunning:Arc<AtomicBool>,
 
 	/// One semaphore per named queue that carries a finite concurrency limit.
-	QueueLimits:HashMap<String, Arc<Semaphore>>,
+	QueueLimits:BBTreeMap<String, Arc<Semaphore>>,
 }
 
 pub mod Builder;
@@ -76,11 +76,9 @@ pub mod StopTimeout;
 
 pub mod Worker;
 
-use std::{
-	collections::HashMap,
-	sync::{Arc, atomic::AtomicBool},
-};
+use std::sync::{Arc, atomic::AtomicBool};
 
+use bbtree::unsync::BBTreeMap;
 use tokio::{sync::Semaphore, task::JoinHandle};
 
 use crate::{Queue::StealingQueue, Task};

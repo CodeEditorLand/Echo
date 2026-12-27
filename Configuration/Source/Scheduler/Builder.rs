@@ -32,7 +32,7 @@ pub struct Struct {
 	Count:usize,
 
 	/// Named-queue limits, enforced for `Scheduler::Struct::SubmitTo`.
-	Configuration:HashMap<String, Concurrency::Enum>,
+	Configuration:BBTreeMap<String, Concurrency::Enum>,
 }
 
 pub mod Build;
@@ -45,6 +45,6 @@ pub mod WithQueue;
 
 pub mod WithWorkerCount;
 
-use std::collections::HashMap;
+use bbtree::unsync::BBTreeMap;
 
 use super::Concurrency;

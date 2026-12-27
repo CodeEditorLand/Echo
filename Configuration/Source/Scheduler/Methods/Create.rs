@@ -27,7 +27,7 @@ impl super::super::Struct {
 	pub(crate) fn Create(
 		WorkerCount:usize,
 
-		Configuration:HashMap<String, Concurrency::Enum>,
+		Configuration:BBTreeMap<String, Concurrency::Enum>,
 	) -> Self {
 		info!("[Scheduler] Creating scheduler with {} workers.", WorkerCount);
 
@@ -47,7 +47,7 @@ impl super::super::Struct {
 			}));
 		}
 
-		let mut QueueLimits = HashMap::new();
+		let mut QueueLimits = BBTreeMap::new();
 
 		for (Name, Limit) in Configuration {
 			match Limit {
@@ -71,14 +71,12 @@ impl super::super::Struct {
 	}
 }
 
-use std::{
-	collections::HashMap,
-	sync::{
-		Arc,
-		atomic::{AtomicBool, Ordering},
-	},
+use std::sync::{
+	Arc,
+	atomic::{AtomicBool, Ordering},
 };
 
+use bbtree::unsync::BBTreeMap;
 use log::{info, warn};
 use tokio::sync::Semaphore;
 

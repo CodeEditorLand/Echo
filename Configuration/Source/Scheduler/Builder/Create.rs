@@ -18,8 +18,8 @@ impl super::Struct {
 	pub fn Create() -> Self {
 		let Default = num_cpus::get().max(2);
 
-		Self { Configuration:HashMap::new(), Count:Default }
+		Self { Configuration:BBTreeMap::new(), Count:Default }
 	}
 }
 
-use std::collections::HashMap;
+use bbtree::unsync::BBTreeMap;
