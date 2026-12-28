@@ -11,6 +11,7 @@
 
 /// Run `Future` with the worker marker set.
 pub(crate) async fn Fn<F:Future>(Future:F) -> F::Output {
+
 	super::InsideWorker.scope((), Future).await
 }
 

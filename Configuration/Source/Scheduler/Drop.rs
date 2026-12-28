@@ -10,6 +10,7 @@
 //! - Does not await the workers.
 
 impl Drop for super::Struct {
+
 	fn drop(&mut self) {
 		if self.IsRunning.load(Ordering::Relaxed) {
 			warn!(

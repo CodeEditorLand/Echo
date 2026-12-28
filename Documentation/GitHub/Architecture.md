@@ -65,7 +65,7 @@ worker pool:
 | Language     | `Rust` (edition 2024)                                                                                                                   |
 | Crate type   | Library (`rlib`); no binary                                                                                                             |
 | Crate root   | `Configuration/Source/Library.rs`                                                                                                       |
-| Dependencies | [`Common`][Common] 🧑🏻‍🏭, `Composite`, `Compositional`, `crossbeam-deque`, `log`, `num_cpus`, `rand`, `tokio`                              |
+| Dependencies | [`Common`][Common] 🧑🏻‍🏭, `Composite`, `Compositional`, `crossbeam-deque`, `log`, `num_cpus`, `rand`, `tokio`                            |
 | Consumed by  | [`Mountain`][Mountain] ⛰️                                                                                                               |
 | Build        | `Maintain Build --Variant <name>` or `Maintain Build --Profile <name>`; [`Maintain`][Maintain] 💪🏻 owns the build, update and format CLI |
 | Build script | `Configuration/Build.rs` emits the package version and build identity through `Identity`                                                |
@@ -131,7 +131,7 @@ scaffolding:
 | `Configuration/Source/Scheduler/Methods/Stop.rs`            | Idempotent shutdown bounded by `StopTimeout::Const`                                                  |
 | `Configuration/Source/Scheduler/Concurrency.rs`             | `Concurrency::Enum { Limit(usize), Unlimited }`                                                      |
 | `Configuration/Source/Scheduler/Drop.rs`                    | Signals workers when the pool is dropped without `Stop`                                              |
-| `Configuration/Source/Scheduler/InWorker.rs`                | `InWorker::Fn() -> bool`, true inside an [Echo][Echo] 📣 worker task                                 |
+| `Configuration/Source/Scheduler/InWorker.rs`                | `InWorker::Fn() -> bool`, true inside an [Echo][Echo] 📣 worker task                                  |
 | `Configuration/Source/Scheduler/RunInside.rs`               | Runs a future with the worker marker set                                                             |
 | `Configuration/Source/Scheduler/StopTimeout.rs`             | `StopTimeout::Const = 5 s`                                                                           |
 | `Configuration/Source/Scheduler/Worker.rs`                  | `Worker::Struct` loop state                                                                          |
@@ -433,7 +433,7 @@ Cargo integration targets declared in `Cargo.toml`:
 
 ## Shim Compatibility 🛡️
 
-| 🟠 Low-Level Shim                              | 🔵 Coverage Shim                   |
+| 🟠 Low-Level Shim                               | 🔵 Coverage Shim                    |
 | ---------------------------------------------- | ---------------------------------- |
 | Tier: `TierShim=Own\|Preempt`                  | Tier: `TierShim=Proxy\|Replace`    |
 | Engine prototype hooks                         | Service routing + audit            |

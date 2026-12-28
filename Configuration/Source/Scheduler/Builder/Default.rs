@@ -11,6 +11,7 @@
 //!   spelling is lowercase and every identifier here is PascalCase.
 
 impl super::Struct {
+
 	/// The builder a pool starts from.
 	///
 	/// An inherent constructor rather than a `Default` impl: the trait

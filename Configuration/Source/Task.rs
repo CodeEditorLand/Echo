@@ -17,6 +17,7 @@
 
 /// A single schedulable unit of work.
 pub struct Struct {
+
 	/// The operation a worker will await.
 	pub Operation:Operation::Type,
 
