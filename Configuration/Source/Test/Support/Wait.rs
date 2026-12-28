@@ -2,7 +2,6 @@
 
 /// Wait until `Done` is true, or fail after a bounded number of polls.
 pub(crate) async fn Fn(Done:impl Fn() -> bool) {
-
 	for _ in 0..400 {
 		if Done() {
 			return;

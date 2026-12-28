@@ -11,7 +11,6 @@
 //!   workers with `tokio::spawn`.
 
 impl super::Struct {
-
 	/// Builds the pool and starts its workers.
 	///
 	/// # Panics
@@ -29,10 +28,8 @@ impl super::Struct {
 
 		Common::Telemetry::Capture::Event::Typed(
 			Common::Generated::TelemetrySchema::Event::EchoSchedulerStart,
-
 			Some(vec![(
 				Common::Generated::TelemetrySchema::Keys::WorkerCount,
-
 				WorkerCount.as_str(),
 			)]),
 		);

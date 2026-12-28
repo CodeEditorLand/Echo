@@ -28,7 +28,6 @@
 
 /// One worker thread's loop over the queue.
 pub struct Struct {
-
 	/// This worker's own deques and its view of the shared half.
 	Context:Context::Struct<Task::Struct>,
 

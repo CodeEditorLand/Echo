@@ -2,7 +2,6 @@
 
 #[tokio::test]
 async fn Fn() {
-
 	let mut Scheduler =
 		Scheduler::Builder::Struct::Create().WithWorkerCount(1).Build();
 
@@ -10,7 +9,6 @@ async fn Fn() {
 		async {
 			panic!("intentional task panic");
 		},
-
 		Task::Priority::Enum::Normal,
 	);
 
@@ -22,7 +20,6 @@ async fn Fn() {
 		async move {
 			Marker.store(true, Ordering::SeqCst);
 		},
-
 		Task::Priority::Enum::Normal,
 	);
 
@@ -37,5 +34,4 @@ use std::sync::{
 };
 
 use crate::{Queue::Prioritized::Trait as _, Scheduler, Task};
-
 use super::super::Support::Wait::Fn as Wait;

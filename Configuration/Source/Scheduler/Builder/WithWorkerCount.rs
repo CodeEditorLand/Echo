@@ -10,7 +10,6 @@
 //! - Does not start a pool; `Build::Fn` does.
 
 impl super::Struct {
-
 	/// Sets the number of workers to spawn.
 	///
 	/// A count of `0` is refused and replaced by the logical CPU count, at

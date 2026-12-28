@@ -18,7 +18,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 /// Emits the crate's Cargo build directives from the package manifest.
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-
 	Identity::Emit::Standard::Fn()?;
 
 	Ok(())

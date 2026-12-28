@@ -10,7 +10,6 @@
 //! - Does not start a pool; `Build::Fn` does.
 
 impl super::Struct {
-
 	/// Creates a builder with system-appropriate defaults.
 	///
 	/// ## Returns
