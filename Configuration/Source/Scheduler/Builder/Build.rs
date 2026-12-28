@@ -26,9 +26,12 @@ impl super::Struct {
 		// pool with its worker count; a no-op when telemetry is disabled.
 		let WorkerCount = format!("{}", self.Count);
 
-		Common::Telemetry::Capture::Event::Fn(
-			"land:echo:scheduler:start",
-			Some(vec![("worker_count", WorkerCount.as_str())]),
+		Common::Telemetry::Capture::Event::Typed(
+			Common::Generated::TelemetrySchema::Event::EchoSchedulerStart,
+			Some(vec![(
+				Common::Generated::TelemetrySchema::Keys::WorkerCount,
+				WorkerCount.as_str(),
+			)]),
 		);
 
 		super::super::Struct::Create(self.Count, self.Configuration)
