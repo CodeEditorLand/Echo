@@ -58,7 +58,7 @@ crossbeam-deque = { workspace = true }
 log = { workspace = true }
 num_cpus = { workspace = true }
 rand = { workspace = true }
-tokio = { workspace = true }
+tokio = { workspace = true, features = ["rt", "sync", "time"] }
 
 # Kept for later use; uncomment when the crate grows the matching capability.
 # async-trait = { workspace = true }
@@ -75,6 +75,9 @@ tokio = { workspace = true }
 
 [build-dependencies]
 Identity = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros"] }
 
 # Tests live under Test/ (not Cargo's default tests/), so each target is declared here.
 [[test]]
