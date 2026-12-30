@@ -1,9 +1,0 @@
-{
-	"compilerOptions": {
-		"lib": ["ESNext"],
-		"outDir": "Target",
-		"types": ["@cloudflare/workers-types/experimental", "@types/node"]
-	},
-	"extends": "./tsconfig.base.json",
-	"include": ["Configuration/Source"]
-}

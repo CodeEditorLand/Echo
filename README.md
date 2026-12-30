@@ -564,6 +564,7 @@ them.
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | `tokio`               | Async runtime powering worker tasks; `Notify` for idle wake, `Semaphore` for named-queue limits and `timeout` for the shutdown bound |
 | `crossbeam-deque`     | Lock-free `Injector`, [`Worker`][Worker] 🍩 and `Stealer` primitives for the three priority levels                                   |
+| `bbtree`              | Ordered `BBTreeMap` tables for the scheduler's queues and tasks                                                                      |
 | `rand`                | Random start over peers when a worker steals                                                                                         |
 | `num_cpus`            | Default worker count (`num_cpus::get().max(2)`)                                                                                      |
 | `log`                 | Structured logging for scheduler and worker lifecycle, including straggler and join-error warnings                                   |
