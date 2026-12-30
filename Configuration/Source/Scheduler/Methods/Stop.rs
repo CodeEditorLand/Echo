@@ -12,7 +12,6 @@
 //! - Never propagates a join failure or panic.
 
 impl super::super::Struct {
-
 	/// Signals every worker to stop and waits for it to exit.
 	///
 	/// ## Shutdown bound
@@ -74,7 +73,6 @@ impl super::super::Struct {
 						"[Scheduler] Worker {} did not stop within {:?}; \
 						 abandoning its handle and continuing shutdown.",
 						Index,
-
 						StopTimeout::Const
 					);
 				},
@@ -88,9 +86,7 @@ impl super::super::Struct {
 				"[Scheduler] Stop finished with {} worker(s) still running \
 				 after the {:?} wait and {} worker(s) ending abnormally.",
 				Stragglers,
-
 				StopTimeout::Const,
-
 				Abnormal
 			);
 		}
@@ -100,7 +96,6 @@ impl super::super::Struct {
 use std::sync::atomic::Ordering;
 
 use log::{info, warn};
-
 use tokio::time::timeout;
 
 use super::super::StopTimeout;

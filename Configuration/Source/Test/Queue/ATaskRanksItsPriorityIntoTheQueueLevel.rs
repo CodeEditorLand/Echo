@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let High = Task::Struct::Create(async {}, Task::Priority::Enum::High);
 
 	assert_eq!(High.Rank(), Priority::Enum::High);

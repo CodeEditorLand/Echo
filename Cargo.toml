@@ -58,7 +58,7 @@ crossbeam-deque = { workspace = true }
 log = { workspace = true }
 num_cpus = { workspace = true }
 rand = { workspace = true }
-tokio = { workspace = true, features = ["rt", "sync", "time"] }
+tokio = { workspace = true, features = ["sync", "time"] }
 
 # Kept for later use; uncomment when the crate grows the matching capability.
 # async-trait = { workspace = true }

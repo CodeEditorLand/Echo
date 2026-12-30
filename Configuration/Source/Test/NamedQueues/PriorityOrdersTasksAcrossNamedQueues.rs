@@ -2,7 +2,6 @@
 
 #[tokio::test]
 async fn Fn() {
-
 	let mut Scheduler = Scheduler::Builder::Struct::Create()
 		.WithWorkerCount(1)
 		.WithQueue("low", Scheduler::Concurrency::Enum::Limit(1))
@@ -17,20 +16,16 @@ async fn Fn() {
 	// "low", regardless of which named queue each task belongs to.
 	for (Label, Queue, Priority) in [
 		(1u8, "low", Task::Priority::Enum::Low),
-
 		(2u8, "normal", Task::Priority::Enum::Normal),
-
 		(3u8, "high", Task::Priority::Enum::High),
 	] {
 		let Order = Order.clone();
 
 		Scheduler.SubmitTo(
 			Queue,
-
 			async move {
 				Order.lock().expect("order lock").push(Label);
 			},
-
 			Priority,
 		);
 	}
@@ -47,5 +42,4 @@ async fn Fn() {
 use std::sync::{Arc, Mutex};
 
 use crate::{Queue::Prioritized::Trait as _, Scheduler, Task};
-
 use super::super::Support::Wait::Fn as Wait;

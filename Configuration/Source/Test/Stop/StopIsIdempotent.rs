@@ -2,7 +2,6 @@
 
 #[tokio::test]
 async fn Fn() {
-
 	let mut Scheduler =
 		Scheduler::Builder::Struct::Create().WithWorkerCount(1).Build();
 

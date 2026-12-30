@@ -20,7 +20,6 @@ pub const Emoji:&str = "📣";
 
 /// Render this Element's index card.
 pub fn Template(Model:&Model) -> impl View + use<'_> {
-
 	let cx = Cx::new();
 
 	view! {

@@ -9,7 +9,6 @@
 //! - Accepts only a `Send + 'static` future with `Output = ()`.
 
 impl Struct {
-
 	/// Creates a task from a future and a priority.
 	///
 	/// ## Parameters

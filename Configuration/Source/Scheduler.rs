@@ -47,7 +47,6 @@ tokio::task_local! {
 
 /// A pool of workers over one work-stealing queue.
 pub struct Struct {
-
 	/// The queue every submission goes through.
 	Queue:StealingQueue::Struct<Task::Struct>,
 
@@ -80,7 +79,6 @@ pub mod Worker;
 use std::sync::{Arc, atomic::AtomicBool};
 
 use bbtree::unsync::BBTreeMap;
-
 use tokio::{sync::Semaphore, task::JoinHandle};
 
 use crate::{Queue::StealingQueue, Task};

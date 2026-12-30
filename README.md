@@ -279,15 +279,15 @@ graph LR
 
 **Connection paths:**
 
-| Path                                       | Protocol / Mechanism                    | Use Case                                                                                                                           |
-| ------------------------------------------ | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Path                                        | Protocol / Mechanism                    | Use Case                                                                                                                           |
+| ------------------------------------------- | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | [`Mountain`][Mountain] ⛰️ → [Echo][Echo] 📣 | `Submit(Future, Priority::Enum)`        | Dispatch effect work to the pool at `Priority::Normal`; `ApplicationRunTime` applies a nested effect inline when `InWorker` is set |
-| Worker → Local Deque                       | `crossbeam-deque::Worker` FIFO          | Each worker pops its own `High`, `Normal`, `Low` deque first at each level                                                         |
-| Worker → Injector                          | `crossbeam-deque::Injector` steal       | A worker whose local deque for a level is empty calls `steal_batch_and_pop` on that level's injector                               |
-| Worker → Peer Worker                       | `crossbeam-deque::Stealer` steal        | Workers walk every peer once from a random start, skipping themselves                                                              |
-| Worker → `Share::Wake`                     | `tokio::sync::Notify`                   | Idle workers wait up to five milliseconds; a submission calls `notify_one`; `Stop` calls `notify_waiters` and leaves one permit    |
+| Worker → Local Deque                        | `crossbeam-deque::Worker` FIFO          | Each worker pops its own `High`, `Normal`, `Low` deque first at each level                                                         |
+| Worker → Injector                           | `crossbeam-deque::Injector` steal       | A worker whose local deque for a level is empty calls `steal_batch_and_pop` on that level's injector                               |
+| Worker → Peer Worker                        | `crossbeam-deque::Stealer` steal        | Workers walk every peer once from a random start, skipping themselves                                                              |
+| Worker → `Share::Wake`                      | `tokio::sync::Notify`                   | Idle workers wait up to five milliseconds; a submission calls `notify_one`; `Stop` calls `notify_waiters` and leaves one permit    |
 | Anything → [Echo][Echo] 📣                  | `Submit` / `SubmitTo`                   | Any caller can submit any `Future<Output = ()> + Send + 'static`; `SubmitTo` gates on a named-queue semaphore                      |
-| [Echo][Echo] 📣 → [Common][Common] 🧑🏻‍🏭     | `Common::Telemetry::Capture::Event::Fn` | One `land:echo:scheduler:start` event per built pool, with `worker_count`; OTLP-only and development opt-in                        |
+| [Echo][Echo] 📣 → [Common][Common] 🧑🏻‍🏭       | `Common::Telemetry::Capture::Event::Fn` | One `land:echo:scheduler:start` event per built pool, with `worker_count`; OTLP-only and development opt-in                        |
 
 ---
 
@@ -319,7 +319,7 @@ graph LR
 | Task Priority     | `Configuration/Source/Task/Priority.rs`               | `Task::Priority::Enum`: `High`, `Normal`, `Low`, ordered                                                                                   |
 | Tests             | `Configuration/Source/Test/`                          | `cfg(test)` tests for named queues, queue, scheduler and stop; `Configuration/Source/Test.rs` is the module index                          |
 | Build Script      | `Configuration/Build.rs`                              | Emits the package version and build identity directives through `Identity::Emit::Standard::Fn`                                             |
-| Element Card      | `Source/Template.rs`                                  | The Element index card: emoji `📣` plus repository link                                                                                     |
+| Element Card      | `Source/Template.rs`                                  | The Element index card: emoji `📣` plus repository link                                                                                    |
 | Assembly Test     | `Test/Assembly.rs`                                    | `Compositional::Element_Assembly_Test!(Echo, "Echo")` - the assembly graph must fold and validate                                          |
 | Boundary Test     | `Test/Boundary.rs`                                    | `Common::Boundary_Tests!(Echo)` - product-plane boundary gate tests                                                                        |
 
@@ -428,11 +428,11 @@ handle can submit through `Submit` or `SubmitTo`.
 
 ### Integration 🔗
 
-| Consumer                    | How [Echo][Echo] 📣 is Used                                                                                                                                                                                                        |
+| Consumer                    | How [Echo][Echo] 📣 is Used                                                                                                                                                                                                       |
 | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [**Mountain**][Mountain] ⛰️ | Builds one pool, holds `Arc<Echo::Scheduler::Struct>`, submits effect work via `Submit(Future, Priority::Enum)` at `Normal`, and checks `Echo::Scheduler::InWorker::Fn()` to apply a child effect inline instead of re-submitting |
-| [**Common**][Common] 🧑🏻‍🏭   | Supplies the boundary gate (`Common::Boundary`) and `Common::Telemetry::Capture::Event::Fn`, which `Builder::Build` calls for `land:echo:scheduler:start`; [Echo][Echo] 📣 does not depend on `Common::Effect` types               |
-| **Any `Tokio` runtime**     | [Echo][Echo] 📣 spawns its workers with `tokio::spawn`, so it runs inside any `Tokio`-based `Rust` application without its own runtime; `Build` panics outside a `Tokio` runtime                                                   |
+| [**Common**][Common] 🧑🏻‍🏭     | Supplies the boundary gate (`Common::Boundary`) and `Common::Telemetry::Capture::Event::Fn`, which `Builder::Build` calls for `land:echo:scheduler:start`; [Echo][Echo] 📣 does not depend on `Common::Effect` types              |
+| **Any `Tokio` runtime**     | [Echo][Echo] 📣 spawns its workers with `tokio::spawn`, so it runs inside any `Tokio`-based `Rust` application without its own runtime; `Build` panics outside a `Tokio` runtime                                                  |
 | [**Maintain**][Maintain] 💪🏻 | Owns the build, update and format CLI and collects `Source/Template.rs` through `Grammar::Template!` to write the Element index card                                                                                              |
 
 ---
@@ -560,17 +560,17 @@ them.
 
 ### Key Dependencies 🧩
 
-| Crate                   | Purpose                                                                                                                              |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `tokio`                 | Async runtime powering worker tasks; `Notify` for idle wake, `Semaphore` for named-queue limits and `timeout` for the shutdown bound |
-| `crossbeam-deque`       | Lock-free `Injector`, [`Worker`][Worker] 🍩 and `Stealer` primitives for the three priority levels                                    |
-| `rand`                  | Random start over peers when a worker steals                                                                                         |
-| `num_cpus`              | Default worker count (`num_cpus::get().max(2)`)                                                                                      |
-| `log`                   | Structured logging for scheduler and worker lifecycle, including straggler and join-error warnings                                   |
+| Crate                 | Purpose                                                                                                                              |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `tokio`               | Async runtime powering worker tasks; `Notify` for idle wake, `Semaphore` for named-queue limits and `timeout` for the shutdown bound |
+| `crossbeam-deque`     | Lock-free `Injector`, [`Worker`][Worker] 🍩 and `Stealer` primitives for the three priority levels                                   |
+| `rand`                | Random start over peers when a worker steals                                                                                         |
+| `num_cpus`            | Default worker count (`num_cpus::get().max(2)`)                                                                                      |
+| `log`                 | Structured logging for scheduler and worker lifecycle, including straggler and join-error warnings                                   |
 | [`Common`][Common] 🧑🏻‍🏭 | Boundary gate and `Telemetry::Capture::Event::Fn` for the scheduler start event                                                      |
-| `Compositional`         | `Element_Assembly!` for `Configuration/Source/Assembly.rs` and `Element_Assembly_Test!` for `Test/Assembly.rs`                       |
-| `Identity`              | Build-script directives for `Configuration/Build.rs`                                                                                 |
-| `Composite`             | The `Composite::Material::Assembly::Struct` model the assembly declaration folds into                                                |
+| `Compositional`       | `Element_Assembly!` for `Configuration/Source/Assembly.rs` and `Element_Assembly_Test!` for `Test/Assembly.rs`                       |
+| `Identity`            | Build-script directives for `Configuration/Build.rs`                                                                                 |
+| `Composite`           | The `Composite::Material::Assembly::Struct` model the assembly declaration folds into                                                |
 
 ### Telemetry 📡
 
@@ -607,8 +607,8 @@ rather than runtime enforcement:
 | Target                      | Integration                                                                                                                                                                               |
 | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [**Mountain**][Mountain] ⛰️ | Only Cargo consumer - builds one pool, holds `Arc<Echo::Scheduler::Struct>`, submits effect work at `Normal` and checks `Scheduler::InWorker::Fn()` before applying a child effect inline |
-| [**Common**][Common] 🧑🏻‍🏭   | Boundary gate and `Telemetry::Capture::Event::Fn`; [Echo][Echo] 📣 does not depend on `Common::Effect` types                                                                               |
-| **Any `Tokio` runtime**     | [Echo][Echo] 📣 spawns workers with `tokio::spawn` and integrates with any `Tokio`-based `Rust` application; `Build` requires a `Tokio` runtime                                            |
+| [**Common**][Common] 🧑🏻‍🏭     | Boundary gate and `Telemetry::Capture::Event::Fn`; [Echo][Echo] 📣 does not depend on `Common::Effect` types                                                                              |
+| **Any `Tokio` runtime**     | [Echo][Echo] 📣 spawns workers with `tokio::spawn` and integrates with any `Tokio`-based `Rust` application; `Build` requires a `Tokio` runtime                                           |
 | **Generic queue users**     | `Queue::StealingQueue::Struct<TTask>` is generic over `Prioritized::Trait` and usable outside the scheduler                                                                               |
 
 ---
