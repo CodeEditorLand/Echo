@@ -12,6 +12,7 @@
 
 /// Exposes the task's priority to the queue as its rank.
 impl Prioritized::Trait for Struct {
+
 	/// The kind of priority the queue system uses.
 	type Kind = crate::Queue::Priority::Enum;
 
@@ -28,4 +29,5 @@ impl Prioritized::Trait for Struct {
 }
 
 use crate::Queue::Prioritized;
+
 use super::{Priority, Struct};

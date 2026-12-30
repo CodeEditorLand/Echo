@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let (_Queue, Contexts) = StealingQueue::Struct::<Task::Struct>::Create(3);
 
 	assert_eq!(Contexts.len(), 3);

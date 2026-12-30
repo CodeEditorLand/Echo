@@ -12,6 +12,7 @@
 
 /// The components of the queue that every thread may read.
 pub struct Struct<TTask> {
+
 	/// One global multi-producer queue per level, in `High`, `Normal`,
 	/// `Low` order.
 	pub Injector:(Injector<TTask>, Injector<TTask>, Injector<TTask>),
@@ -25,4 +26,5 @@ pub struct Struct<TTask> {
 }
 
 use crossbeam_deque::{Injector, Stealer};
+
 use tokio::sync::Notify;

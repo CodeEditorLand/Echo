@@ -2,6 +2,7 @@
 
 #[tokio::test]
 async fn Fn() {
+
 	let mut Scheduler =
 		Scheduler::Builder::Struct::Create().WithWorkerCount(1).Build();
 
@@ -14,6 +15,7 @@ async fn Fn() {
 			async move {
 				HighDone.fetch_add(1, Ordering::SeqCst);
 			},
+
 			Task::Priority::Enum::High,
 		);
 	}
@@ -26,6 +28,7 @@ async fn Fn() {
 		async move {
 			Marker.store(true, Ordering::SeqCst);
 		},
+
 		Task::Priority::Enum::Low,
 	);
 
@@ -42,4 +45,5 @@ use std::sync::{
 };
 
 use crate::{Queue::Prioritized::Trait as _, Scheduler, Task};
+
 use super::super::Support::Wait::Fn as Wait;
