@@ -51,6 +51,7 @@ default = []
 Common = { workspace = true }
 Composite = { workspace = true }
 Compositional = { workspace = true }
+Hosted = { workspace = true }
 
 # --- External crates ---
 bbtree = { workspace = true }

@@ -8,7 +8,7 @@
 //! ## Limits
 //!
 //! - Panics when called outside a Tokio runtime, because each worker is started
-//!   with `tokio::spawn`.
+//!   with `Hosted::Execution::Spawn::Owned`.
 
 impl super::super::Struct {
 	/// Creates the pool and starts its workers.
@@ -23,7 +23,7 @@ impl super::super::Struct {
 	/// # Panics
 	///
 	/// Panics when called outside a Tokio runtime, because each worker is
-	/// started with `tokio::spawn`.
+	/// started with `Hosted::Execution::Spawn::Owned`.
 	pub(crate) fn Create(
 		WorkerCount:usize,
 
@@ -42,9 +42,15 @@ impl super::super::Struct {
 		for Context in Contexts.into_iter() {
 			let IsRunning = IsRunning.clone();
 
-			WorkerHandles.push(tokio::spawn(async move {
-				Worker::Struct::Create(Context, IsRunning).Run().await;
-			}));
+			WorkerHandles.push(
+				Hosted::Execution::Spawn::Owned(
+					Hosted::Execution::Lane::Enum::Background,
+					async move {
+						Worker::Struct::Create(Context, IsRunning).Run().await;
+					},
+				)
+				.expect("Scheduler worker requires a Tokio runtime"),
+			);
 		}
 
 		let mut QueueLimits = BBTreeMap::new();

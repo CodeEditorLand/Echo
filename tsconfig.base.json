@@ -120,14 +120,6 @@
 
 		"target": "ESNext",
 
-		"types": ["node", "@types/node"],
-
 		"verbatimModuleSyntax": true
-	},
-
-	"include": ["Source"],
-
-	"ts-node": {
-		"esm": true
 	}
 }
