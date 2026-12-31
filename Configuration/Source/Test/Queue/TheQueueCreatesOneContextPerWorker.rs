@@ -2,7 +2,7 @@
 
 #[test]
 fn Fn() {
-	let (_Queue, Contexts) = StealingQueue::Struct::<Task::Struct>::Create(3);
+	let (_Queue, Contexts) = StealingQueue::QueueStealingQueue::<Task::EchoTaskRow>::Create(3);
 
 	assert_eq!(Contexts.len(), 3);
 
@@ -12,6 +12,6 @@ fn Fn() {
 }
 
 use crate::{
-	Queue::{Prioritized::Trait as _, StealingQueue},
+	Queue::{Prioritized::QueuePrioritized as _, StealingQueue},
 	Task,
 };

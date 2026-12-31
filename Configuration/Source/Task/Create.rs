@@ -8,14 +8,14 @@
 //!
 //! - Accepts only a `Send + 'static` future with `Output = ()`.
 
-impl Struct {
+impl EchoTaskRow {
 	/// Creates a task from a future and a priority.
 	///
 	/// ## Parameters
 	///
 	/// * `Operation` - The future to execute.
 	/// * `Priority` - The priority for this task.
-	pub fn Create<F>(Operation:F, Priority:Priority::Enum) -> Self
+	pub fn Create<F>(Operation:F, Priority:Priority::TaskPriorityEnum) -> Self
 	where
 		F: Future<Output = ()> + Send + 'static, {
 		Self { Operation:Box::pin(Operation), Priority }
@@ -24,4 +24,4 @@ impl Struct {
 
 use std::future::Future;
 
-use super::{Priority, Struct};
+use super::{Priority, EchoTaskRow};

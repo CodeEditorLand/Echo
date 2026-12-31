@@ -10,7 +10,7 @@
 //! - Panics when called outside a Tokio runtime, because the pool spawns its
 //!   workers with `tokio::spawn`.
 
-impl super::Struct {
+impl super::SchedulerBuilder {
 	/// Builds the pool and starts its workers.
 	///
 	/// # Panics
@@ -21,7 +21,7 @@ impl super::Struct {
 	/// ## Returns
 	///
 	/// A running `Scheduler::Struct`.
-	pub fn Build(self) -> super::super::Struct {
+	pub fn Build(self) -> super::super::EchoScheduler {
 		// Telemetry: emit one `land:echo:scheduler:start` event per built
 		// pool with its worker count; a no-op when telemetry is disabled.
 		let WorkerCount = format!("{}", self.Count);
@@ -34,6 +34,6 @@ impl super::Struct {
 			)]),
 		);
 
-		super::super::Struct::Create(self.Count, self.Configuration)
+		super::super::EchoScheduler::Create(self.Count, self.Configuration)
 	}
 }

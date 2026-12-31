@@ -10,7 +10,7 @@
 //!
 //! - With one worker there is no peer to steal from.
 
-impl<TTask> Struct<TTask> {
+impl<TTask> StealingQueueContextRow<TTask> {
 	/// Attempts to steal one task for a priority level.
 	///
 	/// Tries the global injector first, then walks every peer once from a
@@ -86,4 +86,4 @@ impl<TTask> Struct<TTask> {
 use crossbeam_deque::{Injector, Steal, Stealer, Worker};
 use rand::RngExt;
 
-use super::Struct;
+use super::StealingQueueContextRow;

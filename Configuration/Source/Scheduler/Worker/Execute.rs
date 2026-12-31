@@ -9,9 +9,9 @@
 //!
 //! - Logs a panic payload; it never propagates it.
 
-impl super::Struct {
+impl super::SchedulerWorker {
 	/// Executes one task, catching a panic so the worker stays alive.
-	pub(super) async fn Execute(Identifier:usize, Task:Task::Struct) {
+	pub(super) async fn Execute(Identifier:usize, Task:Task::EchoTaskRow) {
 		trace!(
 			"[Worker {}] Executing task with priority: {:?}.",
 			Identifier, Task.Priority
@@ -38,4 +38,4 @@ impl super::Struct {
 use log::{trace, warn};
 
 use crate::Task;
-use super::Guarded::Struct as Guarded;
+use super::Guarded::WorkerGuarded as Guarded;

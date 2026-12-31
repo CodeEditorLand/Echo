@@ -11,7 +11,7 @@
 //! - A task waiting for a free permit occupies its worker until one is
 //!   released.
 
-impl super::super::Struct {
+impl super::super::EchoScheduler {
 	/// Submits one task to a named queue, honouring that queue's limit.
 	///
 	/// A queue configured with `Concurrency::Enum::Limit` wraps `Operation` so
@@ -30,7 +30,7 @@ impl super::super::Struct {
 
 		Operation:F,
 
-		Priority:Task::Priority::Enum,
+		Priority:Task::Priority::TaskPriorityEnum,
 	) where
 		F: Future<Output = ()> + Send + 'static, {
 		let Some(Limit) = self.QueueLimits.get(Name).cloned() else {
@@ -41,7 +41,7 @@ impl super::super::Struct {
 
 		let QueueName = Name.to_string();
 
-		self.Queue.Submit(Task::Struct::Create(
+		self.Queue.Submit(Task::EchoTaskRow::Create(
 			async move {
 				match Limit.acquire_owned().await {
 					Ok(_Permit) => {

@@ -19,9 +19,9 @@
 //!   queue storage.
 
 /// A generic, priority-aware, work-stealing queue.
-pub struct Struct<TTask:Prioritized::Trait<Kind = Priority::Enum>> {
+pub struct QueueStealingQueue<TTask:Prioritized::QueuePrioritized<Kind = Priority::QueuePriorityEnum>> {
 	/// The components every thread shares.
-	Share:Arc<Share::Struct<TTask>>,
+	Share:Arc<Share::StealingQueueShare<TTask>>,
 }
 
 pub mod Context;

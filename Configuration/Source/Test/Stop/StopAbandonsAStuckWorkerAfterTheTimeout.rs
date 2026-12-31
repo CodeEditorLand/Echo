@@ -3,7 +3,7 @@
 #[tokio::test]
 async fn Fn() {
 	let mut Scheduler =
-		Scheduler::Builder::Struct::Create().WithWorkerCount(1).Build();
+		Scheduler::Builder::SchedulerBuilder::Create().WithWorkerCount(1).Build();
 
 	let Started = Arc::new(AtomicBool::new(false));
 
@@ -15,7 +15,7 @@ async fn Fn() {
 
 			std::future::pending::<()>().await;
 		},
-		Task::Priority::Enum::Normal,
+		Task::Priority::TaskPriorityEnum::Normal,
 	);
 
 	Wait(|| Started.load(Ordering::SeqCst)).await;
@@ -43,5 +43,5 @@ use std::sync::{
 	atomic::{AtomicBool, Ordering},
 };
 
-use crate::{Queue::Prioritized::Trait as _, Scheduler, Task};
+use crate::{Queue::Prioritized::QueuePrioritized as _, Scheduler, Task};
 use super::super::Support::Wait::Fn as Wait;

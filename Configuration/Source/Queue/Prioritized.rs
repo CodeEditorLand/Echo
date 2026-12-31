@@ -13,7 +13,7 @@
 //!   requires the associated type).
 
 /// A type the queue can place in a priority deque.
-pub trait Trait {
+pub trait QueuePrioritized {
 	/// The priority value this type ranks itself with.
 	type Kind: PartialEq + Eq + Copy;
 

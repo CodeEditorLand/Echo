@@ -13,6 +13,6 @@
 //!   pinned at the submission site.
 
 /// A boxed, pinned, send-safe asynchronous operation.
-pub type Type = Pin<Box<dyn Future<Output = ()> + Send>>;
+pub type TaskOperationType = Pin<Box<dyn Future<Output = ()> + Send>>;
 
 use std::{future::Future, pin::Pin};

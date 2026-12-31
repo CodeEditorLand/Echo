@@ -27,9 +27,9 @@
 //!   with a warning.
 
 /// One worker thread's loop over the queue.
-pub struct Struct {
+pub struct SchedulerWorker {
 	/// This worker's own deques and its view of the shared half.
-	Context:Context::Struct<Task::Struct>,
+	Context:Context::StealingQueueContextRow<Task::EchoTaskRow>,
 
 	/// The flag shared with the pool; `false` means stop.
 	IsRunning:Arc<AtomicBool>,

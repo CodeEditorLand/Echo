@@ -10,7 +10,7 @@
 //!
 //! - The shared half is behind one `Arc`.
 
-impl<TTask:Prioritized::Trait<Kind = Priority::Enum>> Struct<TTask> {
+impl<TTask:Prioritized::QueuePrioritized<Kind = Priority::QueuePriorityEnum>> QueueStealingQueue<TTask> {
 	/// Builds the whole queue system for `Count` workers.
 	///
 	/// ## Parameters
@@ -20,7 +20,7 @@ impl<TTask:Prioritized::Trait<Kind = Priority::Enum>> Struct<TTask> {
 	/// ## Returns
 	///
 	/// The public handle and one `Context` per worker, in index order.
-	pub fn Create(Count:usize) -> (Self, Vec<Context::Struct<TTask>>) {
+	pub fn Create(Count:usize) -> (Self, Vec<Context::StealingQueueContextRow<TTask>>) {
 		let mut High:Vec<Worker<TTask>> = Vec::with_capacity(Count);
 
 		let mut Normal:Vec<Worker<TTask>> = Vec::with_capacity(Count);
@@ -66,7 +66,7 @@ impl<TTask:Prioritized::Trait<Kind = Priority::Enum>> Struct<TTask> {
 			.collect();
 
 		// Bundle the shared half behind one `Arc`.
-		let Share = Arc::new(Share::Struct {
+		let Share = Arc::new(Share::StealingQueueShare {
 			Injector:(Injector::new(), Injector::new(), Injector::new()),
 
 			Stealer:(StealerHigh, StealerNormal, StealerLow),
@@ -92,7 +92,7 @@ impl<TTask:Prioritized::Trait<Kind = Priority::Enum>> Struct<TTask> {
 				break;
 			};
 
-			Contexts.push(Context::Struct {
+			Contexts.push(Context::StealingQueueContextRow {
 				Identifier,
 
 				Local:(High, Normal, Low),
@@ -113,5 +113,5 @@ use super::{
 	super::{Prioritized, Priority},
 	Context,
 	Share,
-	Struct,
+	QueueStealingQueue,
 };

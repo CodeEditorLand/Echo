@@ -2,20 +2,20 @@
 
 #[test]
 fn Fn() {
-	let High = Task::Struct::Create(async {}, Task::Priority::Enum::High);
+	let High = Task::EchoTaskRow::Create(async {}, Task::Priority::TaskPriorityEnum::High);
 
-	assert_eq!(High.Rank(), Priority::Enum::High);
+	assert_eq!(High.Rank(), Priority::QueuePriorityEnum::High);
 
-	let Normal = Task::Struct::Create(async {}, Task::Priority::Enum::Normal);
+	let Normal = Task::EchoTaskRow::Create(async {}, Task::Priority::TaskPriorityEnum::Normal);
 
-	assert_eq!(Normal.Rank(), Priority::Enum::Normal);
+	assert_eq!(Normal.Rank(), Priority::QueuePriorityEnum::Normal);
 
-	let Low = Task::Struct::Create(async {}, Task::Priority::Enum::Low);
+	let Low = Task::EchoTaskRow::Create(async {}, Task::Priority::TaskPriorityEnum::Low);
 
-	assert_eq!(Low.Rank(), Priority::Enum::Low);
+	assert_eq!(Low.Rank(), Priority::QueuePriorityEnum::Low);
 }
 
 use crate::{
-	Queue::{Prioritized::Trait as _, Priority},
+	Queue::{Prioritized::QueuePrioritized as _, Priority},
 	Task,
 };

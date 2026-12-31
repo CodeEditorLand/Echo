@@ -18,7 +18,7 @@
 
 /// The concurrency limit recorded for one named queue.
 #[derive(Debug, Clone, Copy)]
-pub enum Enum {
+pub enum SchedulerConcurrency {
 	/// Requested cap on concurrently running tasks; enforced by
 	/// `Scheduler::Struct::SubmitTo`.
 	Limit(usize),

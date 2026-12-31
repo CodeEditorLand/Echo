@@ -11,7 +11,7 @@
 //! - Idempotent: a second call sees the flag already false and returns.
 //! - Never propagates a join failure or panic.
 
-impl super::super::Struct {
+impl super::super::EchoScheduler {
 	/// Signals every worker to stop and waits for it to exit.
 	///
 	/// ## Shutdown bound

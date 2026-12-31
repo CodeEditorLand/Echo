@@ -10,7 +10,7 @@
 //! - Panics when called outside a Tokio runtime, because each worker is started
 //!   with `Hosted::Execution::Spawn::Owned`.
 
-impl super::super::Struct {
+impl super::super::EchoScheduler {
 	/// Creates the pool and starts its workers.
 	///
 	/// Called only by `Builder::Struct::Build`.
@@ -27,14 +27,14 @@ impl super::super::Struct {
 	pub(crate) fn Create(
 		WorkerCount:usize,
 
-		Configuration:BBTreeMap<String, Concurrency::Enum>,
+		Configuration:BBTreeMap<String, Concurrency::SchedulerConcurrency>,
 	) -> Self {
 		info!("[Scheduler] Creating scheduler with {} workers.", WorkerCount);
 
 		let IsRunning = Arc::new(AtomicBool::new(true));
 
 		let (Queue, Contexts) =
-			StealingQueue::Struct::<Task::Struct>::Create(WorkerCount);
+			StealingQueue::QueueStealingQueue::<Task::EchoTaskRow>::Create(WorkerCount);
 
 		let mut WorkerHandles = Vec::with_capacity(WorkerCount);
 
@@ -44,9 +44,9 @@ impl super::super::Struct {
 
 			WorkerHandles.push(
 				Hosted::Execution::Spawn::Owned(
-					Hosted::Execution::Lane::Enum::Background,
+					Hosted::Execution::Lane::ExecutionLane::Background,
 					async move {
-						Worker::Struct::Create(Context, IsRunning).Run().await;
+						Worker::SchedulerWorker::Create(Context, IsRunning).Run().await;
 					},
 				)
 				.expect("Scheduler worker requires a Tokio runtime"),
@@ -57,7 +57,7 @@ impl super::super::Struct {
 
 		for (Name, Limit) in Configuration {
 			match Limit {
-				Concurrency::Enum::Limit(0) => {
+				Concurrency::SchedulerConcurrency::Limit(0) => {
 					warn!(
 						"[Scheduler] Named queue '{}' has a zero concurrency \
 						 limit; ignoring it.",
@@ -65,11 +65,11 @@ impl super::super::Struct {
 					);
 				},
 
-				Concurrency::Enum::Limit(Cap) => {
+				Concurrency::SchedulerConcurrency::Limit(Cap) => {
 					QueueLimits.insert(Name, Arc::new(Semaphore::new(Cap)));
 				},
 
-				Concurrency::Enum::Unlimited => {},
+				Concurrency::SchedulerConcurrency::Unlimited => {},
 			}
 		}
 

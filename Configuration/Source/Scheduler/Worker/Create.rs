@@ -9,7 +9,7 @@
 //!
 //! - Does not start the loop; `Run::Fn` does.
 
-impl super::Struct {
+impl super::SchedulerWorker {
 	/// Creates a worker from its context and the pool's flag.
 	///
 	/// ## Parameters
@@ -21,7 +21,7 @@ impl super::Struct {
 	///
 	/// A worker ready for `Run`.
 	pub fn Create(
-		Context:Context::Struct<Task::Struct>,
+		Context:Context::StealingQueueContextRow<Task::EchoTaskRow>,
 
 		IsRunning:Arc<AtomicBool>,
 	) -> Self {

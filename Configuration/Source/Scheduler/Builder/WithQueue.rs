@@ -9,7 +9,7 @@
 //!
 //! - A zero limit leaves any existing entry for `Name` unchanged.
 
-impl super::Struct {
+impl super::SchedulerBuilder {
 	/// Records a named-queue limit.
 	///
 	/// A zero `Limit` is refused: the builder warns and leaves any existing
@@ -23,9 +23,9 @@ impl super::Struct {
 	/// ## Returns
 	///
 	/// The builder, for chaining.
-	pub fn WithQueue(mut self, Name:&str, Limit:Concurrency::Enum) -> Self {
+	pub fn WithQueue(mut self, Name:&str, Limit:Concurrency::SchedulerConcurrency) -> Self {
 		match Limit {
-			Concurrency::Enum::Limit(0) => {
+			Concurrency::SchedulerConcurrency::Limit(0) => {
 				warn!(
 					"[SchedulerBuilder] Named queue '{}' has a zero \
 					 concurrency limit; ignoring it.",

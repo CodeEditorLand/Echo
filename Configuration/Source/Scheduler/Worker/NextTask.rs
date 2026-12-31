@@ -9,13 +9,13 @@
 //!
 //! - The steal order is fixed: `High`, then `Normal`, then `Low`.
 
-impl super::Struct {
+impl super::SchedulerWorker {
 	/// Returns the next task, highest priority level first.
 	///
 	/// Within each level the local deque is checked before stealing, so a
 	/// worker holding a lower-priority local batch cannot delay a higher
 	/// priority task sitting in an injector or a peer deque.
-	pub(super) fn NextTask(&self) -> Option<Task::Struct> {
+	pub(super) fn NextTask(&self) -> Option<Task::EchoTaskRow> {
 		self.Context
 			.Local
 			.0

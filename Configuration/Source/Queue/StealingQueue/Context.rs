@@ -18,7 +18,7 @@
 //!   context is moved, never cloned.
 
 /// Everything one worker thread needs to run.
-pub struct Struct<TTask> {
+pub struct StealingQueueContextRow<TTask> {
 	/// The worker's index, used to avoid stealing from itself.
 	pub Identifier:usize,
 
@@ -26,7 +26,7 @@ pub struct Struct<TTask> {
 	pub Local:(Worker<TTask>, Worker<TTask>, Worker<TTask>),
 
 	/// The components shared by every worker.
-	pub Share:Arc<Share::Struct<TTask>>,
+	pub Share:Arc<Share::StealingQueueShare<TTask>>,
 }
 
 pub mod Steal;

@@ -46,9 +46,9 @@ tokio::task_local! {
 }
 
 /// A pool of workers over one work-stealing queue.
-pub struct Struct {
+pub struct EchoScheduler {
 	/// The queue every submission goes through.
-	Queue:StealingQueue::Struct<Task::Struct>,
+	Queue:StealingQueue::QueueStealingQueue<Task::EchoTaskRow>,
 
 	/// One handle per worker, drained by `Stop`.
 	WorkerHandles:Vec<JoinHandle<()>>,

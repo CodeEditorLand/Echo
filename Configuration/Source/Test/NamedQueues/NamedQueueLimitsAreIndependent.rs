@@ -2,10 +2,10 @@
 
 #[tokio::test]
 async fn Fn() {
-	let mut Scheduler = Scheduler::Builder::Struct::Create()
+	let mut Scheduler = Scheduler::Builder::SchedulerBuilder::Create()
 		.WithWorkerCount(4)
-		.WithQueue("one", Scheduler::Concurrency::Enum::Limit(1))
-		.WithQueue("two", Scheduler::Concurrency::Enum::Limit(2))
+		.WithQueue("one", Scheduler::Concurrency::SchedulerConcurrency::Limit(1))
+		.WithQueue("two", Scheduler::Concurrency::SchedulerConcurrency::Limit(2))
 		.Build();
 
 	let OneActive = Arc::new(AtomicUsize::new(0));
@@ -48,7 +48,7 @@ async fn Fn() {
 
 					Done.fetch_add(1, Ordering::SeqCst);
 				},
-				Task::Priority::Enum::Normal,
+				Task::Priority::TaskPriorityEnum::Normal,
 			);
 		}
 	}
@@ -67,5 +67,5 @@ use std::sync::{
 	atomic::{AtomicUsize, Ordering},
 };
 
-use crate::{Queue::Prioritized::Trait as _, Scheduler, Task};
+use crate::{Queue::Prioritized::QueuePrioritized as _, Scheduler, Task};
 use super::super::Support::Wait::Fn as Wait;

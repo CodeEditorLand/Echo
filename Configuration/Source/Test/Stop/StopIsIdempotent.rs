@@ -3,7 +3,7 @@
 #[tokio::test]
 async fn Fn() {
 	let mut Scheduler =
-		Scheduler::Builder::Struct::Create().WithWorkerCount(1).Build();
+		Scheduler::Builder::SchedulerBuilder::Create().WithWorkerCount(1).Build();
 
 	Scheduler.Stop().await;
 
@@ -11,4 +11,4 @@ async fn Fn() {
 	Scheduler.Stop().await;
 }
 
-use crate::{Queue::Prioritized::Trait as _, Scheduler};
+use crate::{Queue::Prioritized::QueuePrioritized as _, Scheduler};

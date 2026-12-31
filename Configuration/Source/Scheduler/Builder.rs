@@ -27,12 +27,12 @@
 //!   `Scheduler::Struct::Create` is crate-private.
 
 /// A fluent builder for a scheduler pool.
-pub struct Struct {
+pub struct SchedulerBuilder {
 	/// The number of workers to spawn.
 	Count:usize,
 
 	/// Named-queue limits, enforced for `Scheduler::Struct::SubmitTo`.
-	Configuration:BBTreeMap<String, Concurrency::Enum>,
+	Configuration:BBTreeMap<String, Concurrency::SchedulerConcurrency>,
 }
 
 pub mod Build;

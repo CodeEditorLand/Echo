@@ -11,7 +11,7 @@
 //! - Holds no local deque: the worker-owned deques live in `Context::Struct`.
 
 /// The components of the queue that every thread may read.
-pub struct Struct<TTask> {
+pub struct StealingQueueShare<TTask> {
 	/// One global multi-producer queue per level, in `High`, `Normal`,
 	/// `Low` order.
 	pub Injector:(Injector<TTask>, Injector<TTask>, Injector<TTask>),

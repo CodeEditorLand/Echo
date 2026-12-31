@@ -9,7 +9,7 @@
 //!
 //! - Thread-safe; callable from any context.
 
-impl<TTask:Prioritized::Trait<Kind = Priority::Enum>> Struct<TTask> {
+impl<TTask:Prioritized::QueuePrioritized<Kind = Priority::QueuePriorityEnum>> QueueStealingQueue<TTask> {
 	/// Submits one task to the injector for its priority.
 	///
 	/// Thread-safe; callable from any context.
@@ -19,11 +19,11 @@ impl<TTask:Prioritized::Trait<Kind = Priority::Enum>> Struct<TTask> {
 	/// * `Task` - The task to enqueue. Its `Rank` picks the injector.
 	pub fn Submit(&self, Task:TTask) {
 		match Task.Rank() {
-			Priority::Enum::High => self.Share.Injector.0.push(Task),
+			Priority::QueuePriorityEnum::High => self.Share.Injector.0.push(Task),
 
-			Priority::Enum::Normal => self.Share.Injector.1.push(Task),
+			Priority::QueuePriorityEnum::Normal => self.Share.Injector.1.push(Task),
 
-			Priority::Enum::Low => self.Share.Injector.2.push(Task),
+			Priority::QueuePriorityEnum::Low => self.Share.Injector.2.push(Task),
 		}
 
 		self.Share.Wake.notify_one();
@@ -32,5 +32,5 @@ impl<TTask:Prioritized::Trait<Kind = Priority::Enum>> Struct<TTask> {
 
 use super::{
 	super::{Prioritized, Priority},
-	Struct,
+	QueueStealingQueue,
 };

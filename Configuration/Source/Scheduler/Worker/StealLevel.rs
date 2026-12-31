@@ -9,17 +9,17 @@
 //!
 //! - Delegates to `Context::Struct::Steal`.
 
-impl super::Struct {
+impl super::SchedulerWorker {
 	/// Steals one task for one priority level.
 	pub(super) fn StealLevel(
 		&self,
 
-		Injector:&crossbeam_deque::Injector<Task::Struct>,
+		Injector:&crossbeam_deque::Injector<Task::EchoTaskRow>,
 
-		Stealers:&[crossbeam_deque::Stealer<Task::Struct>],
+		Stealers:&[crossbeam_deque::Stealer<Task::EchoTaskRow>],
 
-		Local:&crossbeam_deque::Worker<Task::Struct>,
-	) -> Option<Task::Struct> {
+		Local:&crossbeam_deque::Worker<Task::EchoTaskRow>,
+	) -> Option<Task::EchoTaskRow> {
 		self.Context.Steal(Injector, Stealers, Local)
 	}
 }

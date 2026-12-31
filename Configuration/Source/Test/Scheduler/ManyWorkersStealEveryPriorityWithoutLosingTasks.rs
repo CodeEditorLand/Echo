@@ -3,7 +3,7 @@
 #[tokio::test]
 async fn Fn() {
 	let mut Scheduler =
-		Scheduler::Builder::Struct::Create().WithWorkerCount(4).Build();
+		Scheduler::Builder::SchedulerBuilder::Create().WithWorkerCount(4).Build();
 
 	let Count = Arc::new(AtomicUsize::new(0));
 
@@ -11,11 +11,11 @@ async fn Fn() {
 		let Count = Count.clone();
 
 		let Priority = match Index % 3 {
-			0 => Task::Priority::Enum::High,
+			0 => Task::Priority::TaskPriorityEnum::High,
 
-			1 => Task::Priority::Enum::Normal,
+			1 => Task::Priority::TaskPriorityEnum::Normal,
 
-			_ => Task::Priority::Enum::Low,
+			_ => Task::Priority::TaskPriorityEnum::Low,
 		};
 
 		Scheduler.Submit(
@@ -38,5 +38,5 @@ use std::sync::{
 	atomic::{AtomicUsize, Ordering},
 };
 
-use crate::{Queue::Prioritized::Trait as _, Scheduler, Task};
+use crate::{Queue::Prioritized::QueuePrioritized as _, Scheduler, Task};
 use super::super::Support::Wait::Fn as Wait;

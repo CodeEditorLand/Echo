@@ -2,9 +2,9 @@
 
 #[tokio::test]
 async fn Fn() {
-	let mut Scheduler = Scheduler::Builder::Struct::Create()
+	let mut Scheduler = Scheduler::Builder::SchedulerBuilder::Create()
 		.WithWorkerCount(1)
-		.WithQueue("zero", Scheduler::Concurrency::Enum::Limit(0))
+		.WithQueue("zero", Scheduler::Concurrency::SchedulerConcurrency::Limit(0))
 		.Build();
 
 	let Ran = Arc::new(AtomicBool::new(false));
@@ -16,7 +16,7 @@ async fn Fn() {
 		async move {
 			Marker.store(true, Ordering::SeqCst);
 		},
-		Task::Priority::Enum::Normal,
+		Task::Priority::TaskPriorityEnum::Normal,
 	);
 
 	Wait(|| Ran.load(Ordering::SeqCst)).await;
@@ -29,5 +29,5 @@ use std::sync::{
 	atomic::{AtomicBool, Ordering},
 };
 
-use crate::{Queue::Prioritized::Trait as _, Scheduler, Task};
+use crate::{Queue::Prioritized::QueuePrioritized as _, Scheduler, Task};
 use super::super::Support::Wait::Fn as Wait;

@@ -10,7 +10,7 @@
 //!
 //! - A task that never yields blocks its worker.
 
-impl super::Struct {
+impl super::SchedulerWorker {
 	/// Runs tasks until the pool's flag says stop and the queue is drained.
 	///
 	/// Visits each level in `High`, `Normal`, `Low` order and, within a level,

@@ -2,11 +2,11 @@
 
 #[tokio::test]
 async fn Fn() {
-	let mut Scheduler = Scheduler::Builder::Struct::Create()
+	let mut Scheduler = Scheduler::Builder::SchedulerBuilder::Create()
 		.WithWorkerCount(2)
-		.WithQueue("limited", Scheduler::Concurrency::Enum::Limit(1))
+		.WithQueue("limited", Scheduler::Concurrency::SchedulerConcurrency::Limit(1))
 		// A later zero limit must be refused without clobbering Limit(1).
-		.WithQueue("limited", Scheduler::Concurrency::Enum::Limit(0))
+		.WithQueue("limited", Scheduler::Concurrency::SchedulerConcurrency::Limit(0))
 		.Build();
 
 	let Active = Arc::new(AtomicUsize::new(0));
@@ -36,7 +36,7 @@ async fn Fn() {
 
 				Done.fetch_add(1, Ordering::SeqCst);
 			},
-			Task::Priority::Enum::Normal,
+			Task::Priority::TaskPriorityEnum::Normal,
 		);
 	}
 
@@ -52,5 +52,5 @@ use std::sync::{
 	atomic::{AtomicUsize, Ordering},
 };
 
-use crate::{Queue::Prioritized::Trait as _, Scheduler, Task};
+use crate::{Queue::Prioritized::QueuePrioritized as _, Scheduler, Task};
 use super::super::Support::Wait::Fn as Wait;

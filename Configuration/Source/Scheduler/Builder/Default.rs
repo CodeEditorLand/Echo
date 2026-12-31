@@ -10,7 +10,7 @@
 //! - An inherent constructor rather than a `Default` impl: the trait method
 //!   spelling is lowercase and every identifier here is PascalCase.
 
-impl super::Struct {
+impl super::SchedulerBuilder {
 	/// The builder a pool starts from.
 	///
 	/// An inherent constructor rather than a `Default` impl: the trait

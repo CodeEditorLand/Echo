@@ -3,12 +3,12 @@
 #[test]
 fn Fn() {
 	let (_Queue, mut Contexts) =
-		StealingQueue::Struct::<Task::Struct>::Create(2);
+		StealingQueue::QueueStealingQueue::<Task::EchoTaskRow>::Create(2);
 
 	Contexts[1]
 		.Local
 		.0
-		.push(Task::Struct::Create(async {}, Task::Priority::Enum::High));
+		.push(Task::EchoTaskRow::Create(async {}, Task::Priority::TaskPriorityEnum::High));
 
 	assert_eq!(
 		Contexts[0]
@@ -19,14 +19,14 @@ fn Fn() {
 			)
 			.expect("peer task is stealable")
 			.Priority,
-		Task::Priority::Enum::High
+		Task::Priority::TaskPriorityEnum::High
 	);
 
 	// A task only in this worker's own deque must not be stolen by itself.
 	Contexts[0]
 		.Local
 		.0
-		.push(Task::Struct::Create(async {}, Task::Priority::Enum::High));
+		.push(Task::EchoTaskRow::Create(async {}, Task::Priority::TaskPriorityEnum::High));
 
 	assert!(
 		Contexts[0]
@@ -40,6 +40,6 @@ fn Fn() {
 }
 
 use crate::{
-	Queue::{Prioritized::Trait as _, StealingQueue},
+	Queue::{Prioritized::QueuePrioritized as _, StealingQueue},
 	Task,
 };

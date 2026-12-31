@@ -11,21 +11,21 @@
 //! - A one-to-one mapping of the three priority levels.
 
 /// Exposes the task's priority to the queue as its rank.
-impl Prioritized::Trait for Struct {
+impl Prioritized::QueuePrioritized for EchoTaskRow {
 	/// The kind of priority the queue system uses.
-	type Kind = crate::Queue::Priority::Enum;
+	type Kind = crate::Queue::Priority::QueuePriorityEnum;
 
 	/// Translates this task's priority into the queue's enum.
 	fn Rank(&self) -> Self::Kind {
 		match self.Priority {
-			Priority::Enum::High => crate::Queue::Priority::Enum::High,
+			Priority::TaskPriorityEnum::High => crate::Queue::Priority::QueuePriorityEnum::High,
 
-			Priority::Enum::Normal => crate::Queue::Priority::Enum::Normal,
+			Priority::TaskPriorityEnum::Normal => crate::Queue::Priority::QueuePriorityEnum::Normal,
 
-			Priority::Enum::Low => crate::Queue::Priority::Enum::Low,
+			Priority::TaskPriorityEnum::Low => crate::Queue::Priority::QueuePriorityEnum::Low,
 		}
 	}
 }
 
 use crate::Queue::Prioritized;
-use super::{Priority, Struct};
+use super::{Priority, EchoTaskRow};

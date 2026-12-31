@@ -10,4 +10,4 @@
 //! - Type alias only; the shape is owned by `Common::Boundary::Summary`.
 
 /// Product-plane boundary report.
-pub type Type = Common::Boundary::Summary;
+pub type BoundarySummaryType = Common::Boundary::Summary;

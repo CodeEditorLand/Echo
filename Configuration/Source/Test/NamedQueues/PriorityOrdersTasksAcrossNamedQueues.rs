@@ -2,11 +2,11 @@
 
 #[tokio::test]
 async fn Fn() {
-	let mut Scheduler = Scheduler::Builder::Struct::Create()
+	let mut Scheduler = Scheduler::Builder::SchedulerBuilder::Create()
 		.WithWorkerCount(1)
-		.WithQueue("low", Scheduler::Concurrency::Enum::Limit(1))
-		.WithQueue("normal", Scheduler::Concurrency::Enum::Unlimited)
-		.WithQueue("high", Scheduler::Concurrency::Enum::Limit(2))
+		.WithQueue("low", Scheduler::Concurrency::SchedulerConcurrency::Limit(1))
+		.WithQueue("normal", Scheduler::Concurrency::SchedulerConcurrency::Unlimited)
+		.WithQueue("high", Scheduler::Concurrency::SchedulerConcurrency::Limit(2))
 		.Build();
 
 	let Order = Arc::new(Mutex::new(Vec::<u8>::new()));
@@ -15,9 +15,9 @@ async fn Fn() {
 	// must pick High from "high", then Normal from "normal", then Low from
 	// "low", regardless of which named queue each task belongs to.
 	for (Label, Queue, Priority) in [
-		(1u8, "low", Task::Priority::Enum::Low),
-		(2u8, "normal", Task::Priority::Enum::Normal),
-		(3u8, "high", Task::Priority::Enum::High),
+		(1u8, "low", Task::Priority::TaskPriorityEnum::Low),
+		(2u8, "normal", Task::Priority::TaskPriorityEnum::Normal),
+		(3u8, "high", Task::Priority::TaskPriorityEnum::High),
 	] {
 		let Order = Order.clone();
 
@@ -41,5 +41,5 @@ async fn Fn() {
 
 use std::sync::{Arc, Mutex};
 
-use crate::{Queue::Prioritized::Trait as _, Scheduler, Task};
+use crate::{Queue::Prioritized::QueuePrioritized as _, Scheduler, Task};
 use super::super::Support::Wait::Fn as Wait;

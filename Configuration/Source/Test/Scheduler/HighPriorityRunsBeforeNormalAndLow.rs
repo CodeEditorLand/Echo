@@ -3,7 +3,7 @@
 #[tokio::test]
 async fn Fn() {
 	let mut Scheduler =
-		Scheduler::Builder::Struct::Create().WithWorkerCount(1).Build();
+		Scheduler::Builder::SchedulerBuilder::Create().WithWorkerCount(1).Build();
 
 	let Order = Arc::new(Mutex::new(Vec::<u8>::new()));
 
@@ -11,9 +11,9 @@ async fn Fn() {
 	// worker, so the worker finds all three in its injectors on its first
 	// pass and must pick High, then Normal, then Low.
 	for (Label, Priority) in [
-		(1u8, Task::Priority::Enum::Low),
-		(2u8, Task::Priority::Enum::Normal),
-		(3u8, Task::Priority::Enum::High),
+		(1u8, Task::Priority::TaskPriorityEnum::Low),
+		(2u8, Task::Priority::TaskPriorityEnum::Normal),
+		(3u8, Task::Priority::TaskPriorityEnum::High),
 	] {
 		let Order = Order.clone();
 
@@ -36,5 +36,5 @@ async fn Fn() {
 
 use std::sync::{Arc, Mutex};
 
-use crate::{Queue::Prioritized::Trait as _, Scheduler, Task};
+use crate::{Queue::Prioritized::QueuePrioritized as _, Scheduler, Task};
 use super::super::Support::Wait::Fn as Wait;

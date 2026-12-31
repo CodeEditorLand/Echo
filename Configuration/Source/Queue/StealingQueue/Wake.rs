@@ -10,7 +10,7 @@
 //! - Used by pool shutdown so sleeping workers observe the stop flag without
 //!   waiting for the idle poll timeout.
 
-impl<TTask:Prioritized::Trait<Kind = Priority::Enum>> Struct<TTask> {
+impl<TTask:Prioritized::QueuePrioritized<Kind = Priority::QueuePriorityEnum>> QueueStealingQueue<TTask> {
 	/// Wakes every idle worker and leaves one permit for a late waiter.
 	///
 	/// Used by pool shutdown so sleeping workers observe the stop flag
@@ -24,5 +24,5 @@ impl<TTask:Prioritized::Trait<Kind = Priority::Enum>> Struct<TTask> {
 
 use super::{
 	super::{Prioritized, Priority},
-	Struct,
+	QueueStealingQueue,
 };

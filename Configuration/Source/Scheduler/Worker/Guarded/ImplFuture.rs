@@ -9,7 +9,7 @@
 //!
 //! - Catches a panic at the poll boundary only.
 
-impl Future for Struct {
+impl Future for WorkerGuarded {
 	/// `Ok(())` when the task completed, or the panic payload it raised.
 	type Output = Result<(), Box<dyn std::any::Any + Send>>;
 
@@ -39,4 +39,4 @@ use std::{
 	task::{Context as PollContext, Poll},
 };
 
-use super::Struct;
+use super::WorkerGuarded;

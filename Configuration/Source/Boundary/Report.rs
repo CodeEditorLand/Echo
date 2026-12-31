@@ -11,7 +11,7 @@
 //! - Scans text, not a Rust AST.
 
 /// Builds the boundary report for `EchoRoot`.
-pub fn Fn(EchoRoot:&Path) -> Result<Summary::Type, String> {
+pub fn Fn(EchoRoot:&Path) -> Result<Summary::BoundarySummaryType, String> {
 	Common::Boundary::Report_With(EchoRoot, true)
 }
 

@@ -16,12 +16,12 @@
 //! - A task reports nothing: its output is `()`.
 
 /// A single schedulable unit of work.
-pub struct Struct {
+pub struct EchoTaskRow {
 	/// The operation a worker will await.
-	pub Operation:Operation::Type,
+	pub Operation:Operation::TaskOperationType,
 
 	/// The priority that decides the deque this task enters.
-	pub Priority:Priority::Enum,
+	pub Priority:Priority::TaskPriorityEnum,
 }
 
 pub mod Create;
