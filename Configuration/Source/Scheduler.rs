@@ -48,16 +48,16 @@ tokio::task_local! {
 /// A pool of workers over one work-stealing queue.
 pub struct EchoScheduler {
 	/// The queue every submission goes through.
-	Queue:StealingQueue::QueueStealingQueue<Task::EchoTaskRow>,
+	Queue: StealingQueue::QueueStealingQueue<Task::EchoTaskRow>,
 
 	/// One handle per worker, drained by `Stop`.
-	WorkerHandles:Vec<JoinHandle<()>>,
+	WorkerHandles: Vec<JoinHandle<()>>,
 
 	/// The flag every worker reads to learn it should stop.
-	IsRunning:Arc<AtomicBool>,
+	IsRunning: Arc<AtomicBool>,
 
 	/// One semaphore per named queue that carries a finite concurrency limit.
-	QueueLimits:BBTreeMap<String, Arc<Semaphore>>,
+	QueueLimits: BBTreeMap<String, Arc<Semaphore>>,
 }
 
 pub mod Builder;

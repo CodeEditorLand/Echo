@@ -18,10 +18,10 @@
 /// A single schedulable unit of work.
 pub struct EchoTaskRow {
 	/// The operation a worker will await.
-	pub Operation:Operation::TaskOperationType,
+	pub Operation: Operation::TaskOperationType,
 
 	/// The priority that decides the deque this task enters.
-	pub Priority:Priority::TaskPriorityEnum,
+	pub Priority: Priority::TaskPriorityEnum,
 }
 
 pub mod Create;
