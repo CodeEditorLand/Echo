@@ -12,6 +12,7 @@
 
 /// Exposes the task's priority to the queue as its rank.
 impl Prioritized::QueuePrioritized for EchoTaskRow {
+
 	/// The kind of priority the queue system uses.
 	type Kind = crate::Queue::Priority::QueuePriorityEnum;
 
@@ -28,4 +29,5 @@ impl Prioritized::QueuePrioritized for EchoTaskRow {
 }
 
 use crate::Queue::Prioritized;
+
 use super::{Priority, EchoTaskRow};

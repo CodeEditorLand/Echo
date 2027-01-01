@@ -155,11 +155,11 @@ the in-worker marker. `Assembly` and `Boundary` are the Element scaffolding.
 
 - **Named-Queue Limits.**
 
-    `Concurrency::SchedulerConcurrency` is `Limit(usize)` or `Unlimited`. Each named queue owns
-    its own `Semaphore`; `SubmitTo` gates the task on that queue. Limits are
-    independent, priority ordering is global across named queues, and untagged
-    `Submit` tasks are not gated. A task waiting for a permit occupies its
-    worker.
+    `Concurrency::SchedulerConcurrency` is `Limit(usize)` or `Unlimited`. Each
+    named queue owns its own `Semaphore`; `SubmitTo` gates the task on that
+    queue. Limits are independent, priority ordering is global across named
+    queues, and untagged `Submit` tasks are not gated. A task waiting for a
+    permit occupies its worker.
 
 - **Bounded Graceful Shutdown.**
 
@@ -183,9 +183,9 @@ the in-worker marker. `Assembly` and `Boundary` are the Element scaffolding.
 
 - **Decoupled Queue Library.**
 
-    The work-stealing queue is generic over `Queue::Prioritized::QueuePrioritized` and
-    usable outside the pool. One `Context` is built per worker and moved, never
-    cloned, into that worker.
+    The work-stealing queue is generic over
+    `Queue::Prioritized::QueuePrioritized` and usable outside the pool. One
+    `Context` is built per worker and moved, never cloned, into that worker.
 
 - **In-Worker Marker.**
 
@@ -196,9 +196,9 @@ the in-worker marker. `Assembly` and `Boundary` are the Element scaffolding.
 
 - **Panic Isolation.**
 
-    `Worker::Execute` wraps each task in `Guarded::WorkerGuarded`. A panic is caught at
-    the poll boundary, warned about with the worker index and payload, and the
-    worker continues with the next task.
+    `Worker::Execute` wraps each task in `Guarded::WorkerGuarded`. A panic is
+    caught at the poll boundary, warned about with the worker index and payload,
+    and the worker continues with the next task.
 
 - **Start Telemetry.**
 
@@ -211,15 +211,15 @@ the in-worker marker. `Assembly` and `Boundary` are the Element scaffolding.
 
 ## Core Architecture Principles 🏗️
 
-| Principle                  | Description                                                                                                                                                                              | Key Components                                                                                       |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| **Work Stealing**          | Lock-free `crossbeam-deque` injectors and local FIFO deques; an idle worker tries the injector for a level, then peers from a random start, skipping itself.                             | `Queue::StealingQueue::QueueStealingQueue`, `Queue::StealingQueue::Context::StealingQueueContextRow`, `Scheduler::Worker::SchedulerWorker` |
-| **Priority Scheduling**    | Three closed priority tiers (`High`, `Normal`, `Low`) index three injectors and three local deques. `Queue::Prioritized::QueuePrioritized` decouples rank assignment from the queue implementation. | `Task::Priority::TaskPriorityEnum`, `Queue::Prioritized::QueuePrioritized`, `Queue::Priority::TaskPriorityEnum`                         |
-| **Structured Concurrency** | A supervised pool with explicit startup (`Build`) and bounded shutdown (`Stop`, five seconds per worker, idempotent, `Drop` signals). The pool owns its queue and its handles together.  | `Scheduler::EchoScheduler`, `Scheduler::Builder::SchedulerBuilder`                                                    |
-| **Decoupling**             | The generic queue knows nothing about `Tokio` workers or [`Mountain`][Mountain] ⛰️; the scheduler owns the pool and the concrete task type.                                              | `Queue::StealingQueue::QueueStealingQueue<TTask>`, `Task::EchoTaskRow`, `Scheduler::EchoScheduler`                           |
-| **Composability**          | `Submit` and `SubmitTo` accept any `Future<Output = ()> + Send + 'static`, making the pool easy to integrate with any asynchronous `Rust` codebase.                                      | `Task::EchoTaskRow`, `Scheduler::EchoScheduler::Submit`                                                          |
-| **Panic Isolation**        | A task panic is caught at the poll boundary, warned about and does not terminate its worker.                                                                                             | `Scheduler::Worker::Guarded`                                                                         |
-| **Explicit Refusal**       | A zero worker count, a fourth priority level, a shared local deque and a propagated join error are each refused, warned about or prevented by the type instead of guessed at.            | `Scheduler::Builder::SchedulerBuilder`, `Scheduler::EchoScheduler`, `StealingQueue::Context::StealingQueueContextRow`                  |
+| Principle                  | Description                                                                                                                                                                                         | Key Components                                                                                                                             |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Work Stealing**          | Lock-free `crossbeam-deque` injectors and local FIFO deques; an idle worker tries the injector for a level, then peers from a random start, skipping itself.                                        | `Queue::StealingQueue::QueueStealingQueue`, `Queue::StealingQueue::Context::StealingQueueContextRow`, `Scheduler::Worker::SchedulerWorker` |
+| **Priority Scheduling**    | Three closed priority tiers (`High`, `Normal`, `Low`) index three injectors and three local deques. `Queue::Prioritized::QueuePrioritized` decouples rank assignment from the queue implementation. | `Task::Priority::TaskPriorityEnum`, `Queue::Prioritized::QueuePrioritized`, `Queue::Priority::TaskPriorityEnum`                            |
+| **Structured Concurrency** | A supervised pool with explicit startup (`Build`) and bounded shutdown (`Stop`, five seconds per worker, idempotent, `Drop` signals). The pool owns its queue and its handles together.             | `Scheduler::EchoScheduler`, `Scheduler::Builder::SchedulerBuilder`                                                                         |
+| **Decoupling**             | The generic queue knows nothing about `Tokio` workers or [`Mountain`][Mountain] ⛰️; the scheduler owns the pool and the concrete task type.                                                         | `Queue::StealingQueue::QueueStealingQueue<TTask>`, `Task::EchoTaskRow`, `Scheduler::EchoScheduler`                                         |
+| **Composability**          | `Submit` and `SubmitTo` accept any `Future<Output = ()> + Send + 'static`, making the pool easy to integrate with any asynchronous `Rust` codebase.                                                 | `Task::EchoTaskRow`, `Scheduler::EchoScheduler::Submit`                                                                                    |
+| **Panic Isolation**        | A task panic is caught at the poll boundary, warned about and does not terminate its worker.                                                                                                        | `Scheduler::Worker::Guarded`                                                                                                               |
+| **Explicit Refusal**       | A zero worker count, a fourth priority level, a shared local deque and a propagated join error are each refused, warned about or prevented by the type instead of guessed at.                       | `Scheduler::Builder::SchedulerBuilder`, `Scheduler::EchoScheduler`, `StealingQueue::Context::StealingQueueContextRow`                      |
 
 ---
 
@@ -279,49 +279,49 @@ graph LR
 
 **Connection paths:**
 
-| Path                                        | Protocol / Mechanism                    | Use Case                                                                                                                           |
-| ------------------------------------------- | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| [`Mountain`][Mountain] ⛰️ → [Echo][Echo] 📣 | `Submit(Future, Priority::TaskPriorityEnum)`        | Dispatch effect work to the pool at `Priority::Normal`; `ApplicationRunTime` applies a nested effect inline when `InWorker` is set |
-| Worker → Local Deque                        | `crossbeam-deque::Worker` FIFO          | Each worker pops its own `High`, `Normal`, `Low` deque first at each level                                                         |
-| Worker → Injector                           | `crossbeam-deque::Injector` steal       | A worker whose local deque for a level is empty calls `steal_batch_and_pop` on that level's injector                               |
-| Worker → Peer Worker                        | `crossbeam-deque::Stealer` steal        | Workers walk every peer once from a random start, skipping themselves                                                              |
-| Worker → `Share::Wake`                      | `tokio::sync::Notify`                   | Idle workers wait up to five milliseconds; a submission calls `notify_one`; `Stop` calls `notify_waiters` and leaves one permit    |
-| Anything → [Echo][Echo] 📣                  | `Submit` / `SubmitTo`                   | Any caller can submit any `Future<Output = ()> + Send + 'static`; `SubmitTo` gates on a named-queue semaphore                      |
-| [Echo][Echo] 📣 → [Common][Common] 🧑🏻‍🏭       | `Common::Telemetry::Capture::Event::Fn` | One `land:echo:scheduler:start` event per built pool, with `worker_count`; OTLP-only and development opt-in                        |
+| Path                                        | Protocol / Mechanism                         | Use Case                                                                                                                           |
+| ------------------------------------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| [`Mountain`][Mountain] ⛰️ → [Echo][Echo] 📣 | `Submit(Future, Priority::TaskPriorityEnum)` | Dispatch effect work to the pool at `Priority::Normal`; `ApplicationRunTime` applies a nested effect inline when `InWorker` is set |
+| Worker → Local Deque                        | `crossbeam-deque::Worker` FIFO               | Each worker pops its own `High`, `Normal`, `Low` deque first at each level                                                         |
+| Worker → Injector                           | `crossbeam-deque::Injector` steal            | A worker whose local deque for a level is empty calls `steal_batch_and_pop` on that level's injector                               |
+| Worker → Peer Worker                        | `crossbeam-deque::Stealer` steal             | Workers walk every peer once from a random start, skipping themselves                                                              |
+| Worker → `Share::Wake`                      | `tokio::sync::Notify`                        | Idle workers wait up to five milliseconds; a submission calls `notify_one`; `Stop` calls `notify_waiters` and leaves one permit    |
+| Anything → [Echo][Echo] 📣                  | `Submit` / `SubmitTo`                        | Any caller can submit any `Future<Output = ()> + Send + 'static`; `SubmitTo` gates on a named-queue semaphore                      |
+| [Echo][Echo] 📣 → [Common][Common] 🧑🏻‍🏭       | `Common::Telemetry::Capture::Event::Fn`      | One `land:echo:scheduler:start` event per built pool, with `worker_count`; OTLP-only and development opt-in                        |
 
 ---
 
 ## Key Components 🧩
 
-| Component         | Path                                                  | Description                                                                                                                                |
-| ----------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Library Entry     | `Configuration/Source/Library.rs`                     | Crate root (`rlib`): declares `Assembly`, `Boundary`, `Queue`, `Scheduler`, `Task` and the `#[cfg(test)]` `Test` module                    |
-| Assembly          | `Configuration/Source/Assembly.rs`                    | `Compositional::Element_Assembly!`: materials `Task`, `Queue`, `Scheduler`; requires `clock`, provides `scheduler`                         |
-| Boundary          | `Configuration/Source/Boundary.rs`                    | Product-plane boundary gate delegating to `Common::Boundary`; `Boundary/` holds `Check`, `Constants`, `Report`, `Scan` and `Summary`       |
-| Scheduler         | `Configuration/Source/Scheduler.rs`                   | `Scheduler::EchoScheduler`: owns `Queue`, `WorkerHandles`, `IsRunning` and `QueueLimits`; methods live under `Scheduler/Methods/`                 |
-| Scheduler Builder | `Configuration/Source/Scheduler/Builder.rs`           | `Scheduler::Builder::SchedulerBuilder`: `Create`, `Default`, `WithWorkerCount`, `WithQueue`, `Build` (emits start telemetry)                         |
-| Concurrency       | `Configuration/Source/Scheduler/Concurrency.rs`       | `Scheduler::Concurrency::SchedulerConcurrency`: `Limit(usize)` or `Unlimited`, the per-name queue answer                                                   |
-| Scheduler Methods | `Configuration/Source/Scheduler/Methods.rs`           | `Create` (spawns one `Tokio` task per worker), `Submit`, `SubmitTo`, `Stop`                                                                |
-| Worker            | `Configuration/Source/Scheduler/Worker.rs`            | `Scheduler::Worker::SchedulerWorker`: `Create`, `Run`, `NextTask`, `StealLevel`, `Execute`, `Guarded`                                               |
-| Worker Loop       | `Configuration/Source/Scheduler/Worker/Run.rs`        | Drains queued work, waits up to 5 ms on `Share.Wake`, exits when stopped and empty                                                         |
-| Stop Timeout      | `Configuration/Source/Scheduler/StopTimeout.rs`       | `StopTimeout::Const`: five-second per-worker shutdown bound                                                                                |
-| In-Worker Marker  | `Configuration/Source/Scheduler/InWorker.rs`          | `InWorker::Fn()`: reads the `tokio::task_local!` marker set by `RunInside::Fn`                                                             |
-| Drop              | `Configuration/Source/Scheduler/Drop.rs`              | Signals workers when the pool is dropped without `Stop`; does not await them                                                               |
-| Queue             | `Configuration/Source/Queue.rs`                       | Module index for `Prioritized`, `Priority` and `StealingQueue`                                                                             |
-| Prioritized       | `Configuration/Source/Queue/Prioritized.rs`           | `Queue::Prioritized::Trait`: associated `Kind` and `Rank(&self) -> Kind`                                                                   |
-| Queue Priority    | `Configuration/Source/Queue/Priority.rs`              | `Queue::Priority::QueuePriorityEnum`: the three levels (`High`, `Normal`, `Low`)                                                                        |
+| Component         | Path                                                  | Description                                                                                                                                            |
+| ----------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Library Entry     | `Configuration/Source/Library.rs`                     | Crate root (`rlib`): declares `Assembly`, `Boundary`, `Queue`, `Scheduler`, `Task` and the `#[cfg(test)]` `Test` module                                |
+| Assembly          | `Configuration/Source/Assembly.rs`                    | `Compositional::Element_Assembly!`: materials `Task`, `Queue`, `Scheduler`; requires `clock`, provides `scheduler`                                     |
+| Boundary          | `Configuration/Source/Boundary.rs`                    | Product-plane boundary gate delegating to `Common::Boundary`; `Boundary/` holds `Check`, `Constants`, `Report`, `Scan` and `Summary`                   |
+| Scheduler         | `Configuration/Source/Scheduler.rs`                   | `Scheduler::EchoScheduler`: owns `Queue`, `WorkerHandles`, `IsRunning` and `QueueLimits`; methods live under `Scheduler/Methods/`                      |
+| Scheduler Builder | `Configuration/Source/Scheduler/Builder.rs`           | `Scheduler::Builder::SchedulerBuilder`: `Create`, `Default`, `WithWorkerCount`, `WithQueue`, `Build` (emits start telemetry)                           |
+| Concurrency       | `Configuration/Source/Scheduler/Concurrency.rs`       | `Scheduler::Concurrency::SchedulerConcurrency`: `Limit(usize)` or `Unlimited`, the per-name queue answer                                               |
+| Scheduler Methods | `Configuration/Source/Scheduler/Methods.rs`           | `Create` (spawns one `Tokio` task per worker), `Submit`, `SubmitTo`, `Stop`                                                                            |
+| Worker            | `Configuration/Source/Scheduler/Worker.rs`            | `Scheduler::Worker::SchedulerWorker`: `Create`, `Run`, `NextTask`, `StealLevel`, `Execute`, `Guarded`                                                  |
+| Worker Loop       | `Configuration/Source/Scheduler/Worker/Run.rs`        | Drains queued work, waits up to 5 ms on `Share.Wake`, exits when stopped and empty                                                                     |
+| Stop Timeout      | `Configuration/Source/Scheduler/StopTimeout.rs`       | `StopTimeout::Const`: five-second per-worker shutdown bound                                                                                            |
+| In-Worker Marker  | `Configuration/Source/Scheduler/InWorker.rs`          | `InWorker::Fn()`: reads the `tokio::task_local!` marker set by `RunInside::Fn`                                                                         |
+| Drop              | `Configuration/Source/Scheduler/Drop.rs`              | Signals workers when the pool is dropped without `Stop`; does not await them                                                                           |
+| Queue             | `Configuration/Source/Queue.rs`                       | Module index for `Prioritized`, `Priority` and `StealingQueue`                                                                                         |
+| Prioritized       | `Configuration/Source/Queue/Prioritized.rs`           | `Queue::Prioritized::Trait`: associated `Kind` and `Rank(&self) -> Kind`                                                                               |
+| Queue Priority    | `Configuration/Source/Queue/Priority.rs`              | `Queue::Priority::QueuePriorityEnum`: the three levels (`High`, `Normal`, `Low`)                                                                       |
 | StealingQueue     | `Configuration/Source/Queue/StealingQueue.rs`         | `Queue::StealingQueue::QueueStealingQueue<TTask>`: handle over `Arc<Share>`; `Create` returns the handle plus one context per worker; `Submit`, `Wake` |
-| Context           | `Configuration/Source/Queue/StealingQueue/Context.rs` | `StealingQueue::Context::StealingQueueContextRow`: worker index, three local FIFO deques, shared half; moved, never cloned                                  |
+| Context           | `Configuration/Source/Queue/StealingQueue/Context.rs` | `StealingQueue::Context::StealingQueueContextRow`: worker index, three local FIFO deques, shared half; moved, never cloned                             |
 | Share             | `Configuration/Source/Queue/StealingQueue/Share.rs`   | `StealingQueue::Share::StealingQueueShare`: three injectors, three stealer lists, `Wake: Notify`                                                       |
-| Task              | `Configuration/Source/Task.rs`                        | `Task::EchoTaskRow`: `Operation` + `Priority`; implements `Prioritized::QueuePrioritized` through `Task/ImplPrioritized.rs`                                |
-| Task Create       | `Configuration/Source/Task/Create.rs`                 | `Task::EchoTaskRow::Create`: boxes and pins a `Send + 'static` future                                                                           |
-| Operation         | `Configuration/Source/Task/Operation.rs`              | `Task::Operation::TaskOperationType`: `Pin<Box<dyn Future<Output = ()> + Send>>`                                                                        |
+| Task              | `Configuration/Source/Task.rs`                        | `Task::EchoTaskRow`: `Operation` + `Priority`; implements `Prioritized::QueuePrioritized` through `Task/ImplPrioritized.rs`                            |
+| Task Create       | `Configuration/Source/Task/Create.rs`                 | `Task::EchoTaskRow::Create`: boxes and pins a `Send + 'static` future                                                                                  |
+| Operation         | `Configuration/Source/Task/Operation.rs`              | `Task::Operation::TaskOperationType`: `Pin<Box<dyn Future<Output = ()> + Send>>`                                                                       |
 | Task Priority     | `Configuration/Source/Task/Priority.rs`               | `Task::Priority::TaskPriorityEnum`: `High`, `Normal`, `Low`, ordered                                                                                   |
-| Tests             | `Configuration/Source/Test/`                          | `cfg(test)` tests for named queues, queue, scheduler and stop; `Configuration/Source/Test.rs` is the module index                          |
-| Build Script      | `Configuration/Build.rs`                              | Emits the package version and build identity directives through `Identity::Emit::Standard::Fn`                                             |
-| Element Card      | `Source/Template.rs`                                  | The Element index card: emoji `📣` plus repository link                                                                                    |
-| Assembly Test     | `Test/Assembly.rs`                                    | `Compositional::Element_Assembly_Test!(Echo, "Echo")` - the assembly graph must fold and validate                                          |
-| Boundary Test     | `Test/Boundary.rs`                                    | `Common::Boundary_Tests!(Echo)` - product-plane boundary gate tests                                                                        |
+| Tests             | `Configuration/Source/Test/`                          | `cfg(test)` tests for named queues, queue, scheduler and stop; `Configuration/Source/Test.rs` is the module index                                      |
+| Build Script      | `Configuration/Build.rs`                              | Emits the package version and build identity directives through `Identity::Emit::Standard::Fn`                                                         |
+| Element Card      | `Source/Template.rs`                                  | The Element index card: emoji `📣` plus repository link                                                                                                |
+| Assembly Test     | `Test/Assembly.rs`                                    | `Compositional::Element_Assembly_Test!(Echo, "Echo")` - the assembly graph must fold and validate                                                      |
+| Boundary Test     | `Test/Boundary.rs`                                    | `Common::Boundary_Tests!(Echo)` - product-plane boundary gate tests                                                                                    |
 
 ---
 
@@ -411,7 +411,8 @@ Element/Echo/
 
 [**Echo**][Echo] 📣 is the task scheduler of the [**Land**][Land] 🏞️ Code
 Editor. [`Mountain`][Mountain] ⛰️, the native `Rust`/`Tauri` backend, builds one
-pool and holds a shared `Arc<Echo::Scheduler::EchoScheduler>`. Its `ApplicationRunTime`
+pool and holds a shared `Arc<Echo::Scheduler::EchoScheduler>`. Its
+`ApplicationRunTime`
 (`Element/Mountain/Configuration/Source/RunTime/Execute/Run.rs`) submits effect
 work to the pool at `Priority::Normal` and awaits a oneshot reply; when
 `Echo::Scheduler::InWorker::Fn()` is true it applies the effect inline instead
@@ -428,12 +429,12 @@ handle can submit through `Submit` or `SubmitTo`.
 
 ### Integration 🔗
 
-| Consumer                    | How [Echo][Echo] 📣 is Used                                                                                                                                                                                                       |
-| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Consumer                    | How [Echo][Echo] 📣 is Used                                                                                                                                                                                                                          |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [**Mountain**][Mountain] ⛰️ | Builds one pool, holds `Arc<Echo::Scheduler::EchoScheduler>`, submits effect work via `Submit(Future, Priority::TaskPriorityEnum)` at `Normal`, and checks `Echo::Scheduler::InWorker::Fn()` to apply a child effect inline instead of re-submitting |
-| [**Common**][Common] 🧑🏻‍🏭     | Supplies the boundary gate (`Common::Boundary`) and `Common::Telemetry::Capture::Event::Fn`, which `Builder::Build` calls for `land:echo:scheduler:start`; [Echo][Echo] 📣 does not depend on `Common::Effect` types              |
-| **Any `Tokio` runtime**     | [Echo][Echo] 📣 spawns its workers with `tokio::spawn`, so it runs inside any `Tokio`-based `Rust` application without its own runtime; `Build` panics outside a `Tokio` runtime                                                  |
-| [**Maintain**][Maintain] 💪🏻 | Owns the build, update and format CLI and collects `Source/Template.rs` through `Grammar::Template!` to write the Element index card                                                                                              |
+| [**Common**][Common] 🧑🏻‍🏭     | Supplies the boundary gate (`Common::Boundary`) and `Common::Telemetry::Capture::Event::Fn`, which `Builder::Build` calls for `land:echo:scheduler:start`; [Echo][Echo] 📣 does not depend on `Common::Effect` types                                 |
+| **Any `Tokio` runtime**     | [Echo][Echo] 📣 spawns its workers with `tokio::spawn`, so it runs inside any `Tokio`-based `Rust` application without its own runtime; `Build` panics outside a `Tokio` runtime                                                                     |
+| [**Maintain**][Maintain] 💪🏻 | Owns the build, update and format CLI and collects `Source/Template.rs` through `Grammar::Template!` to write the Element index card                                                                                                                 |
 
 ---
 
@@ -571,7 +572,7 @@ them.
 | [`Common`][Common] 🧑🏻‍🏭 | Boundary gate and `Telemetry::Capture::Event::Fn` for the scheduler start event                                                      |
 | `Compositional`       | `Element_Assembly!` for `Configuration/Source/Assembly.rs` and `Element_Assembly_Test!` for `Test/Assembly.rs`                       |
 | `Identity`            | Build-script directives for `Configuration/Build.rs`                                                                                 |
-| `Composite`           | The `Composite::Material::Assembly::MaterialAssembly` model the assembly declaration folds into                                                |
+| `Composite`           | The `Composite::Material::Assembly::MaterialAssembly` model the assembly declaration folds into                                      |
 
 ### Telemetry 📡
 
@@ -595,7 +596,7 @@ rather than runtime enforcement:
 | **Bounded shutdown**    | `Stop` waits at most `StopTimeout::Const` (five seconds) per worker, warns about a straggler and drops its handle; cancelled or panicked workers are warned about, never propagated          |
 | **Idempotent stop**     | A second `Stop` logs and returns; `Drop` signals the workers if `Stop` was never called, so workers are told to stop even without an explicit shutdown call                                  |
 | **Bounded concurrency** | Worker count is configurable and `WithWorkerCount(0)` is refused and replaced by `num_cpus::get().max(2)`, so a pool always has at least two workers; named-queue limits cap `SubmitTo` work |
-| **Panic isolation**     | `Guarded::WorkerGuarded` catches a task panic at the poll boundary, warns about it and keeps the worker alive                                                                                       |
+| **Panic isolation**     | `Guarded::WorkerGuarded` catches a task panic at the poll boundary, warns about it and keeps the worker alive                                                                                |
 | **Decoupled design**    | The `Queue` module is generic and independent; a task cannot name a deque that disagrees with its priority                                                                                   |
 | **Bounded drain**       | Workers finish queued tasks before exiting, within the per-worker stop timeout.                                                                                                              |
 
@@ -605,12 +606,12 @@ rather than runtime enforcement:
 
 [Echo][Echo] 📣 is designed to be compatible with:
 
-| Target                      | Integration                                                                                                                                                                               |
-| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Target                      | Integration                                                                                                                                                                                      |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | [**Mountain**][Mountain] ⛰️ | Only Cargo consumer - builds one pool, holds `Arc<Echo::Scheduler::EchoScheduler>`, submits effect work at `Normal` and checks `Scheduler::InWorker::Fn()` before applying a child effect inline |
-| [**Common**][Common] 🧑🏻‍🏭     | Boundary gate and `Telemetry::Capture::Event::Fn`; [Echo][Echo] 📣 does not depend on `Common::Effect` types                                                                              |
-| **Any `Tokio` runtime**     | [Echo][Echo] 📣 spawns workers with `tokio::spawn` and integrates with any `Tokio`-based `Rust` application; `Build` requires a `Tokio` runtime                                           |
-| **Generic queue users**     | `Queue::StealingQueue::QueueStealingQueue<TTask>` is generic over `Prioritized::QueuePrioritized` and usable outside the scheduler                                                                               |
+| [**Common**][Common] 🧑🏻‍🏭     | Boundary gate and `Telemetry::Capture::Event::Fn`; [Echo][Echo] 📣 does not depend on `Common::Effect` types                                                                                     |
+| **Any `Tokio` runtime**     | [Echo][Echo] 📣 spawns workers with `tokio::spawn` and integrates with any `Tokio`-based `Rust` application; `Build` requires a `Tokio` runtime                                                  |
+| **Generic queue users**     | `Queue::StealingQueue::QueueStealingQueue<TTask>` is generic over `Prioritized::QueuePrioritized` and usable outside the scheduler                                                               |
 
 ---
 

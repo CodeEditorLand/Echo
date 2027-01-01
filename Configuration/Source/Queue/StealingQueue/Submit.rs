@@ -10,6 +10,7 @@
 //! - Thread-safe; callable from any context.
 
 impl<TTask:Prioritized::QueuePrioritized<Kind = Priority::QueuePriorityEnum>> QueueStealingQueue<TTask> {
+
 	/// Submits one task to the injector for its priority.
 	///
 	/// Thread-safe; callable from any context.

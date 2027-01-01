@@ -20,6 +20,7 @@
 
 /// A generic, priority-aware, work-stealing queue.
 pub struct QueueStealingQueue<TTask:Prioritized::QueuePrioritized<Kind = Priority::QueuePriorityEnum>> {
+
 	/// The components every thread shares.
 	Share:Arc<Share::StealingQueueShare<TTask>>,
 }

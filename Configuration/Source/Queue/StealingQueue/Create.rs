@@ -11,6 +11,7 @@
 //! - The shared half is behind one `Arc`.
 
 impl<TTask:Prioritized::QueuePrioritized<Kind = Priority::QueuePriorityEnum>> QueueStealingQueue<TTask> {
+
 	/// Builds the whole queue system for `Count` workers.
 	///
 	/// ## Parameters
@@ -88,6 +89,7 @@ impl<TTask:Prioritized::QueuePrioritized<Kind = Priority::QueuePriorityEnum>> Qu
 		for Identifier in 0..Count {
 			let (Some(High), Some(Normal), Some(Low)) =
 				(High.next(), Normal.next(), Low.next())
+
 			else {
 				break;
 			};

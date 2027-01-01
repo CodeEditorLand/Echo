@@ -11,6 +11,7 @@
 //!   with `Hosted::Execution::Spawn::Owned`.
 
 impl super::super::EchoScheduler {
+
 	/// Creates the pool and starts its workers.
 	///
 	/// Called only by `Builder::SchedulerBuilder::Build`.
@@ -45,6 +46,7 @@ impl super::super::EchoScheduler {
 			WorkerHandles.push(
 				Hosted::Execution::Spawn::Owned(
 					Hosted::Execution::Lane::ExecutionLane::Background,
+
 					async move {
 						Worker::SchedulerWorker::Create(Context, IsRunning).Run().await;
 					},
@@ -83,8 +85,11 @@ use std::sync::{
 };
 
 use bbtree::unsync::BBTreeMap;
+
 use log::{info, warn};
+
 use tokio::sync::Semaphore;
 
 use super::super::{Concurrency, Worker};
+
 use crate::{Queue::StealingQueue, Task};

@@ -13,6 +13,7 @@
 
 /// A task future whose polls are guarded so a panic cannot kill the worker.
 pub struct WorkerGuarded {
+
 	/// The future being polled.
 	pub(super) Operation:Task::Operation::TaskOperationType,
 }

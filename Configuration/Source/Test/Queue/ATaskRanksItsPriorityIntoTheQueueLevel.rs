@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let High = Task::EchoTaskRow::Create(async {}, Task::Priority::TaskPriorityEnum::High);
 
 	assert_eq!(High.Rank(), Priority::QueuePriorityEnum::High);

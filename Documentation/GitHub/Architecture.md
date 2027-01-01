@@ -102,23 +102,23 @@ scaffolding:
 | Path                                                        | Purpose                                                                                              |
 | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | `Configuration/Source/Library.rs`                           | Crate root; declares `Assembly`, `Boundary`, `Queue`, `Scheduler`, `Task` and the `cfg(test)` `Test` |
-| `Configuration/Source/Task.rs`                              | `Task::EchoTaskRow { Operation, Priority }`                                                               |
-| `Configuration/Source/Task/Priority.rs`                     | `Task::Priority::TaskPriorityEnum` (`High`, `Normal`, `Low`; ordered)                                            |
-| `Configuration/Source/Task/Operation.rs`                    | `Task::Operation::TaskOperationType = Pin<Box<dyn Future<Output = ()> + Send>>`                                   |
-| `Configuration/Source/Task/Create.rs`                       | `Task::EchoTaskRow::Create` boxes and pins a future                                                       |
-| `Configuration/Source/Task/ImplPrioritized.rs`              | Maps `Task::Priority::TaskPriorityEnum` to `Queue::Priority::TaskPriorityEnum`                                               |
+| `Configuration/Source/Task.rs`                              | `Task::EchoTaskRow { Operation, Priority }`                                                          |
+| `Configuration/Source/Task/Priority.rs`                     | `Task::Priority::TaskPriorityEnum` (`High`, `Normal`, `Low`; ordered)                                |
+| `Configuration/Source/Task/Operation.rs`                    | `Task::Operation::TaskOperationType = Pin<Box<dyn Future<Output = ()> + Send>>`                      |
+| `Configuration/Source/Task/Create.rs`                       | `Task::EchoTaskRow::Create` boxes and pins a future                                                  |
+| `Configuration/Source/Task/ImplPrioritized.rs`              | Maps `Task::Priority::TaskPriorityEnum` to `Queue::Priority::TaskPriorityEnum`                       |
 | `Configuration/Source/Queue.rs`                             | Queue namespace router                                                                               |
 | `Configuration/Source/Queue/Prioritized.rs`                 | `Prioritized::Trait { type Kind; fn Rank(&self) -> Self::Kind }`                                     |
-| `Configuration/Source/Queue/Priority.rs`                    | `Queue::Priority::QueuePriorityEnum` (`High`, `Normal`, `Low`)                                                    |
-| `Configuration/Source/Queue/StealingQueue.rs`               | `StealingQueue::QueueStealingQueue<TTask>` handle over `Arc<Share::StealingQueueShare<TTask>>`                               |
+| `Configuration/Source/Queue/Priority.rs`                    | `Queue::Priority::QueuePriorityEnum` (`High`, `Normal`, `Low`)                                       |
+| `Configuration/Source/Queue/StealingQueue.rs`               | `StealingQueue::QueueStealingQueue<TTask>` handle over `Arc<Share::StealingQueueShare<TTask>>`       |
 | `Configuration/Source/Queue/StealingQueue/Share.rs`         | Shared injectors, stealer lists and `Notify`                                                         |
 | `Configuration/Source/Queue/StealingQueue/Context.rs`       | One worker's index, three local deques and the shared handle                                         |
 | `Configuration/Source/Queue/StealingQueue/Create.rs`        | Builds the queue and one `Context` per worker                                                        |
 | `Configuration/Source/Queue/StealingQueue/Submit.rs`        | Pushes a task to the injector its `Rank` names and wakes one idle worker                             |
 | `Configuration/Source/Queue/StealingQueue/Wake.rs`          | Wakes every idle worker and leaves one permit for a late waiter                                      |
 | `Configuration/Source/Queue/StealingQueue/Context/Steal.rs` | Tries the injector, then every peer from a random start, skipping self                               |
-| `Configuration/Source/Scheduler.rs`                         | `Scheduler::EchoScheduler` pool state                                                                       |
-| `Configuration/Source/Scheduler/Builder.rs`                 | `Scheduler::Builder::SchedulerBuilder`                                                                         |
+| `Configuration/Source/Scheduler.rs`                         | `Scheduler::EchoScheduler` pool state                                                                |
+| `Configuration/Source/Scheduler/Builder.rs`                 | `Scheduler::Builder::SchedulerBuilder`                                                               |
 | `Configuration/Source/Scheduler/Builder/Build.rs`           | Emits `land:echo:scheduler:start` and starts the pool                                                |
 | `Configuration/Source/Scheduler/Builder/Create.rs`          | Default builder: logical CPU count, at least two                                                     |
 | `Configuration/Source/Scheduler/Builder/Default.rs`         | Inherent `Default` constructor delegating to `Create`                                                |
@@ -126,15 +126,15 @@ scaffolding:
 | `Configuration/Source/Scheduler/Builder/WithQueue.rs`       | Records a named-queue limit; `Limit(0)` is refused                                                   |
 | `Configuration/Source/Scheduler/Methods.rs`                 | Router for the pool's inherent methods                                                               |
 | `Configuration/Source/Scheduler/Methods/Create.rs`          | Creates the pool and spawns one Tokio task per worker                                                |
-| `Configuration/Source/Scheduler/Methods/Submit.rs`          | Wraps a future in a `Task::EchoTaskRow` and submits it                                                    |
+| `Configuration/Source/Scheduler/Methods/Submit.rs`          | Wraps a future in a `Task::EchoTaskRow` and submits it                                               |
 | `Configuration/Source/Scheduler/Methods/SubmitTo.rs`        | Submits to a named queue, gated by that queue's semaphore                                            |
 | `Configuration/Source/Scheduler/Methods/Stop.rs`            | Idempotent shutdown bounded by `StopTimeout::Const`                                                  |
-| `Configuration/Source/Scheduler/Concurrency.rs`             | `Concurrency::SchedulerConcurrency { Limit(usize), Unlimited }`                                                      |
+| `Configuration/Source/Scheduler/Concurrency.rs`             | `Concurrency::SchedulerConcurrency { Limit(usize), Unlimited }`                                      |
 | `Configuration/Source/Scheduler/Drop.rs`                    | Signals workers when the pool is dropped without `Stop`                                              |
 | `Configuration/Source/Scheduler/InWorker.rs`                | `InWorker::Fn() -> bool`, true inside an [Echo][Echo] 📣 worker task                                 |
 | `Configuration/Source/Scheduler/RunInside.rs`               | Runs a future with the worker marker set                                                             |
 | `Configuration/Source/Scheduler/StopTimeout.rs`             | `StopTimeout::Const = 5 s`                                                                           |
-| `Configuration/Source/Scheduler/Worker.rs`                  | `Worker::SchedulerWorker` loop state                                                                          |
+| `Configuration/Source/Scheduler/Worker.rs`                  | `Worker::SchedulerWorker` loop state                                                                 |
 | `Configuration/Source/Scheduler/Worker/Create.rs`           | Binds a worker to its context and the stop flag                                                      |
 | `Configuration/Source/Scheduler/Worker/Run.rs`              | Worker loop; drains on stop; waits up to 5 ms when idle                                              |
 | `Configuration/Source/Scheduler/Worker/NextTask.rs`         | Highest-priority task first; local deque before stealing at each level                               |
@@ -154,9 +154,10 @@ scaffolding:
 
 ## Priority System 📊
 
-Tasks are classified into three closed priority tiers. `Task::Priority::TaskPriorityEnum` is
-ordered (`PartialOrd`/`Ord`), and `Queue::Prioritized::QueuePrioritized` lets the queue
-read a rank without comparing task values.
+Tasks are classified into three closed priority tiers.
+`Task::Priority::TaskPriorityEnum` is ordered (`PartialOrd`/`Ord`), and
+`Queue::Prioritized::QueuePrioritized` lets the queue read a rank without
+comparing task values.
 
 | Priority   | Use case                                              | Placement                                                                   |
 | ---------- | ----------------------------------------------------- | --------------------------------------------------------------------------- |
@@ -209,9 +210,9 @@ graph LR
 ```
 
 [`Echo`][Echo] 📣 implements a work-stealing scheduler using `crossbeam-deque`'s
-injector/stealer pattern. `Queue::StealingQueue::QueueStealingQueue<TTask>` is a handle over
-`Arc<Share::StealingQueueShare<TTask>>`; the shared half holds one injector and one stealer
-list per priority level plus a `tokio::sync::Notify`.
+injector/stealer pattern. `Queue::StealingQueue::QueueStealingQueue<TTask>` is a
+handle over `Arc<Share::StealingQueueShare<TTask>>`; the shared half holds one
+injector and one stealer list per priority level plus a `tokio::sync::Notify`.
 
 ### Per-Worker Structure ⚙️
 
@@ -233,10 +234,10 @@ Worker task (Context::StealingQueueContextRow<Task::EchoTaskRow>)
 
 ### Task Submission 📝
 
-1. **External submission:** `Scheduler::EchoScheduler::Submit` wraps the future in
-   `Task::EchoTaskRow::Create` and calls `StealingQueue::QueueStealingQueue::Submit`. The queue
-   pushes the task to the injector its `Rank()` names and calls
-   `Notify::notify_one()`.
+1. **External submission:** `Scheduler::EchoScheduler::Submit` wraps the future
+   in `Task::EchoTaskRow::Create` and calls
+   `StealingQueue::QueueStealingQueue::Submit`. The queue pushes the task to the
+   injector its `Rank()` names and calls `Notify::notify_one()`.
 2. **Internal submission:** a worker that spawns a subtask submits it the same
    way; the task enters the injector for its priority. A worker checks its own
    local deque before the injector and peers at each level.
@@ -260,8 +261,8 @@ Worker task (Context::StealingQueueContextRow<Task::EchoTaskRow>)
 
 ## Scheduler Configuration ⚙️
 
-`Scheduler::Builder::SchedulerBuilder` is the fluent builder. `Create` and `Default`
-produce a builder whose count is `num_cpus::get().max(2)`.
+`Scheduler::Builder::SchedulerBuilder` is the fluent builder. `Create` and
+`Default` produce a builder whose count is `num_cpus::get().max(2)`.
 
 ```rust
 use Echo::Scheduler::Builder::SchedulerBuilder as SchedulerBuilder;
@@ -284,13 +285,13 @@ scheduler.Stop().await;
 | `WithQueue(Name, Limit)` | No named queues                 | Records a named-queue limit; `Limit(0)` is refused and not recorded; an unknown name or `Unlimited` submits ungated |
 | `Build()`                | -                               | Emits `land:echo:scheduler:start` with `worker_count`, then creates the pool                                        |
 
-- `Scheduler::EchoScheduler::Create` is crate-private; `Build` is the only way to start
-  a pool.
+- `Scheduler::EchoScheduler::Create` is crate-private; `Build` is the only way
+  to start a pool.
 - `Build` panics outside a Tokio runtime because each worker is started with
   `tokio::spawn`.
-- `Concurrency::SchedulerConcurrency` is `Limit(usize)` or `Unlimited`. Each named queue owns
-  its own `Semaphore`; limits are independent, and a task waiting for a permit
-  occupies its worker until one is released.
+- `Concurrency::SchedulerConcurrency` is `Limit(usize)` or `Unlimited`. Each
+  named queue owns its own `Semaphore`; limits are independent, and a task
+  waiting for a permit occupies its worker until one is released.
 - Priority ordering is global across named queues: a `High` task from one named
   queue is drained before `Normal` or `Low` tasks from any other.
 - Untagged `Submit` tasks are not subject to named-queue limits; only `SubmitTo`
@@ -378,16 +379,16 @@ shutdown bounds the wait per worker but cannot pre-empt a stuck task.
 [`Echo`][Echo] 📣 ships no benchmark harness, so throughput and latency are
 workload-dependent. The design properties below are the verifiable claims.
 
-| Property           | Implementation                                                                                                   |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| Property           | Implementation                                                                                                                     |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
 | Task allocation    | One `Box::pin` per `Task::EchoTaskRow::Create`; `Task::Operation::TaskOperationType` is `Pin<Box<dyn Future<Output = ()> + Send>>` |
-| Queue contention   | Lock-free `crossbeam-deque` injectors and local deques; no mutex                                                 |
-| Idle wake          | `Notify` with a 5 ms timeout; a submission wakes one idle worker                                                 |
-| Priority order     | `High`, then `Normal`, then `Low`; local deque before injector and peers at each level                           |
-| Work stealing      | Idle workers steal a batch from the injector, then from a random start over peers                                |
-| Shutdown bound     | 5 s per worker handle (`StopTimeout::Const`); stragglers are abandoned with a warning                            |
-| Worker model       | One Tokio task per worker, spawned with `tokio::spawn`; workers are not OS threads                               |
-| Named-queue limits | One `Semaphore` per named queue; a waiting task occupies its worker                                              |
+| Queue contention   | Lock-free `crossbeam-deque` injectors and local deques; no mutex                                                                   |
+| Idle wake          | `Notify` with a 5 ms timeout; a submission wakes one idle worker                                                                   |
+| Priority order     | `High`, then `Normal`, then `Low`; local deque before injector and peers at each level                                             |
+| Work stealing      | Idle workers steal a batch from the injector, then from a random start over peers                                                  |
+| Shutdown bound     | 5 s per worker handle (`StopTimeout::Const`); stragglers are abandoned with a warning                                              |
+| Worker model       | One Tokio task per worker, spawned with `tokio::spawn`; workers are not OS threads                                                 |
+| Named-queue limits | One `Semaphore` per named queue; a waiting task occupies its worker                                                                |
 
 ---
 
@@ -442,8 +443,8 @@ Cargo integration targets declared in `Cargo.toml`:
 > This Element supports the Land deep-shim interception system. The shim
 > intercepts VS Code engine events at both the JavaScript prototype level (🟠
 > orange) and the application service level (🔵 blue). Gated behind `TierShim`
-> env var (default: `None` - zero overhead). See the
-> [Shim documentation](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/Shim.md).
+> env var (default: `None` - zero overhead). See the [Shim
+> documentation][LandShim].
 
 **Shim Modules:** No shim-specific modules - events routed through
 [`Wind`][Wind] 🍃/[`Mountain`][Mountain] ⛰️/[`Cocoon`][Cocoon] 🦋.
@@ -452,16 +453,13 @@ Cargo integration targets declared in `Cargo.toml`:
 
 ## Related Documentation 📚
 
-- [DeepDive.md](./DeepDive.md) - component-level details and test coverage
-- [README.md](./README.md) - Element index, current shape and source map
-- [Common](https://github.com/CodeEditorLand/Common/tree/Current/Documentation/GitHub/Architecture.md) 🧑🏻‍🏭 -
-  `Effect::Action`, `Effect::RunTime` and the shared telemetry surface
-- [Mountain](https://github.com/CodeEditorLand/Mountain/tree/Current/Documentation/GitHub/Architecture.md) ⛰️ -
-  the `ApplicationRunTime` consumer
-- [RustInfrastructure](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/RustInfrastructure.md) -
-  `Rust` backend components
-- [Building](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/Building.md) -
-  build flow and [`Maintain`][Maintain] 💪🏻 commands
+- [DeepDive.md][EchoDeep] - component-level details and test coverage
+- [README.md][EchoReadme] - Element index, current shape and source map
+- [Common][CommonArch] 🧑🏻‍🏭 - `Effect::Action`, `Effect::RunTime` and the shared
+  telemetry surface
+- [Mountain][MountainArch] ⛰️ - the `ApplicationRunTime` consumer
+- [RustInfrastructure][LandRustInfrastructure] - `Rust` backend components
+- [Building][LandBuilding] - build flow and [`Maintain`][Maintain] 💪🏻 commands
 
 ---
 
@@ -474,22 +472,52 @@ Cargo integration targets declared in `Cargo.toml`:
 
 ## Reference Links 🔗
 
-[Air]: https://github.com/CodeEditorLand/Air
-[Cache]: https://github.com/CodeEditorLand/Cache
-[Cocoon]: https://github.com/CodeEditorLand/Cocoon
-[Common]: https://github.com/CodeEditorLand/Common
-[Echo]: https://github.com/CodeEditorLand/Echo
+[Air]:
+	https://github.com/CodeEditorLand/Air/blob/Current/Documentation/GitHub/README.md
+[Cache]:
+	https://github.com/CodeEditorLand/Cache/blob/Current/Documentation/GitHub/README.md
+[Cocoon]:
+	https://github.com/CodeEditorLand/Cocoon/blob/Current/Documentation/GitHub/README.md
+[Common]:
+	https://github.com/CodeEditorLand/Common/blob/Current/Documentation/GitHub/README.md
+[Echo]:
+	https://github.com/CodeEditorLand/Echo/blob/Current/Documentation/GitHub/README.md
 [Editor]: https://github.com/DependencyCodeEditorLand/Editor
-[Exchange]: https://github.com/CodeEditorLand/Exchange
-[Grove]: https://github.com/CodeEditorLand/Grove
+[Exchange]:
+	https://github.com/CodeEditorLand/Exchange/blob/Current/Documentation/GitHub/README.md
+[Grove]:
+	https://github.com/CodeEditorLand/Grove/blob/Current/Documentation/GitHub/README.md
 [Land]: https://github.com/CodeEditorLand/Land
-[Maintain]: https://github.com/CodeEditorLand/Maintain
-[Mist]: https://github.com/CodeEditorLand/Mist
-[Mountain]: https://github.com/CodeEditorLand/Mountain
-[Rest]: https://github.com/CodeEditorLand/Rest
-[SideCar]: https://github.com/CodeEditorLand/SideCar
-[Sky]: https://github.com/CodeEditorLand/Sky
-[Vine]: https://github.com/CodeEditorLand/Vine
+[Maintain]:
+	https://github.com/CodeEditorLand/Maintain/blob/Current/Documentation/GitHub/README.md
+[Mist]:
+	https://github.com/CodeEditorLand/Mist/blob/Current/Documentation/GitHub/README.md
+[Mountain]:
+	https://github.com/CodeEditorLand/Mountain/blob/Current/Documentation/GitHub/README.md
+[Rest]:
+	https://github.com/CodeEditorLand/Rest/blob/Current/Documentation/GitHub/README.md
+[SideCar]:
+	https://github.com/CodeEditorLand/SideCar/blob/Current/Documentation/GitHub/README.md
+[Sky]:
+	https://github.com/CodeEditorLand/Sky/blob/Current/Documentation/GitHub/README.md
+[Vine]:
+	https://github.com/CodeEditorLand/Vine/blob/Current/Documentation/GitHub/README.md
 [Water]: https://github.com/CodeEditorLand/Water
-[Wind]: https://github.com/CodeEditorLand/Wind
-[Worker]: https://github.com/CodeEditorLand/Worker
+[Wind]:
+	https://github.com/CodeEditorLand/Wind/blob/Current/Documentation/GitHub/README.md
+[Worker]:
+	https://github.com/CodeEditorLand/Worker/blob/Current/Documentation/GitHub/README.md
+[LandShim]:
+	https://github.com/CodeEditorLand/Land/blob/Current/Documentation/GitHub/Shim.md
+[EchoDeep]:
+	https://github.com/CodeEditorLand/Echo/blob/Current/Documentation/GitHub/DeepDive.md
+[EchoReadme]:
+	https://github.com/CodeEditorLand/Echo/blob/Current/Documentation/GitHub/README.md
+[CommonArch]:
+	https://github.com/CodeEditorLand/Common/blob/Current/Documentation/GitHub/Architecture.md
+[MountainArch]:
+	https://github.com/CodeEditorLand/Mountain/blob/Current/Documentation/GitHub/Architecture.md
+[LandRustInfrastructure]:
+	https://github.com/CodeEditorLand/Land/blob/Current/Documentation/GitHub/RustInfrastructure.md
+[LandBuilding]:
+	https://github.com/CodeEditorLand/Land/blob/Current/Documentation/GitHub/Building.md

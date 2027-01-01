@@ -6,8 +6,8 @@ per-priority injectors, per-worker local FIFO deques, named-queue concurrency
 limits and a bounded, idempotent shutdown. [`Mountain`][Mountain] ⛰️'s
 `ApplicationRunTime` is its consumer.
 
-Refer to [Architecture.md](./Architecture.md) for the architecture overview and
-[DeepDive.md](./DeepDive.md) for component-level details.
+Refer to [Architecture.md][EchoArch] for the architecture overview and
+[DeepDive.md][EchoDeep] for component-level details.
 
 ---
 
@@ -23,17 +23,19 @@ Refer to [Architecture.md](./Architecture.md) for the architecture overview and
 ## Current shape 📋
 
 - **Task layer.** `Configuration/Source/Task.rs` declares
-  `Task::EchoTaskRow { Operation, Priority }`. `Task::Operation::TaskOperationType` is
-  `Pin<Box<dyn Future<Output = ()> + Send>>`; `Task::EchoTaskRow::Create` boxes and
-  pins a `Send + 'static` future. `Task::Priority::TaskPriorityEnum` is the closed, ordered
-  set `High`, `Normal`, `Low`.
+  `Task::EchoTaskRow { Operation, Priority }`.
+  `Task::Operation::TaskOperationType` is
+  `Pin<Box<dyn Future<Output = ()> + Send>>`; `Task::EchoTaskRow::Create` boxes
+  and pins a `Send + 'static` future. `Task::Priority::TaskPriorityEnum` is the
+  closed, ordered set `High`, `Normal`, `Low`.
 - **Queue layer.** `Configuration/Source/Queue.rs` is generic over
-  `Queue::Prioritized::QueuePrioritized`. `StealingQueue::QueueStealingQueue<TTask>` is a handle over
-  `Arc<Share::StealingQueueShare<TTask>>`; the shared half holds three injectors, three
-  stealer lists and a `Notify`, and each worker's `Context` holds three local
-  FIFO deques. Submission pushes to the injector its `Rank()` names and wakes
-  one idle worker; stealing tries the injector first, then peers from a random
-  start, skipping self.
+  `Queue::Prioritized::QueuePrioritized`.
+  `StealingQueue::QueueStealingQueue<TTask>` is a handle over
+  `Arc<Share::StealingQueueShare<TTask>>`; the shared half holds three
+  injectors, three stealer lists and a `Notify`, and each worker's `Context`
+  holds three local FIFO deques. Submission pushes to the injector its `Rank()`
+  names and wakes one idle worker; stealing tries the injector first, then peers
+  from a random start, skipping self.
 - **Scheduler layer.** `Configuration/Source/Scheduler.rs` owns the pool:
   `Queue`, `WorkerHandles`, `IsRunning` and `QueueLimits`. The builder defaults
   to `num_cpus::get().max(2)` workers; a zero worker count falls back to that
@@ -44,10 +46,10 @@ Refer to [Architecture.md](./Architecture.md) for the architecture overview and
   trying its local deque before the injector and peers at each level. A
   low-priority local batch cannot delay a high-priority injector task, and a
   high-priority burst does not starve low-priority work.
-- **Named-queue limits.** `Concurrency::SchedulerConcurrency` is `Limit(usize)` or `Unlimited`.
-  Each named queue owns its own `Semaphore`; limits are independent, priority
-  ordering is global across named queues, and untagged `Submit` tasks are not
-  gated. `Limit(0)` is refused.
+- **Named-queue limits.** `Concurrency::SchedulerConcurrency` is `Limit(usize)`
+  or `Unlimited`. Each named queue owns its own `Semaphore`; limits are
+  independent, priority ordering is global across named queues, and untagged
+  `Submit` tasks are not gated. `Limit(0)` is refused.
 - **Shutdown.** `Stop(&mut self)` is idempotent, wakes idle workers, drains
   queued work and waits at most `StopTimeout::Const` (5 s) per worker handle. A
   straggler is warned about and abandoned; cancelled or panicked workers are
@@ -81,23 +83,23 @@ Refer to [Architecture.md](./Architecture.md) for the architecture overview and
 | Path                                                        | Role                                                                                               |
 | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | `Configuration/Source/Library.rs`                           | Crate root: `Assembly`, `Boundary`, `Queue`, `Scheduler`, `Task` and the `cfg(test)` `Test` module |
-| `Configuration/Source/Task.rs`                              | `Task::EchoTaskRow` and module declarations                                                             |
-| `Configuration/Source/Task/Priority.rs`                     | `Task::Priority::TaskPriorityEnum` (`High`, `Normal`, `Low`)                                                   |
-| `Configuration/Source/Task/Operation.rs`                    | `Task::Operation::TaskOperationType` boxed future alias                                                         |
-| `Configuration/Source/Task/Create.rs`                       | `Task::EchoTaskRow::Create` boxes and pins a future                                                     |
+| `Configuration/Source/Task.rs`                              | `Task::EchoTaskRow` and module declarations                                                        |
+| `Configuration/Source/Task/Priority.rs`                     | `Task::Priority::TaskPriorityEnum` (`High`, `Normal`, `Low`)                                       |
+| `Configuration/Source/Task/Operation.rs`                    | `Task::Operation::TaskOperationType` boxed future alias                                            |
+| `Configuration/Source/Task/Create.rs`                       | `Task::EchoTaskRow::Create` boxes and pins a future                                                |
 | `Configuration/Source/Task/ImplPrioritized.rs`              | Maps task priority to queue priority                                                               |
 | `Configuration/Source/Queue.rs`                             | Queue namespace router                                                                             |
-| `Configuration/Source/Queue/Prioritized.rs`                 | `Prioritized::QueuePrioritized` rank seam                                                                     |
-| `Configuration/Source/Queue/Priority.rs`                    | `Queue::Priority::QueuePriorityEnum`                                                                            |
-| `Configuration/Source/Queue/StealingQueue.rs`               | `StealingQueue::QueueStealingQueue<TTask>` handle                                                              |
+| `Configuration/Source/Queue/Prioritized.rs`                 | `Prioritized::QueuePrioritized` rank seam                                                          |
+| `Configuration/Source/Queue/Priority.rs`                    | `Queue::Priority::QueuePriorityEnum`                                                               |
+| `Configuration/Source/Queue/StealingQueue.rs`               | `StealingQueue::QueueStealingQueue<TTask>` handle                                                  |
 | `Configuration/Source/Queue/StealingQueue/Share.rs`         | Shared injectors, stealers and `Notify`                                                            |
 | `Configuration/Source/Queue/StealingQueue/Context.rs`       | Per-worker local deques and shared handle                                                          |
 | `Configuration/Source/Queue/StealingQueue/Create.rs`        | Builds the queue and one context per worker                                                        |
 | `Configuration/Source/Queue/StealingQueue/Submit.rs`        | Enqueue by rank and wake one idle worker                                                           |
 | `Configuration/Source/Queue/StealingQueue/Wake.rs`          | Wake every idle worker on shutdown                                                                 |
 | `Configuration/Source/Queue/StealingQueue/Context/Steal.rs` | Injector-then-peer steal                                                                           |
-| `Configuration/Source/Scheduler.rs`                         | `Scheduler::EchoScheduler` pool state                                                                     |
-| `Configuration/Source/Scheduler/Builder.rs`                 | `Scheduler::Builder::SchedulerBuilder`                                                                       |
+| `Configuration/Source/Scheduler.rs`                         | `Scheduler::EchoScheduler` pool state                                                              |
+| `Configuration/Source/Scheduler/Builder.rs`                 | `Scheduler::Builder::SchedulerBuilder`                                                             |
 | `Configuration/Source/Scheduler/Builder/Build.rs`           | Emits the start event and creates the pool                                                         |
 | `Configuration/Source/Scheduler/Builder/Create.rs`          | Default builder                                                                                    |
 | `Configuration/Source/Scheduler/Builder/Default.rs`         | Inherent `Default` constructor                                                                     |
@@ -113,7 +115,7 @@ Refer to [Architecture.md](./Architecture.md) for the architecture overview and
 | `Configuration/Source/Scheduler/InWorker.rs`                | `InWorker::Fn()` task-local check                                                                  |
 | `Configuration/Source/Scheduler/RunInside.rs`               | Sets the worker marker for a future                                                                |
 | `Configuration/Source/Scheduler/StopTimeout.rs`             | Five-second per-worker shutdown bound                                                              |
-| `Configuration/Source/Scheduler/Worker.rs`                  | `Worker::SchedulerWorker` loop state                                                                        |
+| `Configuration/Source/Scheduler/Worker.rs`                  | `Worker::SchedulerWorker` loop state                                                               |
 | `Configuration/Source/Scheduler/Worker/Create.rs`           | Binds a worker to its context and stop flag                                                        |
 | `Configuration/Source/Scheduler/Worker/Run.rs`              | Worker loop and idle wait                                                                          |
 | `Configuration/Source/Scheduler/Worker/NextTask.rs`         | Priority order and local-before-steal                                                              |
@@ -154,8 +156,8 @@ Refer to [Architecture.md](./Architecture.md) for the architecture overview and
   does not depend on `Common::Effect` types. `Submit` and `SubmitTo` accept any
   `Future<Output = ()> + Send + 'static`.
 - **Generic queue.** `Queue::StealingQueue::QueueStealingQueue` is generic over
-  `Prioritized::QueuePrioritized` and can be used outside the scheduler. The local deques
-  are owned by one worker context and are never shared.
+  `Prioritized::QueuePrioritized` and can be used outside the scheduler. The
+  local deques are owned by one worker context and are never shared.
 - **No shell scripts.** [`Maintain`][Maintain] 💪🏻 owns the build, update and
   format CLI; builds are single-Variant through
   `Maintain Build --Variant <name>` or `Maintain Build --Profile <name>`.
@@ -173,16 +175,13 @@ Refer to [Architecture.md](./Architecture.md) for the architecture overview and
 
 ## Related Documentation 📚
 
-- [Architecture.md](./Architecture.md) - architecture overview
-- [DeepDive.md](./DeepDive.md) - component-level details
-- [Common](https://github.com/CodeEditorLand/Common/tree/Current/Documentation/GitHub/Architecture.md) 🧑🏻‍🏭 -
-  `Effect::Action`, `Effect::RunTime` and the shared telemetry surface
-- [Mountain](https://github.com/CodeEditorLand/Mountain/tree/Current/Documentation/GitHub/Architecture.md) ⛰️ -
-  the `ApplicationRunTime` consumer
-- [RustInfrastructure](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/RustInfrastructure.md) -
-  `Rust` backend components
-- [Building](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/Building.md) -
-  build flow and [`Maintain`][Maintain] 💪🏻 commands
+- [Architecture.md][EchoArch] - architecture overview
+- [DeepDive.md][EchoDeep] - component-level details
+- [Common][CommonArch] 🧑🏻‍🏭 - `Effect::Action`, `Effect::RunTime` and the shared
+  telemetry surface
+- [Mountain][MountainArch] ⛰️ - the `ApplicationRunTime` consumer
+- [RustInfrastructure][LandRustInfrastructure] - `Rust` backend components
+- [Building][LandBuilding] - build flow and [`Maintain`][Maintain] 💪🏻 commands
 
 ---
 
@@ -195,22 +194,50 @@ Refer to [Architecture.md](./Architecture.md) for the architecture overview and
 
 ## Reference Links 🔗
 
-[Air]: https://github.com/CodeEditorLand/Air
-[Cache]: https://github.com/CodeEditorLand/Cache
-[Cocoon]: https://github.com/CodeEditorLand/Cocoon
-[Common]: https://github.com/CodeEditorLand/Common
-[Echo]: https://github.com/CodeEditorLand/Echo
+[Air]:
+	https://github.com/CodeEditorLand/Air/blob/Current/Documentation/GitHub/README.md
+[Cache]:
+	https://github.com/CodeEditorLand/Cache/blob/Current/Documentation/GitHub/README.md
+[Cocoon]:
+	https://github.com/CodeEditorLand/Cocoon/blob/Current/Documentation/GitHub/README.md
+[Common]:
+	https://github.com/CodeEditorLand/Common/blob/Current/Documentation/GitHub/README.md
+[Echo]:
+	https://github.com/CodeEditorLand/Echo/blob/Current/Documentation/GitHub/README.md
 [Editor]: https://github.com/DependencyCodeEditorLand/Editor
-[Exchange]: https://github.com/CodeEditorLand/Exchange
-[Grove]: https://github.com/CodeEditorLand/Grove
+[Exchange]:
+	https://github.com/CodeEditorLand/Exchange/blob/Current/Documentation/GitHub/README.md
+[Grove]:
+	https://github.com/CodeEditorLand/Grove/blob/Current/Documentation/GitHub/README.md
 [Land]: https://github.com/CodeEditorLand/Land
-[Maintain]: https://github.com/CodeEditorLand/Maintain
-[Mist]: https://github.com/CodeEditorLand/Mist
-[Mountain]: https://github.com/CodeEditorLand/Mountain
-[Rest]: https://github.com/CodeEditorLand/Rest
-[SideCar]: https://github.com/CodeEditorLand/SideCar
-[Sky]: https://github.com/CodeEditorLand/Sky
-[Vine]: https://github.com/CodeEditorLand/Vine
+[Maintain]:
+	https://github.com/CodeEditorLand/Maintain/blob/Current/Documentation/GitHub/README.md
+[Mist]:
+	https://github.com/CodeEditorLand/Mist/blob/Current/Documentation/GitHub/README.md
+[Mountain]:
+	https://github.com/CodeEditorLand/Mountain/blob/Current/Documentation/GitHub/README.md
+[Rest]:
+	https://github.com/CodeEditorLand/Rest/blob/Current/Documentation/GitHub/README.md
+[SideCar]:
+	https://github.com/CodeEditorLand/SideCar/blob/Current/Documentation/GitHub/README.md
+[Sky]:
+	https://github.com/CodeEditorLand/Sky/blob/Current/Documentation/GitHub/README.md
+[Vine]:
+	https://github.com/CodeEditorLand/Vine/blob/Current/Documentation/GitHub/README.md
 [Water]: https://github.com/CodeEditorLand/Water
-[Wind]: https://github.com/CodeEditorLand/Wind
-[Worker]: https://github.com/CodeEditorLand/Worker
+[Wind]:
+	https://github.com/CodeEditorLand/Wind/blob/Current/Documentation/GitHub/README.md
+[Worker]:
+	https://github.com/CodeEditorLand/Worker/blob/Current/Documentation/GitHub/README.md
+[EchoArch]:
+	https://github.com/CodeEditorLand/Echo/blob/Current/Documentation/GitHub/Architecture.md
+[EchoDeep]:
+	https://github.com/CodeEditorLand/Echo/blob/Current/Documentation/GitHub/DeepDive.md
+[CommonArch]:
+	https://github.com/CodeEditorLand/Common/blob/Current/Documentation/GitHub/Architecture.md
+[MountainArch]:
+	https://github.com/CodeEditorLand/Mountain/blob/Current/Documentation/GitHub/Architecture.md
+[LandRustInfrastructure]:
+	https://github.com/CodeEditorLand/Land/blob/Current/Documentation/GitHub/RustInfrastructure.md
+[LandBuilding]:
+	https://github.com/CodeEditorLand/Land/blob/Current/Documentation/GitHub/Building.md

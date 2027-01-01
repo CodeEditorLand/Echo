@@ -28,6 +28,7 @@
 
 /// One worker thread's loop over the queue.
 pub struct SchedulerWorker {
+
 	/// This worker's own deques and its view of the shared half.
 	Context:Context::StealingQueueContextRow<Task::EchoTaskRow>,
 

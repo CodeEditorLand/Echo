@@ -2,6 +2,7 @@
 
 #[test]
 fn Fn() {
+
 	let (_Queue, Contexts) = StealingQueue::QueueStealingQueue::<Task::EchoTaskRow>::Create(3);
 
 	assert_eq!(Contexts.len(), 3);
