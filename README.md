@@ -95,12 +95,12 @@ worker that will not stop is abandoned after a five-second bound."_
 [**Echo**][Echo] 📣 is the bounded work-stealing task scheduler for `Rust`. It
 decides which work runs when - and on which worker. [`Mountain`][Mountain] ⛰️,
 the native `Rust`/`Tauri` backend, builds one pool and submits effect work to
-it. [`Echo`][Echo] 📣 itself knows nothing about effects: `Submit` and `SubmitTo`
-accept any `Future<Output = ()> + Send + 'static`.
+it. [`Echo`][Echo] 📣 itself knows nothing about effects: `Submit` and
+`SubmitTo` accept any `Future<Output = ()> + Send + 'static`.
 
 The standard `tokio::spawn` is fine for network I/O, but it has no priority, no
-named-queue backpressure and no structured shutdown. [`Echo`][Echo] 📣 adds three
-mechanisms:
+named-queue backpressure and no structured shutdown. [`Echo`][Echo] 📣 adds
+three mechanisms:
 
 - **Priorities** - Tasks carry `High`, `Normal` or `Low`. Each priority has one
   global injector and one local FIFO deque per worker. Workers check `High`,
@@ -189,10 +189,11 @@ the in-worker marker. `Assembly` and `Boundary` are the Element scaffolding.
 
 - **In-Worker Marker.**
 
-    `Scheduler::InWorker::Fn()` is true while a task runs on an [`Echo`][Echo] 📣
-    worker. [`Mountain`][Mountain] ⛰️'s `ApplicationRunTime` uses this to apply
-    a child effect inline instead of resubmitting it to the same bounded pool,
-    which avoids stalling when every worker is a parent waiting on a child.
+    `Scheduler::InWorker::Fn()` is true while a task runs on an
+    [`Echo`][Echo] 📣 worker. [`Mountain`][Mountain] ⛰️'s `ApplicationRunTime`
+    uses this to apply a child effect inline instead of resubmitting it to the
+    same bounded pool, which avoids stalling when every worker is a parent
+    waiting on a child.
 
 - **Panic Isolation.**
 
@@ -279,15 +280,15 @@ graph LR
 
 **Connection paths:**
 
-| Path                                        | Protocol / Mechanism                         | Use Case                                                                                                                           |
-| ------------------------------------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Path                                          | Protocol / Mechanism                         | Use Case                                                                                                                           |
+| --------------------------------------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | [`Mountain`][Mountain] ⛰️ → [`Echo`][Echo] 📣 | `Submit(Future, Priority::TaskPriorityEnum)` | Dispatch effect work to the pool at `Priority::Normal`; `ApplicationRunTime` applies a nested effect inline when `InWorker` is set |
-| Worker → Local Deque                        | `crossbeam-deque::Worker` FIFO               | Each worker pops its own `High`, `Normal`, `Low` deque first at each level                                                         |
-| Worker → Injector                           | `crossbeam-deque::Injector` steal            | A worker whose local deque for a level is empty calls `steal_batch_and_pop` on that level's injector                               |
-| Worker → Peer Worker                        | `crossbeam-deque::Stealer` steal             | Workers walk every peer once from a random start, skipping themselves                                                              |
-| Worker → `Share::Wake`                      | `tokio::sync::Notify`                        | Idle workers wait up to five milliseconds; a submission calls `notify_one`; `Stop` calls `notify_waiters` and leaves one permit    |
+| Worker → Local Deque                          | `crossbeam-deque::Worker` FIFO               | Each worker pops its own `High`, `Normal`, `Low` deque first at each level                                                         |
+| Worker → Injector                             | `crossbeam-deque::Injector` steal            | A worker whose local deque for a level is empty calls `steal_batch_and_pop` on that level's injector                               |
+| Worker → Peer Worker                          | `crossbeam-deque::Stealer` steal             | Workers walk every peer once from a random start, skipping themselves                                                              |
+| Worker → `Share::Wake`                        | `tokio::sync::Notify`                        | Idle workers wait up to five milliseconds; a submission calls `notify_one`; `Stop` calls `notify_waiters` and leaves one permit    |
 | Anything → [`Echo`][Echo] 📣                  | `Submit` / `SubmitTo`                        | Any caller can submit any `Future<Output = ()> + Send + 'static`; `SubmitTo` gates on a named-queue semaphore                      |
-| [`Echo`][Echo] 📣 → [`Common`][Common] 🧑🏻‍🏭       | `Common::Telemetry::Capture::Event::Fn`      | One `land:echo:scheduler:start` event per built pool, with `worker_count`; OTLP-only and development opt-in                        |
+| [`Echo`][Echo] 📣 → [`Common`][Common] 🧑🏻‍🏭     | `Common::Telemetry::Capture::Event::Fn`      | One `land:echo:scheduler:start` event per built pool, with `worker_count`; OTLP-only and development opt-in                        |
 
 ---
 
@@ -429,11 +430,11 @@ handle can submit through `Submit` or `SubmitTo`.
 
 ### Integration 🔗
 
-| Consumer                    | How [`Echo`][Echo] 📣 is Used                                                                                                                                                                                                                          |
+| Consumer                    | How [`Echo`][Echo] 📣 is Used                                                                                                                                                                                                                        |
 | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [**Mountain**][Mountain] ⛰️ | Builds one pool, holds `Arc<Echo::Scheduler::EchoScheduler>`, submits effect work via `Submit(Future, Priority::TaskPriorityEnum)` at `Normal`, and checks `Echo::Scheduler::InWorker::Fn()` to apply a child effect inline instead of re-submitting |
-| [**Common**][Common] 🧑🏻‍🏭     | Supplies the boundary gate (`Common::Boundary`) and `Common::Telemetry::Capture::Event::Fn`, which `Builder::Build` calls for `land:echo:scheduler:start`; [`Echo`][Echo] 📣 does not depend on `Common::Effect` types                                 |
-| **Any `Tokio` runtime**     | [`Echo`][Echo] 📣 spawns its workers with `tokio::spawn`, so it runs inside any `Tokio`-based `Rust` application without its own runtime; `Build` panics outside a `Tokio` runtime                                                                     |
+| [**Common**][Common] 🧑🏻‍🏭     | Supplies the boundary gate (`Common::Boundary`) and `Common::Telemetry::Capture::Event::Fn`, which `Builder::Build` calls for `land:echo:scheduler:start`; [`Echo`][Echo] 📣 does not depend on `Common::Effect` types                               |
+| **Any `Tokio` runtime**     | [`Echo`][Echo] 📣 spawns its workers with `tokio::spawn`, so it runs inside any `Tokio`-based `Rust` application without its own runtime; `Build` panics outside a `Tokio` runtime                                                                   |
 | [**Maintain**][Maintain] 💪🏻 | Owns the build, update and format CLI and collects `Source/Template.rs` through `Grammar::Template!` to write the Element index card                                                                                                                 |
 
 ---
@@ -609,8 +610,8 @@ rather than runtime enforcement:
 | Target                      | Integration                                                                                                                                                                                      |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | [**Mountain**][Mountain] ⛰️ | Only Cargo consumer - builds one pool, holds `Arc<Echo::Scheduler::EchoScheduler>`, submits effect work at `Normal` and checks `Scheduler::InWorker::Fn()` before applying a child effect inline |
-| [**Common**][Common] 🧑🏻‍🏭     | Boundary gate and `Telemetry::Capture::Event::Fn`; [`Echo`][Echo] 📣 does not depend on `Common::Effect` types                                                                                     |
-| **Any `Tokio` runtime**     | [`Echo`][Echo] 📣 spawns workers with `tokio::spawn` and integrates with any `Tokio`-based `Rust` application; `Build` requires a `Tokio` runtime                                                  |
+| [**Common**][Common] 🧑🏻‍🏭     | Boundary gate and `Telemetry::Capture::Event::Fn`; [`Echo`][Echo] 📣 does not depend on `Common::Effect` types                                                                                   |
+| **Any `Tokio` runtime**     | [`Echo`][Echo] 📣 spawns workers with `tokio::spawn` and integrates with any `Tokio`-based `Rust` application; `Build` requires a `Tokio` runtime                                                |
 | **Generic queue users**     | `Queue::StealingQueue::QueueStealingQueue<TTask>` is generic over `Prioritized::QueuePrioritized` and usable outside the scheduler                                                               |
 
 ---

@@ -415,8 +415,8 @@ graph LR
 
 ## Assembly and Boundary 🧭
 
-`Configuration/Source/Assembly.rs` declares the [`Echo`][Echo] 📣 assembly through
-`Compositional::Element_Assembly!`:
+`Configuration/Source/Assembly.rs` declares the [`Echo`][Echo] 📣 assembly
+through `Compositional::Element_Assembly!`:
 
 | Material    | Division | Operation | Input → Output |
 | ----------- | -------- | --------- | -------------- |
@@ -443,7 +443,8 @@ the graph folds and validates.
   literals are stripped. [`Echo`][Echo] 📣 has no generated tree, so the gate
   does not read [Water][Water] 💧 ledgers.
 
-`Test/Boundary.rs` runs the shared boundary tests for the [`Echo`][Echo] 📣 tree.
+`Test/Boundary.rs` runs the shared boundary tests for the [`Echo`][Echo] 📣
+tree.
 
 ---
 
@@ -539,9 +540,9 @@ about and counted.
 
 ### Nested Work 🧭
 
-When a task already runs on an [`Echo`][Echo] 📣 worker, submitting a child to the
-same bounded pool can stall when every worker is a parent waiting on a child.
-Check `Echo::Scheduler::InWorker::Fn()` and apply the child inline, as
+When a task already runs on an [`Echo`][Echo] 📣 worker, submitting a child to
+the same bounded pool can stall when every worker is a parent waiting on a
+child. Check `Echo::Scheduler::InWorker::Fn()` and apply the child inline, as
 [`Mountain`][Mountain] ⛰️'s `ApplicationRunTime` does:
 
 ```rust

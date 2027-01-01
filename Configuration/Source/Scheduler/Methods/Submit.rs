@@ -21,7 +21,9 @@ impl super::super::EchoScheduler {
 	/// * `Priority` - The priority for this task.
 	pub fn Submit<F>(
 		&self,
+
 		Operation: F,
+
 		Priority: Task::Priority::TaskPriorityEnum,
 	) where
 		F: Future<Output = ()> + Send + 'static, {

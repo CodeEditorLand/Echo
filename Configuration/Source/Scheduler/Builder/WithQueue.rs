@@ -25,7 +25,9 @@ impl super::SchedulerBuilder {
 	/// The builder, for chaining.
 	pub fn WithQueue(
 		mut self,
+
 		Name: &str,
+
 		Limit: Concurrency::SchedulerConcurrency,
 	) -> Self {
 		match Limit {

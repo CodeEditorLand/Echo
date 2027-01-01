@@ -17,6 +17,7 @@ impl EchoTaskRow {
 	/// * `Priority` - The priority for this task.
 	pub fn Create<F>(
 		Operation: F,
+
 		Priority: Priority::TaskPriorityEnum,
 	) -> Self
 	where

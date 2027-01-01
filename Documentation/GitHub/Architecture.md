@@ -131,7 +131,7 @@ scaffolding:
 | `Configuration/Source/Scheduler/Methods/Stop.rs`            | Idempotent shutdown bounded by `StopTimeout::Const`                                                  |
 | `Configuration/Source/Scheduler/Concurrency.rs`             | `Concurrency::SchedulerConcurrency { Limit(usize), Unlimited }`                                      |
 | `Configuration/Source/Scheduler/Drop.rs`                    | Signals workers when the pool is dropped without `Stop`                                              |
-| `Configuration/Source/Scheduler/InWorker.rs`                | `InWorker::Fn() -> bool`, true inside an [`Echo`][Echo] 📣 worker task                                 |
+| `Configuration/Source/Scheduler/InWorker.rs`                | `InWorker::Fn() -> bool`, true inside an [`Echo`][Echo] 📣 worker task                               |
 | `Configuration/Source/Scheduler/RunInside.rs`               | Runs a future with the worker marker set                                                             |
 | `Configuration/Source/Scheduler/StopTimeout.rs`             | `StopTimeout::Const = 5 s`                                                                           |
 | `Configuration/Source/Scheduler/Worker.rs`                  | `Worker::SchedulerWorker` loop state                                                                 |
@@ -347,10 +347,10 @@ schedules the future.
 ### In-Worker Marker 🧭
 
 `Echo::Scheduler::InWorker::Fn()` is true while the current task runs on an
-[`Echo`][Echo] 📣 worker. [`Mountain`][Mountain] ⛰️'s `ApplicationRunTime` checks
-it and applies a nested effect inline instead of submitting it to the same
-bounded pool, which avoids stalling when every worker is a parent waiting on a
-child.
+[`Echo`][Echo] 📣 worker. [`Mountain`][Mountain] ⛰️'s `ApplicationRunTime`
+checks it and applies a nested effect inline instead of submitting it to the
+same bounded pool, which avoids stalling when every worker is a parent waiting
+on a child.
 
 ---
 

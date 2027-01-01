@@ -1,15 +1,15 @@
 # Changelog - [`Echo`][Echo] 📣
 
-[`Echo`][Echo] 📣 is our high-performance work-stealing task scheduler - the Rust
-crate [`Mountain`][Mountain] ⛰️ pulls in for fan-out workloads where a single
-tokio runtime would either contend or under-saturate. This file records what we
-built in our voice, version by version. Format adapted from
+[`Echo`][Echo] 📣 is our high-performance work-stealing task scheduler - the
+Rust crate [`Mountain`][Mountain] ⛰️ pulls in for fan-out workloads where a
+single tokio runtime would either contend or under-saturate. This file records
+what we built in our voice, version by version. Format adapted from
 [Keep a Changelog](https://keepachangelog.com/).
 
 ## [v2.1] - Full Workbench Lift (April 2026)
 
-We did a documentation and surface-polish pass on [`Echo`][Echo] 📣 while the rest
-of the workbench-lift cycle was happening around it.
+We did a documentation and surface-polish pass on [`Echo`][Echo] 📣 while the
+rest of the workbench-lift cycle was happening around it.
 
 ### Added
 
@@ -32,8 +32,8 @@ of the workbench-lift cycle was happening around it.
 We carried the scheduler through the editor-launch cycle without breaking the
 [`Mountain`][Mountain] ⛰️ integration. The workbench-fix commits in this window
 (`aa2b4f9`, `416e963`, both labelled `"fix(workbench)"`) were where
-[`Echo`][Echo] 📣's call sites in [`Mountain`][Mountain] ⛰️ stabilised against the
-new workbench boot order.
+[`Echo`][Echo] 📣's call sites in [`Mountain`][Mountain] ⛰️ stabilised against
+the new workbench boot order.
 
 ### Changed
 
