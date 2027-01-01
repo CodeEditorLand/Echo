@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Count) -> (Struct<TTask>, Vec<Context::Struct<TTask>>)`: builds one
+//! - `Fn(Count) -> (Struct<TTask>, Vec<Context::StealingQueueContextRow<TTask>>)`: builds one
 //!   injector and one set of stealers per priority level and one `Context` per
 //!   worker, in index order.
 //!

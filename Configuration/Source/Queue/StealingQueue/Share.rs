@@ -8,7 +8,7 @@
 //!
 //! ## Limits
 //!
-//! - Holds no local deque: the worker-owned deques live in `Context::Struct`.
+//! - Holds no local deque: the worker-owned deques live in `Context::StealingQueueContextRow`.
 
 /// The components of the queue that every thread may read.
 pub struct StealingQueueShare<TTask> {

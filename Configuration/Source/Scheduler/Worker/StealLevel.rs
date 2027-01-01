@@ -2,12 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&self, Injector, Stealers, Local) -> Option<Task::Struct>`: steals one
+//! - `Fn(&self, Injector, Stealers, Local) -> Option<Task::EchoTaskRow>`: steals one
 //!   task for one priority level through the worker's context.
 //!
 //! ## Limits
 //!
-//! - Delegates to `Context::Struct::Steal`.
+//! - Delegates to `Context::StealingQueueContextRow::Steal`.
 
 impl super::SchedulerWorker {
 	/// Steals one task for one priority level.

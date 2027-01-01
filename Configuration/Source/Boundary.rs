@@ -4,7 +4,7 @@
 //!
 //! - Delegates every rule to `Common::Boundary`: `Scan::Scan_Text::Fn`,
 //!   `Scan::Deps_Of::Fn`, `Scan::Facades_Of::Fn`, `Report::Fn`, `Check::Fn`,
-//!   and the `Summary::Type` type and forbidden tables in `Constants`.
+//!   and the `Summary::BoundarySummaryType` type and forbidden tables in `Constants`.
 //! - `Report::Fn(EchoRoot)` scans the Echo tree with the silent-null scan
 //!   enabled; `Check::Fn(EchoRoot)` refuses as `echo_boundary refused:
 //!   <detail>`.

@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Struct::Submit<F>(&self, Operation: F, Priority: Task::Priority::Enum)`:
-//!   wraps the future in `Task::Struct` and submits it to the pool's queue.
+//! - `Struct::Submit<F>(&self, Operation: F, Priority: Task::Priority::TaskPriorityEnum)`:
+//!   wraps the future in `Task::EchoTaskRow` and submits it to the pool's queue.
 //! - `Struct::SubmitTo<F>(&self, Name: &str, Operation: F, Priority:
-//!   Task::Priority::Enum)`: like `Submit`, but gates the task on the named
+//!   Task::Priority::TaskPriorityEnum)`: like `Submit`, but gates the task on the named
 //!   queue's semaphore when that queue carries a `Limit`; an unknown name or
 //!   `Unlimited` submits ungated.
 //! - `Struct::Stop(&mut self)`: signals every worker, waits at most
@@ -19,7 +19,7 @@
 //!
 //! ## Limits
 //!
-//! - Shutdown drains: `Scheduler::Struct::Stop` sets the flag and workers
+//! - Shutdown drains: `Scheduler::EchoScheduler::Stop` sets the flag and workers
 //!   finish queued work before exiting, bounded by `StopTimeout::Const` per
 //!   worker; a handle that does not stop in time is abandoned with a warning.
 //! - `Stop` is idempotent: a second call sees the flag already false and
@@ -27,7 +27,7 @@
 //! - Named-queue limits apply to `SubmitTo` tasks; a task waiting for a free
 //!   permit occupies its worker until one is released. Untagged `Submit` tasks
 //!   are not subject to named-queue limits. A zero limit is rejected by
-//!   `Builder::Struct::WithQueue` (and defensively skipped in `Create`).
+//!   `Builder::SchedulerBuilder::WithQueue` (and defensively skipped in `Create`).
 //! - Each named queue owns its own semaphore: a limit on one queue never gates
 //!   another queue, so a saturated `Limit(1)` queue cannot block an unrelated
 //!   named queue's permits.
@@ -36,7 +36,7 @@
 //!   is drained before `Normal` or `Low` tasks from any other.
 //! - Dropping the pool without `Stop` only flips the flag and warns; it does
 //!   not await the workers.
-//! - `Create` is crate-private; `Builder::Struct::Build` is the only caller.
+//! - `Create` is crate-private; `Builder::SchedulerBuilder::Build` is the only caller.
 
 tokio::task_local! {
 	// Set while a task runs on an Echo worker so `InWorker` can report it. A

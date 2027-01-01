@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(self) -> Scheduler::Struct`: emits the `land:echo:scheduler:start`
+//! - `Fn(self) -> Scheduler::EchoScheduler`: emits the `land:echo:scheduler:start`
 //!   telemetry event and starts the pool.
 //!
 //! ## Limits
@@ -20,7 +20,7 @@ impl super::SchedulerBuilder {
 	///
 	/// ## Returns
 	///
-	/// A running `Scheduler::Struct`.
+	/// A running `Scheduler::EchoScheduler`.
 	pub fn Build(self) -> super::super::EchoScheduler {
 		// Telemetry: emit one `land:echo:scheduler:start` event per built
 		// pool with its worker count; a no-op when telemetry is disabled.

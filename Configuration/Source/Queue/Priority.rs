@@ -4,7 +4,7 @@
 //!
 //! - `Enum { High, Normal, Low }`: the closed set of deque levels, highest
 //!   first.
-//! - `MUST NOT` admit a fourth level: the three tuples in `Share::Struct` are
+//! - `MUST NOT` admit a fourth level: the three tuples in `Share::StealingQueueShare` are
 //!   fixed length (mechanism: type).
 //!
 //! ## Limits

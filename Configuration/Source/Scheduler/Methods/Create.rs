@@ -13,7 +13,7 @@
 impl super::super::EchoScheduler {
 	/// Creates the pool and starts its workers.
 	///
-	/// Called only by `Builder::Struct::Build`.
+	/// Called only by `Builder::SchedulerBuilder::Build`.
 	///
 	/// ## Parameters
 	///

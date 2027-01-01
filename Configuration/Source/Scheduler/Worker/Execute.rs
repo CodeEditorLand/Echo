@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Identifier, Task)`: executes one task inside `Guarded::Struct`,
+//! - `Fn(Identifier, Task)`: executes one task inside `Guarded::WorkerGuarded`,
 //!   catching a panic so the worker stays alive.
 //!
 //! ## Limits

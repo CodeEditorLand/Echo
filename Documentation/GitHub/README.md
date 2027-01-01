@@ -23,13 +23,13 @@ Refer to [Architecture.md](./Architecture.md) for the architecture overview and
 ## Current shape 📋
 
 - **Task layer.** `Configuration/Source/Task.rs` declares
-  `Task::Struct { Operation, Priority }`. `Task::Operation::Type` is
-  `Pin<Box<dyn Future<Output = ()> + Send>>`; `Task::Struct::Create` boxes and
-  pins a `Send + 'static` future. `Task::Priority::Enum` is the closed, ordered
+  `Task::EchoTaskRow { Operation, Priority }`. `Task::Operation::TaskOperationType` is
+  `Pin<Box<dyn Future<Output = ()> + Send>>`; `Task::EchoTaskRow::Create` boxes and
+  pins a `Send + 'static` future. `Task::Priority::TaskPriorityEnum` is the closed, ordered
   set `High`, `Normal`, `Low`.
 - **Queue layer.** `Configuration/Source/Queue.rs` is generic over
-  `Queue::Prioritized::Trait`. `StealingQueue::Struct<TTask>` is a handle over
-  `Arc<Share::Struct<TTask>>`; the shared half holds three injectors, three
+  `Queue::Prioritized::QueuePrioritized`. `StealingQueue::QueueStealingQueue<TTask>` is a handle over
+  `Arc<Share::StealingQueueShare<TTask>>`; the shared half holds three injectors, three
   stealer lists and a `Notify`, and each worker's `Context` holds three local
   FIFO deques. Submission pushes to the injector its `Rank()` names and wakes
   one idle worker; stealing tries the injector first, then peers from a random
@@ -44,7 +44,7 @@ Refer to [Architecture.md](./Architecture.md) for the architecture overview and
   trying its local deque before the injector and peers at each level. A
   low-priority local batch cannot delay a high-priority injector task, and a
   high-priority burst does not starve low-priority work.
-- **Named-queue limits.** `Concurrency::Enum` is `Limit(usize)` or `Unlimited`.
+- **Named-queue limits.** `Concurrency::SchedulerConcurrency` is `Limit(usize)` or `Unlimited`.
   Each named queue owns its own `Semaphore`; limits are independent, priority
   ordering is global across named queues, and untagged `Submit` tasks are not
   gated. `Limit(0)` is refused.
@@ -81,23 +81,23 @@ Refer to [Architecture.md](./Architecture.md) for the architecture overview and
 | Path                                                        | Role                                                                                               |
 | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | `Configuration/Source/Library.rs`                           | Crate root: `Assembly`, `Boundary`, `Queue`, `Scheduler`, `Task` and the `cfg(test)` `Test` module |
-| `Configuration/Source/Task.rs`                              | `Task::Struct` and module declarations                                                             |
-| `Configuration/Source/Task/Priority.rs`                     | `Task::Priority::Enum` (`High`, `Normal`, `Low`)                                                   |
-| `Configuration/Source/Task/Operation.rs`                    | `Task::Operation::Type` boxed future alias                                                         |
-| `Configuration/Source/Task/Create.rs`                       | `Task::Struct::Create` boxes and pins a future                                                     |
+| `Configuration/Source/Task.rs`                              | `Task::EchoTaskRow` and module declarations                                                             |
+| `Configuration/Source/Task/Priority.rs`                     | `Task::Priority::TaskPriorityEnum` (`High`, `Normal`, `Low`)                                                   |
+| `Configuration/Source/Task/Operation.rs`                    | `Task::Operation::TaskOperationType` boxed future alias                                                         |
+| `Configuration/Source/Task/Create.rs`                       | `Task::EchoTaskRow::Create` boxes and pins a future                                                     |
 | `Configuration/Source/Task/ImplPrioritized.rs`              | Maps task priority to queue priority                                                               |
 | `Configuration/Source/Queue.rs`                             | Queue namespace router                                                                             |
-| `Configuration/Source/Queue/Prioritized.rs`                 | `Prioritized::Trait` rank seam                                                                     |
-| `Configuration/Source/Queue/Priority.rs`                    | `Queue::Priority::Enum`                                                                            |
-| `Configuration/Source/Queue/StealingQueue.rs`               | `StealingQueue::Struct<TTask>` handle                                                              |
+| `Configuration/Source/Queue/Prioritized.rs`                 | `Prioritized::QueuePrioritized` rank seam                                                                     |
+| `Configuration/Source/Queue/Priority.rs`                    | `Queue::Priority::QueuePriorityEnum`                                                                            |
+| `Configuration/Source/Queue/StealingQueue.rs`               | `StealingQueue::QueueStealingQueue<TTask>` handle                                                              |
 | `Configuration/Source/Queue/StealingQueue/Share.rs`         | Shared injectors, stealers and `Notify`                                                            |
 | `Configuration/Source/Queue/StealingQueue/Context.rs`       | Per-worker local deques and shared handle                                                          |
 | `Configuration/Source/Queue/StealingQueue/Create.rs`        | Builds the queue and one context per worker                                                        |
 | `Configuration/Source/Queue/StealingQueue/Submit.rs`        | Enqueue by rank and wake one idle worker                                                           |
 | `Configuration/Source/Queue/StealingQueue/Wake.rs`          | Wake every idle worker on shutdown                                                                 |
 | `Configuration/Source/Queue/StealingQueue/Context/Steal.rs` | Injector-then-peer steal                                                                           |
-| `Configuration/Source/Scheduler.rs`                         | `Scheduler::Struct` pool state                                                                     |
-| `Configuration/Source/Scheduler/Builder.rs`                 | `Scheduler::Builder::Struct`                                                                       |
+| `Configuration/Source/Scheduler.rs`                         | `Scheduler::EchoScheduler` pool state                                                                     |
+| `Configuration/Source/Scheduler/Builder.rs`                 | `Scheduler::Builder::SchedulerBuilder`                                                                       |
 | `Configuration/Source/Scheduler/Builder/Build.rs`           | Emits the start event and creates the pool                                                         |
 | `Configuration/Source/Scheduler/Builder/Create.rs`          | Default builder                                                                                    |
 | `Configuration/Source/Scheduler/Builder/Default.rs`         | Inherent `Default` constructor                                                                     |
@@ -113,7 +113,7 @@ Refer to [Architecture.md](./Architecture.md) for the architecture overview and
 | `Configuration/Source/Scheduler/InWorker.rs`                | `InWorker::Fn()` task-local check                                                                  |
 | `Configuration/Source/Scheduler/RunInside.rs`               | Sets the worker marker for a future                                                                |
 | `Configuration/Source/Scheduler/StopTimeout.rs`             | Five-second per-worker shutdown bound                                                              |
-| `Configuration/Source/Scheduler/Worker.rs`                  | `Worker::Struct` loop state                                                                        |
+| `Configuration/Source/Scheduler/Worker.rs`                  | `Worker::SchedulerWorker` loop state                                                                        |
 | `Configuration/Source/Scheduler/Worker/Create.rs`           | Binds a worker to its context and stop flag                                                        |
 | `Configuration/Source/Scheduler/Worker/Run.rs`              | Worker loop and idle wait                                                                          |
 | `Configuration/Source/Scheduler/Worker/NextTask.rs`         | Priority order and local-before-steal                                                              |
@@ -146,15 +146,15 @@ Refer to [Architecture.md](./Architecture.md) for the architecture overview and
   [`Worker`][Worker] 🍩. [`Rest`][Rest] ⛱️ owns the compiled VS Code tree. There
   is no Output Element.
 - **Consumers.** [`Mountain`][Mountain] ⛰️ is the only Cargo consumer of
-  [`Echo`][Echo] 📣. It holds a shared `Arc<Echo::Scheduler::Struct>` and
+  [`Echo`][Echo] 📣. It holds a shared `Arc<Echo::Scheduler::EchoScheduler>` and
   submits effect work at `Priority::Normal`, or applies the effect inline when
   `Echo::Scheduler::InWorker::Fn()` is true.
 - **[Common][Common] 🧑🏻‍🏭 dependency.** [`Echo`][Echo] 📣 depends on
   [`Common`][Common] 🧑🏻‍🏭 for the boundary gate and the start telemetry event; it
   does not depend on `Common::Effect` types. `Submit` and `SubmitTo` accept any
   `Future<Output = ()> + Send + 'static`.
-- **Generic queue.** `Queue::StealingQueue::Struct` is generic over
-  `Prioritized::Trait` and can be used outside the scheduler. The local deques
+- **Generic queue.** `Queue::StealingQueue::QueueStealingQueue` is generic over
+  `Prioritized::QueuePrioritized` and can be used outside the scheduler. The local deques
   are owned by one worker context and are never shared.
 - **No shell scripts.** [`Maintain`][Maintain] 💪🏻 owns the build, update and
   format CLI; builds are single-Variant through

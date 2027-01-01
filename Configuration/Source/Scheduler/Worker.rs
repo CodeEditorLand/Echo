@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Create::Fn(Context: Context::Struct<Task::Struct>, IsRunning:
+//! - `Create::Fn(Context: Context::StealingQueueContextRow<Task::EchoTaskRow>, IsRunning:
 //!   Arc<AtomicBool>) -> Self`: binds one worker to its context and the pool's
 //!   stop flag.
 //! - `Run::Fn(self)`: loops over the levels in `High`, `Normal`, `Low` order,
@@ -22,7 +22,7 @@
 //! - Work is cooperative: a task that never yields blocks its worker.
 //! - The steal order is fixed here: `High`, then `Normal`, then `Low`; within a
 //!   level the local deque is tried before the injector and peers.
-//! - Draining is bounded by `Scheduler::Struct::Stop`'s per-worker
+//! - Draining is bounded by `Scheduler::EchoScheduler::Stop`'s per-worker
 //!   `StopTimeout::Const`; a queue that does not empty in time is abandoned
 //!   with a warning.
 

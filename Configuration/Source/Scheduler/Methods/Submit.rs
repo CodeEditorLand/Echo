@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn<F>(&self, Operation, Priority)`: wraps the future in `Task::Struct`
+//! - `Fn<F>(&self, Operation, Priority)`: wraps the future in `Task::EchoTaskRow`
 //!   and submits it to the pool's queue.
 //!
 //! ## Limits

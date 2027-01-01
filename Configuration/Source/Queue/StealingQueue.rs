@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Create::Fn(Count: usize) -> (Self, Vec<Context::Struct<TTask>>)`: builds
+//! - `Create::Fn(Count: usize) -> (Self, Vec<Context::StealingQueueContextRow<TTask>>)`: builds
 //!   one injector and one set of stealers per priority level and one `Context`
 //!   per worker, in index order.
 //! - `Submit::Fn(&self, Task: TTask) -> ()`: pushes `<Task>` to the injector
@@ -14,7 +14,7 @@
 //! ## Limits
 //!
 //! - `MUST NOT` share the local deques: they leave only through
-//!   `Context::Struct`, which is moved into one worker.
+//!   `Context::StealingQueueContextRow`, which is moved into one worker.
 //! - The shared half is behind one `Arc`; `Struct<TTask>` is a handle, not the
 //!   queue storage.
 

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(EchoRoot) -> Result<Summary::Type, String>`: delegates to
+//! - `Fn(EchoRoot) -> Result<Summary::BoundarySummaryType, String>`: delegates to
 //!   `Common::Boundary::Report_With(EchoRoot, true)` (silent-null scan
 //!   enabled).
 //!

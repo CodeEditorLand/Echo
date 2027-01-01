@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - Declares `Create`, `Stop`, `Submit` and `SubmitTo`, each a single-method
-//!   `impl Scheduler::Struct` block.
-//! - `MUST` keep the methods inherent on `Scheduler::Struct`; the module path
-//!   is only their home, callers spell `Scheduler::Struct::<Method>`.
+//!   `impl Scheduler::EchoScheduler` block.
+//! - `MUST` keep the methods inherent on `Scheduler::EchoScheduler`; the module path
+//!   is only their home, callers spell `Scheduler::EchoScheduler::<Method>`.
 //!
 //! ## Limits
 //!

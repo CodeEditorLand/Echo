@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&self) -> Option<Task::Struct>`: returns the next task, highest
+//! - `Fn(&self) -> Option<Task::EchoTaskRow>`: returns the next task, highest
 //!   priority level first, local deque before stealing at each level.
 //!
 //! ## Limits

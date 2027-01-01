@@ -4,7 +4,7 @@
 //!
 //! - Declares `Prioritized` (the rank seam), `Priority` (the three deque
 //!   levels) and `StealingQueue` (the shared handle).
-//! - `MUST` stay generic over `Prioritized::Trait`, so any type that states a
+//! - `MUST` stay generic over `Prioritized::QueuePrioritized`, so any type that states a
 //!   rank can be queued.
 //!
 //! ## Limits

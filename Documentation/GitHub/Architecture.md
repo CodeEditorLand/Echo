@@ -34,10 +34,10 @@ own.
 ```mermaid
 graph TB
     subgraph Echo["Echo scheduler"]
-        TASK["Task::Struct<br/>boxed future + priority"]
-        QUEUE["Queue::StealingQueue::Struct<br/>three injectors, three stealer lists, Notify"]
-        SCHED["Scheduler::Struct<br/>worker handles + stop flag + named-queue semaphores"]
-        WORKER["Scheduler::Worker::Struct<br/>local High / Normal / Low FIFO deques"]
+        TASK["Task::EchoTaskRow<br/>boxed future + priority"]
+        QUEUE["Queue::StealingQueue::QueueStealingQueue<br/>three injectors, three stealer lists, Notify"]
+        SCHED["Scheduler::EchoScheduler<br/>worker handles + stop flag + named-queue semaphores"]
+        WORKER["Scheduler::Worker::SchedulerWorker<br/>local High / Normal / Low FIFO deques"]
         TASK -->|"Rank()"| QUEUE
         QUEUE -->|"Context per worker"| WORKER
         SCHED -->|"owns"| QUEUE
@@ -83,15 +83,15 @@ scaffolding:
 |                                                       |
 |  +------------------------+  +----------------------+ |
 |  |       Task layer       |  |   Scheduler layer    | |
-|  |  - Task::Struct        |  |  - Builder::Struct   | |
-|  |  - Task::Priority      |  |  - Scheduler::Struct | |
-|  |  - Task::Operation     |  |  - Worker::Struct    | |
+|  |  - Task::EchoTaskRow        |  |  - Builder::SchedulerBuilder   | |
+|  |  - Task::Priority      |  |  - Scheduler::EchoScheduler | |
+|  |  - Task::Operation     |  |  - Worker::SchedulerWorker    | |
 |  +------------------------+  +----------------------+ |
 |                                                       |
 |  +------------------------+  +----------------------+ |
 |  |       Queue layer      |  |   Element scaffold   | |
-|  |  - Prioritized::Trait  |  |  - Assembly          | |
-|  |  - Priority::Enum      |  |  - Boundary          | |
+|  |  - Prioritized::QueuePrioritized  |  |  - Assembly          | |
+|  |  - Priority::QueuePriorityEnum      |  |  - Boundary          | |
 |  |  - StealingQueue       |  |  - Test (cfg(test))  | |
 |  +------------------------+  +----------------------+ |
 +------------------------------------------------------+
@@ -102,23 +102,23 @@ scaffolding:
 | Path                                                        | Purpose                                                                                              |
 | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | `Configuration/Source/Library.rs`                           | Crate root; declares `Assembly`, `Boundary`, `Queue`, `Scheduler`, `Task` and the `cfg(test)` `Test` |
-| `Configuration/Source/Task.rs`                              | `Task::Struct { Operation, Priority }`                                                               |
-| `Configuration/Source/Task/Priority.rs`                     | `Task::Priority::Enum` (`High`, `Normal`, `Low`; ordered)                                            |
-| `Configuration/Source/Task/Operation.rs`                    | `Task::Operation::Type = Pin<Box<dyn Future<Output = ()> + Send>>`                                   |
-| `Configuration/Source/Task/Create.rs`                       | `Task::Struct::Create` boxes and pins a future                                                       |
-| `Configuration/Source/Task/ImplPrioritized.rs`              | Maps `Task::Priority::Enum` to `Queue::Priority::Enum`                                               |
+| `Configuration/Source/Task.rs`                              | `Task::EchoTaskRow { Operation, Priority }`                                                               |
+| `Configuration/Source/Task/Priority.rs`                     | `Task::Priority::TaskPriorityEnum` (`High`, `Normal`, `Low`; ordered)                                            |
+| `Configuration/Source/Task/Operation.rs`                    | `Task::Operation::TaskOperationType = Pin<Box<dyn Future<Output = ()> + Send>>`                                   |
+| `Configuration/Source/Task/Create.rs`                       | `Task::EchoTaskRow::Create` boxes and pins a future                                                       |
+| `Configuration/Source/Task/ImplPrioritized.rs`              | Maps `Task::Priority::TaskPriorityEnum` to `Queue::Priority::TaskPriorityEnum`                                               |
 | `Configuration/Source/Queue.rs`                             | Queue namespace router                                                                               |
 | `Configuration/Source/Queue/Prioritized.rs`                 | `Prioritized::Trait { type Kind; fn Rank(&self) -> Self::Kind }`                                     |
-| `Configuration/Source/Queue/Priority.rs`                    | `Queue::Priority::Enum` (`High`, `Normal`, `Low`)                                                    |
-| `Configuration/Source/Queue/StealingQueue.rs`               | `StealingQueue::Struct<TTask>` handle over `Arc<Share::Struct<TTask>>`                               |
+| `Configuration/Source/Queue/Priority.rs`                    | `Queue::Priority::QueuePriorityEnum` (`High`, `Normal`, `Low`)                                                    |
+| `Configuration/Source/Queue/StealingQueue.rs`               | `StealingQueue::QueueStealingQueue<TTask>` handle over `Arc<Share::StealingQueueShare<TTask>>`                               |
 | `Configuration/Source/Queue/StealingQueue/Share.rs`         | Shared injectors, stealer lists and `Notify`                                                         |
 | `Configuration/Source/Queue/StealingQueue/Context.rs`       | One worker's index, three local deques and the shared handle                                         |
 | `Configuration/Source/Queue/StealingQueue/Create.rs`        | Builds the queue and one `Context` per worker                                                        |
 | `Configuration/Source/Queue/StealingQueue/Submit.rs`        | Pushes a task to the injector its `Rank` names and wakes one idle worker                             |
 | `Configuration/Source/Queue/StealingQueue/Wake.rs`          | Wakes every idle worker and leaves one permit for a late waiter                                      |
 | `Configuration/Source/Queue/StealingQueue/Context/Steal.rs` | Tries the injector, then every peer from a random start, skipping self                               |
-| `Configuration/Source/Scheduler.rs`                         | `Scheduler::Struct` pool state                                                                       |
-| `Configuration/Source/Scheduler/Builder.rs`                 | `Scheduler::Builder::Struct`                                                                         |
+| `Configuration/Source/Scheduler.rs`                         | `Scheduler::EchoScheduler` pool state                                                                       |
+| `Configuration/Source/Scheduler/Builder.rs`                 | `Scheduler::Builder::SchedulerBuilder`                                                                         |
 | `Configuration/Source/Scheduler/Builder/Build.rs`           | Emits `land:echo:scheduler:start` and starts the pool                                                |
 | `Configuration/Source/Scheduler/Builder/Create.rs`          | Default builder: logical CPU count, at least two                                                     |
 | `Configuration/Source/Scheduler/Builder/Default.rs`         | Inherent `Default` constructor delegating to `Create`                                                |
@@ -126,15 +126,15 @@ scaffolding:
 | `Configuration/Source/Scheduler/Builder/WithQueue.rs`       | Records a named-queue limit; `Limit(0)` is refused                                                   |
 | `Configuration/Source/Scheduler/Methods.rs`                 | Router for the pool's inherent methods                                                               |
 | `Configuration/Source/Scheduler/Methods/Create.rs`          | Creates the pool and spawns one Tokio task per worker                                                |
-| `Configuration/Source/Scheduler/Methods/Submit.rs`          | Wraps a future in a `Task::Struct` and submits it                                                    |
+| `Configuration/Source/Scheduler/Methods/Submit.rs`          | Wraps a future in a `Task::EchoTaskRow` and submits it                                                    |
 | `Configuration/Source/Scheduler/Methods/SubmitTo.rs`        | Submits to a named queue, gated by that queue's semaphore                                            |
 | `Configuration/Source/Scheduler/Methods/Stop.rs`            | Idempotent shutdown bounded by `StopTimeout::Const`                                                  |
-| `Configuration/Source/Scheduler/Concurrency.rs`             | `Concurrency::Enum { Limit(usize), Unlimited }`                                                      |
+| `Configuration/Source/Scheduler/Concurrency.rs`             | `Concurrency::SchedulerConcurrency { Limit(usize), Unlimited }`                                                      |
 | `Configuration/Source/Scheduler/Drop.rs`                    | Signals workers when the pool is dropped without `Stop`                                              |
 | `Configuration/Source/Scheduler/InWorker.rs`                | `InWorker::Fn() -> bool`, true inside an [Echo][Echo] 📣 worker task                                 |
 | `Configuration/Source/Scheduler/RunInside.rs`               | Runs a future with the worker marker set                                                             |
 | `Configuration/Source/Scheduler/StopTimeout.rs`             | `StopTimeout::Const = 5 s`                                                                           |
-| `Configuration/Source/Scheduler/Worker.rs`                  | `Worker::Struct` loop state                                                                          |
+| `Configuration/Source/Scheduler/Worker.rs`                  | `Worker::SchedulerWorker` loop state                                                                          |
 | `Configuration/Source/Scheduler/Worker/Create.rs`           | Binds a worker to its context and the stop flag                                                      |
 | `Configuration/Source/Scheduler/Worker/Run.rs`              | Worker loop; drains on stop; waits up to 5 ms when idle                                              |
 | `Configuration/Source/Scheduler/Worker/NextTask.rs`         | Highest-priority task first; local deque before stealing at each level                               |
@@ -154,8 +154,8 @@ scaffolding:
 
 ## Priority System 📊
 
-Tasks are classified into three closed priority tiers. `Task::Priority::Enum` is
-ordered (`PartialOrd`/`Ord`), and `Queue::Prioritized::Trait` lets the queue
+Tasks are classified into three closed priority tiers. `Task::Priority::TaskPriorityEnum` is
+ordered (`PartialOrd`/`Ord`), and `Queue::Prioritized::QueuePrioritized` lets the queue
 read a rank without comparing task values.
 
 | Priority   | Use case                                              | Placement                                                                   |
@@ -209,20 +209,20 @@ graph LR
 ```
 
 [`Echo`][Echo] 📣 implements a work-stealing scheduler using `crossbeam-deque`'s
-injector/stealer pattern. `Queue::StealingQueue::Struct<TTask>` is a handle over
-`Arc<Share::Struct<TTask>>`; the shared half holds one injector and one stealer
+injector/stealer pattern. `Queue::StealingQueue::QueueStealingQueue<TTask>` is a handle over
+`Arc<Share::StealingQueueShare<TTask>>`; the shared half holds one injector and one stealer
 list per priority level plus a `tokio::sync::Notify`.
 
 ### Per-Worker Structure ⚙️
 
 ```text
-Worker task (Context::Struct<Task::Struct>)
+Worker task (Context::StealingQueueContextRow<Task::EchoTaskRow>)
   +---> Identifier (usize)
   +---> Local: (Worker<Task>, Worker<Task>, Worker<Task>)
   |       +---> High FIFO deque
   |       +---> Normal FIFO deque
   |       +---> Low FIFO deque
-  +---> Share: Arc<Share::Struct<Task::Struct>>
+  +---> Share: Arc<Share::StealingQueueShare<Task::EchoTaskRow>>
           +---> Injector: (Injector, Injector, Injector)   // High, Normal, Low
           +---> Stealer: (Vec<Stealer>, Vec<Stealer>, Vec<Stealer>)
           +---> Wake: tokio::sync::Notify
@@ -233,8 +233,8 @@ Worker task (Context::Struct<Task::Struct>)
 
 ### Task Submission 📝
 
-1. **External submission:** `Scheduler::Struct::Submit` wraps the future in
-   `Task::Struct::Create` and calls `StealingQueue::Struct::Submit`. The queue
+1. **External submission:** `Scheduler::EchoScheduler::Submit` wraps the future in
+   `Task::EchoTaskRow::Create` and calls `StealingQueue::QueueStealingQueue::Submit`. The queue
    pushes the task to the injector its `Rank()` names and calls
    `Notify::notify_one()`.
 2. **Internal submission:** a worker that spawns a subtask submits it the same
@@ -260,13 +260,13 @@ Worker task (Context::Struct<Task::Struct>)
 
 ## Scheduler Configuration ⚙️
 
-`Scheduler::Builder::Struct` is the fluent builder. `Create` and `Default`
+`Scheduler::Builder::SchedulerBuilder` is the fluent builder. `Create` and `Default`
 produce a builder whose count is `num_cpus::get().max(2)`.
 
 ```rust
-use Echo::Scheduler::Builder::Struct as SchedulerBuilder;
-use Echo::Scheduler::Concurrency::Enum as Concurrency;
-use Echo::Task::Priority::Enum as Priority;
+use Echo::Scheduler::Builder::SchedulerBuilder as SchedulerBuilder;
+use Echo::Scheduler::Concurrency::SchedulerConcurrency as Concurrency;
+use Echo::Task::Priority::TaskPriorityEnum as Priority;
 
 let mut scheduler = SchedulerBuilder::Create()
     .WithWorkerCount(8)
@@ -284,11 +284,11 @@ scheduler.Stop().await;
 | `WithQueue(Name, Limit)` | No named queues                 | Records a named-queue limit; `Limit(0)` is refused and not recorded; an unknown name or `Unlimited` submits ungated |
 | `Build()`                | -                               | Emits `land:echo:scheduler:start` with `worker_count`, then creates the pool                                        |
 
-- `Scheduler::Struct::Create` is crate-private; `Build` is the only way to start
+- `Scheduler::EchoScheduler::Create` is crate-private; `Build` is the only way to start
   a pool.
 - `Build` panics outside a Tokio runtime because each worker is started with
   `tokio::spawn`.
-- `Concurrency::Enum` is `Limit(usize)` or `Unlimited`. Each named queue owns
+- `Concurrency::SchedulerConcurrency` is `Limit(usize)` or `Unlimited`. Each named queue owns
   its own `Semaphore`; limits are independent, and a task waiting for a permit
   occupies its worker until one is released.
 - Priority ordering is global across named queues: a `High` task from one named
@@ -303,14 +303,14 @@ scheduler.Stop().await;
 ### Integration with [Mountain][Mountain] ⛰️ 🔗
 
 [`Mountain`][Mountain] ⛰️ is the only Cargo consumer of [`Echo`][Echo] 📣. It
-builds one pool and stores a shared `Arc<Echo::Scheduler::Struct>`;
+builds one pool and stores a shared `Arc<Echo::Scheduler::EchoScheduler>`;
 [`Mountain`][Mountain] ⛰️'s `ApplicationRunTime` submits effect work to that
 pool at `Priority::Normal`, or applies the effect inline when
 `Echo::Scheduler::InWorker::Fn()` is true.
 
 ```rust
-use Echo::Scheduler::Builder::Struct as SchedulerBuilder;
-use Echo::Task::Priority::Enum as Priority;
+use Echo::Scheduler::Builder::SchedulerBuilder as SchedulerBuilder;
+use Echo::Task::Priority::TaskPriorityEnum as Priority;
 
 // Create a pool with the default worker count.
 let scheduler = SchedulerBuilder::Create().Build();
@@ -355,7 +355,7 @@ child.
 
 ## Shutdown 🛑
 
-`Scheduler::Struct::Stop` is idempotent and bounded:
+`Scheduler::EchoScheduler::Stop` is idempotent and bounded:
 
 1. It swaps the stop flag to `false`; a second call returns immediately.
 2. It calls `Queue::Wake`, which notifies every idle worker so they observe the
@@ -380,7 +380,7 @@ workload-dependent. The design properties below are the verifiable claims.
 
 | Property           | Implementation                                                                                                   |
 | ------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| Task allocation    | One `Box::pin` per `Task::Struct::Create`; `Task::Operation::Type` is `Pin<Box<dyn Future<Output = ()> + Send>>` |
+| Task allocation    | One `Box::pin` per `Task::EchoTaskRow::Create`; `Task::Operation::TaskOperationType` is `Pin<Box<dyn Future<Output = ()> + Send>>` |
 | Queue contention   | Lock-free `crossbeam-deque` injectors and local deques; no mutex                                                 |
 | Idle wake          | `Notify` with a 5 ms timeout; a submission wakes one idle worker                                                 |
 | Priority order     | `High`, then `Normal`, then `Low`; local deque before injector and peers at each level                           |

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `impl Prioritized::Trait for Struct`: `Rank(&self) ->
-//!   Queue::Priority::Enum` translates the task's priority into the queue's
+//! - `impl Prioritized::QueuePrioritized for Struct`: `Rank(&self) ->
+//!   Queue::Priority::TaskPriorityEnum` translates the task's priority into the queue's
 //!   enum (mechanism: `match`).
 //!
 //! ## Limits
