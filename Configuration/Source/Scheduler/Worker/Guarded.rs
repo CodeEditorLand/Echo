@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: a task future whose polls are guarded so a panic cannot kill the
+//! - `WorkerGuarded`: a task future whose polls are guarded so a panic cannot kill the
 //!   worker.
 //! - `ImplFuture`: `Output = Result<(), Box<dyn Any + Send>>`; catches a panic
 //!   at the poll boundary.

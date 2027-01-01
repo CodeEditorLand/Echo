@@ -333,7 +333,7 @@ Element/Echo/
 │   ├── Build.rs                    # Emit package version and build identity through Identity
 │   └── Source/                     # Echo crate root (rlib), path = Configuration/Source/Library.rs
 │       ├── Library.rs              # Module index: Assembly, Boundary, Queue, Scheduler, Task, Test
-│       ├── Assembly.rs             # Composite::Material::Assembly::Struct: Task, Queue, Scheduler
+│       ├── Assembly.rs             # Composite::Material::Assembly::MaterialAssembly: Task, Queue, Scheduler
 │       ├── Boundary.rs             # Product-plane boundary gate delegating to Common::Boundary
 │       ├── Boundary/
 │       │   ├── Check.rs            # Hard gate refusing as echo_boundary refused: <detail>
@@ -571,7 +571,7 @@ them.
 | [`Common`][Common] 🧑🏻‍🏭 | Boundary gate and `Telemetry::Capture::Event::Fn` for the scheduler start event                                                      |
 | `Compositional`       | `Element_Assembly!` for `Configuration/Source/Assembly.rs` and `Element_Assembly_Test!` for `Test/Assembly.rs`                       |
 | `Identity`            | Build-script directives for `Configuration/Build.rs`                                                                                 |
-| `Composite`           | The `Composite::Material::Assembly::Struct` model the assembly declaration folds into                                                |
+| `Composite`           | The `Composite::Material::Assembly::MaterialAssembly` model the assembly declaration folds into                                                |
 
 ### Telemetry 📡
 

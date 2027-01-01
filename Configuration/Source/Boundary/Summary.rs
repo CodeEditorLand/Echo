@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Type`: `Common::Boundary::Summary`, the report shape `Report::Fn`
+//! - `BoundarySummaryType`: `Common::Boundary::Summary`, the report shape `Report::Fn`
 //!   returns.
 //!
 //! ## Limits
