@@ -1,4 +1,4 @@
-# [Echo][Echo] 📣 - Work-Stealing Task Scheduler Element
+# [`Echo`][Echo] 📣 - Work-Stealing Task Scheduler Element
 
 [`Echo`][Echo] 📣 is the bounded work-stealing task scheduler for
 [`Land`][Land] 🏞️. It provides three priority tiers (`High`, `Normal`, `Low`),
@@ -56,7 +56,7 @@ Refer to [Architecture.md][EchoArch] for the architecture overview and
   warned about and never propagated. Dropping the pool without `Stop` signals
   the workers but does not await them.
 - **In-worker marker.** `Scheduler::InWorker::Fn()` is true while a task runs on
-  an [Echo][Echo] 📣 worker. [`Mountain`][Mountain] ⛰️'s `ApplicationRunTime`
+  an [`Echo`][Echo] 📣 worker. [`Mountain`][Mountain] ⛰️'s `ApplicationRunTime`
   applies a nested effect inline when the marker is set instead of submitting it
   to the same bounded pool.
 - **Telemetry.** `Builder::Build` emits one `land:echo:scheduler:start` span per
@@ -151,7 +151,7 @@ Refer to [Architecture.md][EchoArch] for the architecture overview and
   [`Echo`][Echo] 📣. It holds a shared `Arc<Echo::Scheduler::EchoScheduler>` and
   submits effect work at `Priority::Normal`, or applies the effect inline when
   `Echo::Scheduler::InWorker::Fn()` is true.
-- **[Common][Common] 🧑🏻‍🏭 dependency.** [`Echo`][Echo] 📣 depends on
+- **[`Common`][Common] 🧑🏻‍🏭 dependency.** [`Echo`][Echo] 📣 depends on
   [`Common`][Common] 🧑🏻‍🏭 for the boundary gate and the start telemetry event; it
   does not depend on `Common::Effect` types. `Submit` and `SubmitTo` accept any
   `Future<Output = ()> + Send + 'static`.
@@ -167,7 +167,7 @@ Refer to [Architecture.md][EchoArch] for the architecture overview and
   and latency are workload-dependent; the documented properties are design
   properties.
 - **Boundary gate.** The gate delegates to `Common::Boundary`, scans the
-  [Echo][Echo] 📣 tree with the silent-null scan enabled, and owns no second
+  [`Echo`][Echo] 📣 tree with the silent-null scan enabled, and owns no second
   forbidden-token or forbidden-dependency list. [`Echo`][Echo] 📣 has no
   generated tree.
 

@@ -5,8 +5,9 @@
 //! - `Emoji: &str`: the emoji the index card leads with (`📣`).
 //! - `Template(Model: &Model) -> impl View + use<'_>`: renders `<Emoji>
 //!   [**<Name>**](<URL>)` with Topcoat's `view!`.
-//! - `MUST` take the name and URL from `TemplateCore::Model::TemplateCoreModelRow`, never
-//!   from literals in this file.
+//! - `MUST` take the name and URL from
+//!   `TemplateCore::Model::TemplateCoreModelRow`, never from literals in this
+//!   file.
 //! - `MUST` keep the literal pieces HTML-inert; interpolated values are escaped
 //!   by Topcoat.
 //!
@@ -20,7 +21,6 @@ pub const Emoji: &str = "📣";
 
 /// Render this Element's index card.
 pub fn Template(Model: &Model) -> impl View + use<'_> {
-
 	let cx = Cx::new();
 
 	view! {
@@ -32,5 +32,4 @@ use topcoat::{
 	context::Cx,
 	view::{View, view},
 };
-
 use ::TemplateCore::Model::TemplateCoreModelRow as Model;

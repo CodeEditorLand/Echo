@@ -1,4 +1,4 @@
-# [Echo][Echo] 📣 Deep Dive
+# [`Echo`][Echo] 📣 Deep Dive
 
 [`Echo`][Echo] 📣 is the bounded work-stealing task scheduler for
 [`Land`][Land] 🏞️. This document goes beyond [Architecture.md][EchoArch] into
@@ -415,7 +415,7 @@ graph LR
 
 ## Assembly and Boundary 🧭
 
-`Configuration/Source/Assembly.rs` declares the [Echo][Echo] 📣 assembly through
+`Configuration/Source/Assembly.rs` declares the [`Echo`][Echo] 📣 assembly through
 `Compositional::Element_Assembly!`:
 
 | Material    | Division | Operation | Input → Output |
@@ -432,7 +432,7 @@ the graph folds and validates.
 
 - `Boundary::Check::Fn(EchoRoot)` is the hard gate and refuses as
   `echo_boundary refused: <detail>`.
-- `Boundary::Report::Fn(EchoRoot)` scans the [Echo][Echo] 📣 tree with the
+- `Boundary::Report::Fn(EchoRoot)` scans the [`Echo`][Echo] 📣 tree with the
   silent-null scan enabled.
 - `Configuration/Source/Boundary/Constants.rs` re-exports views of
   `Common::Boundary::FORBIDDEN_DEPS` and `Common::Boundary::FORBIDDEN_TOKENS`;
@@ -443,7 +443,7 @@ the graph folds and validates.
   literals are stripped. [`Echo`][Echo] 📣 has no generated tree, so the gate
   does not read [Water][Water] 💧 ledgers.
 
-`Test/Boundary.rs` runs the shared boundary tests for the [Echo][Echo] 📣 tree.
+`Test/Boundary.rs` runs the shared boundary tests for the [`Echo`][Echo] 📣 tree.
 
 ---
 
@@ -539,7 +539,7 @@ about and counted.
 
 ### Nested Work 🧭
 
-When a task already runs on an [Echo][Echo] 📣 worker, submitting a child to the
+When a task already runs on an [`Echo`][Echo] 📣 worker, submitting a child to the
 same bounded pool can stall when every worker is a parent waiting on a child.
 Check `Echo::Scheduler::InWorker::Fn()` and apply the child inline, as
 [`Mountain`][Mountain] ⛰️'s `ApplicationRunTime` does:

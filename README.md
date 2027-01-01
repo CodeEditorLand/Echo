@@ -95,11 +95,11 @@ worker that will not stop is abandoned after a five-second bound."_
 [**Echo**][Echo] 📣 is the bounded work-stealing task scheduler for `Rust`. It
 decides which work runs when - and on which worker. [`Mountain`][Mountain] ⛰️,
 the native `Rust`/`Tauri` backend, builds one pool and submits effect work to
-it. [Echo][Echo] 📣 itself knows nothing about effects: `Submit` and `SubmitTo`
+it. [`Echo`][Echo] 📣 itself knows nothing about effects: `Submit` and `SubmitTo`
 accept any `Future<Output = ()> + Send + 'static`.
 
 The standard `tokio::spawn` is fine for network I/O, but it has no priority, no
-named-queue backpressure and no structured shutdown. [Echo][Echo] 📣 adds three
+named-queue backpressure and no structured shutdown. [`Echo`][Echo] 📣 adds three
 mechanisms:
 
 - **Priorities** - Tasks carry `High`, `Normal` or `Low`. Each priority has one
@@ -122,7 +122,7 @@ effect inline instead of submitting it to the same bounded pool. A task that
 panics does not take down its worker, and shutdown drains queued tasks within
 the per-worker timeout.
 
-[Echo][Echo] 📣 is three layers plus Element scaffolding. `Task` owns the
+[`Echo`][Echo] 📣 is three layers plus Element scaffolding. `Task` owns the
 schedulable unit: a boxed future and its priority. `Queue` owns the generic
 priority-aware work-stealing queue and is usable outside the scheduler.
 `Scheduler` owns the worker pool, the builder API, named-queue semaphores and
@@ -189,7 +189,7 @@ the in-worker marker. `Assembly` and `Boundary` are the Element scaffolding.
 
 - **In-Worker Marker.**
 
-    `Scheduler::InWorker::Fn()` is true while a task runs on an [Echo][Echo] 📣
+    `Scheduler::InWorker::Fn()` is true while a task runs on an [`Echo`][Echo] 📣
     worker. [`Mountain`][Mountain] ⛰️'s `ApplicationRunTime` uses this to apply
     a child effect inline instead of resubmitting it to the same bounded pool,
     which avoids stalling when every worker is a parent waiting on a child.
@@ -281,13 +281,13 @@ graph LR
 
 | Path                                        | Protocol / Mechanism                         | Use Case                                                                                                                           |
 | ------------------------------------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| [`Mountain`][Mountain] ⛰️ → [Echo][Echo] 📣 | `Submit(Future, Priority::TaskPriorityEnum)` | Dispatch effect work to the pool at `Priority::Normal`; `ApplicationRunTime` applies a nested effect inline when `InWorker` is set |
+| [`Mountain`][Mountain] ⛰️ → [`Echo`][Echo] 📣 | `Submit(Future, Priority::TaskPriorityEnum)` | Dispatch effect work to the pool at `Priority::Normal`; `ApplicationRunTime` applies a nested effect inline when `InWorker` is set |
 | Worker → Local Deque                        | `crossbeam-deque::Worker` FIFO               | Each worker pops its own `High`, `Normal`, `Low` deque first at each level                                                         |
 | Worker → Injector                           | `crossbeam-deque::Injector` steal            | A worker whose local deque for a level is empty calls `steal_batch_and_pop` on that level's injector                               |
 | Worker → Peer Worker                        | `crossbeam-deque::Stealer` steal             | Workers walk every peer once from a random start, skipping themselves                                                              |
 | Worker → `Share::Wake`                      | `tokio::sync::Notify`                        | Idle workers wait up to five milliseconds; a submission calls `notify_one`; `Stop` calls `notify_waiters` and leaves one permit    |
-| Anything → [Echo][Echo] 📣                  | `Submit` / `SubmitTo`                        | Any caller can submit any `Future<Output = ()> + Send + 'static`; `SubmitTo` gates on a named-queue semaphore                      |
-| [Echo][Echo] 📣 → [Common][Common] 🧑🏻‍🏭       | `Common::Telemetry::Capture::Event::Fn`      | One `land:echo:scheduler:start` event per built pool, with `worker_count`; OTLP-only and development opt-in                        |
+| Anything → [`Echo`][Echo] 📣                  | `Submit` / `SubmitTo`                        | Any caller can submit any `Future<Output = ()> + Send + 'static`; `SubmitTo` gates on a named-queue semaphore                      |
+| [`Echo`][Echo] 📣 → [`Common`][Common] 🧑🏻‍🏭       | `Common::Telemetry::Capture::Event::Fn`      | One `land:echo:scheduler:start` event per built pool, with `worker_count`; OTLP-only and development opt-in                        |
 
 ---
 
@@ -417,23 +417,23 @@ pool and holds a shared `Arc<Echo::Scheduler::EchoScheduler>`. Its
 work to the pool at `Priority::Normal` and awaits a oneshot reply; when
 `Echo::Scheduler::InWorker::Fn()` is true it applies the effect inline instead
 of submitting it to the same bounded pool. [`Mountain`][Mountain] ⛰️ wraps
-effects; [Echo][Echo] 📣 schedules futures and does not depend on
+effects; [`Echo`][Echo] 📣 schedules futures and does not depend on
 `Common::Effect` types.
 
-[Echo][Echo] 📣 sits alongside [**Common**][Common] 🧑🏻‍🏭 (shared abstract
+[`Echo`][Echo] 📣 sits alongside [**Common**][Common] 🧑🏻‍🏭 (shared abstract
 foundation, boundary gate and telemetry capture), [**Rest**][Rest] ⛱️ (bundler
 and server pipeline), [**Cocoon**][Cocoon] 🦋 (extension host) and
 [**Air**][Air] 🪁 (background daemon). [`Mountain`][Mountain] ⛰️ is
-[Echo][Echo] 📣's only Cargo consumer; any other caller holding a scheduler
+[`Echo`][Echo] 📣's only Cargo consumer; any other caller holding a scheduler
 handle can submit through `Submit` or `SubmitTo`.
 
 ### Integration 🔗
 
-| Consumer                    | How [Echo][Echo] 📣 is Used                                                                                                                                                                                                                          |
+| Consumer                    | How [`Echo`][Echo] 📣 is Used                                                                                                                                                                                                                          |
 | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [**Mountain**][Mountain] ⛰️ | Builds one pool, holds `Arc<Echo::Scheduler::EchoScheduler>`, submits effect work via `Submit(Future, Priority::TaskPriorityEnum)` at `Normal`, and checks `Echo::Scheduler::InWorker::Fn()` to apply a child effect inline instead of re-submitting |
-| [**Common**][Common] 🧑🏻‍🏭     | Supplies the boundary gate (`Common::Boundary`) and `Common::Telemetry::Capture::Event::Fn`, which `Builder::Build` calls for `land:echo:scheduler:start`; [Echo][Echo] 📣 does not depend on `Common::Effect` types                                 |
-| **Any `Tokio` runtime**     | [Echo][Echo] 📣 spawns its workers with `tokio::spawn`, so it runs inside any `Tokio`-based `Rust` application without its own runtime; `Build` panics outside a `Tokio` runtime                                                                     |
+| [**Common**][Common] 🧑🏻‍🏭     | Supplies the boundary gate (`Common::Boundary`) and `Common::Telemetry::Capture::Event::Fn`, which `Builder::Build` calls for `land:echo:scheduler:start`; [`Echo`][Echo] 📣 does not depend on `Common::Effect` types                                 |
+| **Any `Tokio` runtime**     | [`Echo`][Echo] 📣 spawns its workers with `tokio::spawn`, so it runs inside any `Tokio`-based `Rust` application without its own runtime; `Build` panics outside a `Tokio` runtime                                                                     |
 | [**Maintain**][Maintain] 💪🏻 | Owns the build, update and format CLI and collects `Source/Template.rs` through `Grammar::Template!` to write the Element index card                                                                                                                 |
 
 ---
@@ -441,15 +441,15 @@ handle can submit through `Submit` or `SubmitTo`.
 ## Plane and ownership 🧭
 
 - **Plane:** Product plane.
-- **Owner:** [Echo][Echo] 📣.
-- **Writes:** The [Echo][Echo] 📣 library, its tests and its Element card.
+- **Owner:** [`Echo`][Echo] 📣.
+- **Writes:** The [`Echo`][Echo] 📣 library, its tests and its Element card.
 - **Gates:** `cargo test -p Echo` and the Element boundary gate
   (`Test/Boundary.rs`).
 - **Boundary:** `Configuration/Source/Boundary.rs` delegates to
-  `Common::Boundary`; [Echo][Echo] 📣 owns no second forbidden-token or
+  `Common::Boundary`; [`Echo`][Echo] 📣 owns no second forbidden-token or
   forbidden-dependency list.
 - **No shell scripts:** [`Maintain`][Maintain] 💪🏻 owns the build, update and
-  format CLI; [Echo][Echo] 📣 has no `.sh` scripts of its own.
+  format CLI; [`Echo`][Echo] 📣 has no `.sh` scripts of its own.
 
 ---
 
@@ -459,7 +459,7 @@ handle can submit through `Submit` or `SubmitTo`.
 
 - **Rust** 1.85 or later (edition 2024; the workspace pins a nightly toolchain
   with `rustfmt`, `clippy` and `rust-src`)
-- A `Tokio` runtime with the time driver enabled ([Echo][Echo] 📣 uses
+- A `Tokio` runtime with the time driver enabled ([`Echo`][Echo] 📣 uses
   `tokio::spawn` and `tokio::time::timeout`)
 
 ### Build 📦
@@ -580,14 +580,14 @@ them.
 the `worker_count` attribute. Emission is OTLP-only and development opt-in: the
 event is a no-op when the gate is closed, and the gate requires a debug build
 plus `Capture` and `Emit`. Span timestamps are Unix-epoch nanoseconds.
-[Echo][Echo] 📣 exposes no scheduler metrics API; throughput and latency are
+[`Echo`][Echo] 📣 exposes no scheduler metrics API; throughput and latency are
 workload-dependent, and the documented properties are design properties.
 
 ---
 
 ## Security 🔒
 
-As a pure library crate, [Echo][Echo] 📣 provides architectural guarantees
+As a pure library crate, [`Echo`][Echo] 📣 provides architectural guarantees
 rather than runtime enforcement:
 
 | Layer                   | Mechanism                                                                                                                                                                                    |
@@ -604,13 +604,13 @@ rather than runtime enforcement:
 
 ## Compatibility 🔌
 
-[Echo][Echo] 📣 is designed to be compatible with:
+[`Echo`][Echo] 📣 is designed to be compatible with:
 
 | Target                      | Integration                                                                                                                                                                                      |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | [**Mountain**][Mountain] ⛰️ | Only Cargo consumer - builds one pool, holds `Arc<Echo::Scheduler::EchoScheduler>`, submits effect work at `Normal` and checks `Scheduler::InWorker::Fn()` before applying a child effect inline |
-| [**Common**][Common] 🧑🏻‍🏭     | Boundary gate and `Telemetry::Capture::Event::Fn`; [Echo][Echo] 📣 does not depend on `Common::Effect` types                                                                                     |
-| **Any `Tokio` runtime**     | [Echo][Echo] 📣 spawns workers with `tokio::spawn` and integrates with any `Tokio`-based `Rust` application; `Build` requires a `Tokio` runtime                                                  |
+| [**Common**][Common] 🧑🏻‍🏭     | Boundary gate and `Telemetry::Capture::Event::Fn`; [`Echo`][Echo] 📣 does not depend on `Common::Effect` types                                                                                     |
+| **Any `Tokio` runtime**     | [`Echo`][Echo] 📣 spawns workers with `tokio::spawn` and integrates with any `Tokio`-based `Rust` application; `Build` requires a `Tokio` runtime                                                  |
 | **Generic queue users**     | `Queue::StealingQueue::QueueStealingQueue<TTask>` is generic over `Prioritized::QueuePrioritized` and usable outside the scheduler                                                               |
 
 ---
