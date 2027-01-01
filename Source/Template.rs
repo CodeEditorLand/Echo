@@ -5,7 +5,7 @@
 //! - `Emoji: &str`: the emoji the index card leads with (`📣`).
 //! - `Template(Model: &Model) -> impl View + use<'_>`: renders `<Emoji>
 //!   [**<Name>**](<URL>)` with Topcoat's `view!`.
-//! - `MUST` take the name and URL from `TemplateCore::Model::Struct`, never
+//! - `MUST` take the name and URL from `TemplateCore::Model::TemplateCoreModelRow`, never
 //!   from literals in this file.
 //! - `MUST` keep the literal pieces HTML-inert; interpolated values are escaped
 //!   by Topcoat.
