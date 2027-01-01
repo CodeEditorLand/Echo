@@ -4,8 +4,9 @@
 //!
 //! - Declares `Create`, `Stop`, `Submit` and `SubmitTo`, each a single-method
 //!   `impl Scheduler::EchoScheduler` block.
-//! - `MUST` keep the methods inherent on `Scheduler::EchoScheduler`; the module path
-//!   is only their home, callers spell `Scheduler::EchoScheduler::<Method>`.
+//! - `MUST` keep the methods inherent on `Scheduler::EchoScheduler`; the module
+//!   path is only their home, callers spell
+//!   `Scheduler::EchoScheduler::<Method>`.
 //!
 //! ## Limits
 //!

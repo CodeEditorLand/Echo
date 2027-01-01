@@ -2,9 +2,9 @@
 
 #[tokio::test]
 async fn Fn() {
-
-	let mut Scheduler =
-		Scheduler::Builder::SchedulerBuilder::Create().WithWorkerCount(1).Build();
+	let mut Scheduler = Scheduler::Builder::SchedulerBuilder::Create()
+		.WithWorkerCount(1)
+		.Build();
 
 	let Order = Arc::new(Mutex::new(Vec::<u8>::new()));
 
@@ -13,9 +13,7 @@ async fn Fn() {
 	// pass and must pick High, then Normal, then Low.
 	for (Label, Priority) in [
 		(1u8, Task::Priority::TaskPriorityEnum::Low),
-
 		(2u8, Task::Priority::TaskPriorityEnum::Normal),
-
 		(3u8, Task::Priority::TaskPriorityEnum::High),
 	] {
 		let Order = Order.clone();
@@ -24,7 +22,6 @@ async fn Fn() {
 			async move {
 				Order.lock().expect("order lock").push(Label);
 			},
-
 			Priority,
 		);
 	}
@@ -41,5 +38,4 @@ async fn Fn() {
 use std::sync::{Arc, Mutex};
 
 use crate::{Queue::Prioritized::QueuePrioritized as _, Scheduler, Task};
-
 use super::super::Support::Wait::Fn as Wait;

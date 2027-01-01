@@ -19,15 +19,14 @@
 
 /// Everything one worker thread needs to run.
 pub struct StealingQueueContextRow<TTask> {
-
 	/// The worker's index, used to avoid stealing from itself.
-	pub Identifier:usize,
+	pub Identifier: usize,
 
 	/// The worker's own deques, in `High`, `Normal`, `Low` order.
-	pub Local:(Worker<TTask>, Worker<TTask>, Worker<TTask>),
+	pub Local: (Worker<TTask>, Worker<TTask>, Worker<TTask>),
 
 	/// The components shared by every worker.
-	pub Share:Arc<Share::StealingQueueShare<TTask>>,
+	pub Share: Arc<Share::StealingQueueShare<TTask>>,
 }
 
 pub mod Steal;

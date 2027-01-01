@@ -10,7 +10,6 @@
 //! - Does not start a pool; `Build::Fn` does.
 
 impl super::SchedulerBuilder {
-
 	/// Creates a builder with system-appropriate defaults.
 	///
 	/// ## Returns
@@ -19,7 +18,7 @@ impl super::SchedulerBuilder {
 	pub fn Create() -> Self {
 		let Default = num_cpus::get().max(2);
 
-		Self { Configuration:BBTreeMap::new(), Count:Default }
+		Self { Configuration: BBTreeMap::new(), Count: Default }
 	}
 }
 

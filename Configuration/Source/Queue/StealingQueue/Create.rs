@@ -2,16 +2,18 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Count) -> (Struct<TTask>, Vec<Context::StealingQueueContextRow<TTask>>)`: builds one
-//!   injector and one set of stealers per priority level and one `Context` per
-//!   worker, in index order.
+//! - `Fn(Count) -> (Struct<TTask>,
+//!   Vec<Context::StealingQueueContextRow<TTask>>)`: builds one injector and
+//!   one set of stealers per priority level and one `Context` per worker, in
+//!   index order.
 //!
 //! ## Limits
 //!
 //! - The shared half is behind one `Arc`.
 
-impl<TTask:Prioritized::QueuePrioritized<Kind = Priority::QueuePriorityEnum>> QueueStealingQueue<TTask> {
-
+impl<TTask: Prioritized::QueuePrioritized<Kind = Priority::QueuePriorityEnum>>
+	QueueStealingQueue<TTask>
+{
 	/// Builds the whole queue system for `Count` workers.
 	///
 	/// ## Parameters
@@ -21,16 +23,18 @@ impl<TTask:Prioritized::QueuePrioritized<Kind = Priority::QueuePriorityEnum>> Qu
 	/// ## Returns
 	///
 	/// The public handle and one `Context` per worker, in index order.
-	pub fn Create(Count:usize) -> (Self, Vec<Context::StealingQueueContextRow<TTask>>) {
-		let mut High:Vec<Worker<TTask>> = Vec::with_capacity(Count);
+	pub fn Create(
+		Count: usize,
+	) -> (Self, Vec<Context::StealingQueueContextRow<TTask>>) {
+		let mut High: Vec<Worker<TTask>> = Vec::with_capacity(Count);
 
-		let mut Normal:Vec<Worker<TTask>> = Vec::with_capacity(Count);
+		let mut Normal: Vec<Worker<TTask>> = Vec::with_capacity(Count);
 
-		let mut Low:Vec<Worker<TTask>> = Vec::with_capacity(Count);
+		let mut Low: Vec<Worker<TTask>> = Vec::with_capacity(Count);
 
 		// For each level, build one local deque per worker and keep the
 		// stealer that lets a peer take from it.
-		let StealerHigh:Vec<Stealer<TTask>> = (0..Count)
+		let StealerHigh: Vec<Stealer<TTask>> = (0..Count)
 			.map(|_| {
 				let Worker = Worker::new_fifo();
 
@@ -42,7 +46,7 @@ impl<TTask:Prioritized::QueuePrioritized<Kind = Priority::QueuePriorityEnum>> Qu
 			})
 			.collect();
 
-		let StealerNormal:Vec<Stealer<TTask>> = (0..Count)
+		let StealerNormal: Vec<Stealer<TTask>> = (0..Count)
 			.map(|_| {
 				let Worker = Worker::new_fifo();
 
@@ -54,7 +58,7 @@ impl<TTask:Prioritized::QueuePrioritized<Kind = Priority::QueuePriorityEnum>> Qu
 			})
 			.collect();
 
-		let StealerLow:Vec<Stealer<TTask>> = (0..Count)
+		let StealerLow: Vec<Stealer<TTask>> = (0..Count)
 			.map(|_| {
 				let Worker = Worker::new_fifo();
 
@@ -68,11 +72,11 @@ impl<TTask:Prioritized::QueuePrioritized<Kind = Priority::QueuePriorityEnum>> Qu
 
 		// Bundle the shared half behind one `Arc`.
 		let Share = Arc::new(Share::StealingQueueShare {
-			Injector:(Injector::new(), Injector::new(), Injector::new()),
+			Injector: (Injector::new(), Injector::new(), Injector::new()),
 
-			Stealer:(StealerHigh, StealerNormal, StealerLow),
+			Stealer: (StealerHigh, StealerNormal, StealerLow),
 
-			Wake:tokio::sync::Notify::new(),
+			Wake: tokio::sync::Notify::new(),
 		});
 
 		// Give each worker its own deques and a reference to the shared
@@ -89,7 +93,6 @@ impl<TTask:Prioritized::QueuePrioritized<Kind = Priority::QueuePriorityEnum>> Qu
 		for Identifier in 0..Count {
 			let (Some(High), Some(Normal), Some(Low)) =
 				(High.next(), Normal.next(), Low.next())
-
 			else {
 				break;
 			};
@@ -97,9 +100,9 @@ impl<TTask:Prioritized::QueuePrioritized<Kind = Priority::QueuePriorityEnum>> Qu
 			Contexts.push(Context::StealingQueueContextRow {
 				Identifier,
 
-				Local:(High, Normal, Low),
+				Local: (High, Normal, Low),
 
-				Share:Share.clone(),
+				Share: Share.clone(),
 			});
 		}
 
@@ -114,6 +117,6 @@ use crossbeam_deque::{Injector, Stealer, Worker};
 use super::{
 	super::{Prioritized, Priority},
 	Context,
-	Share,
 	QueueStealingQueue,
+	Share,
 };

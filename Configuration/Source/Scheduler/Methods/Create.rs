@@ -11,7 +11,6 @@
 //!   with `Hosted::Execution::Spawn::Owned`.
 
 impl super::super::EchoScheduler {
-
 	/// Creates the pool and starts its workers.
 	///
 	/// Called only by `Builder::SchedulerBuilder::Build`.
@@ -26,16 +25,17 @@ impl super::super::EchoScheduler {
 	/// Panics when called outside a Tokio runtime, because each worker is
 	/// started with `Hosted::Execution::Spawn::Owned`.
 	pub(crate) fn Create(
-		WorkerCount:usize,
+		WorkerCount: usize,
 
-		Configuration:BBTreeMap<String, Concurrency::SchedulerConcurrency>,
+		Configuration: BBTreeMap<String, Concurrency::SchedulerConcurrency>,
 	) -> Self {
 		info!("[Scheduler] Creating scheduler with {} workers.", WorkerCount);
 
 		let IsRunning = Arc::new(AtomicBool::new(true));
 
-		let (Queue, Contexts) =
-			StealingQueue::QueueStealingQueue::<Task::EchoTaskRow>::Create(WorkerCount);
+		let (Queue, Contexts) = StealingQueue::QueueStealingQueue::<
+			Task::EchoTaskRow,
+		>::Create(WorkerCount);
 
 		let mut WorkerHandles = Vec::with_capacity(WorkerCount);
 
@@ -46,9 +46,10 @@ impl super::super::EchoScheduler {
 			WorkerHandles.push(
 				Hosted::Execution::Spawn::Owned(
 					Hosted::Execution::Lane::ExecutionLane::Background,
-
 					async move {
-						Worker::SchedulerWorker::Create(Context, IsRunning).Run().await;
+						Worker::SchedulerWorker::Create(Context, IsRunning)
+							.Run()
+							.await;
 					},
 				)
 				.expect("Scheduler worker requires a Tokio runtime"),
@@ -85,11 +86,8 @@ use std::sync::{
 };
 
 use bbtree::unsync::BBTreeMap;
-
 use log::{info, warn};
-
 use tokio::sync::Semaphore;
 
 use super::super::{Concurrency, Worker};
-
 use crate::{Queue::StealingQueue, Task};

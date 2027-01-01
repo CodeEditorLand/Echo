@@ -10,7 +10,6 @@
 //! - Does not start a pool; `Build::Fn` does.
 
 impl super::SchedulerBuilder {
-
 	/// Sets the number of workers to spawn.
 	///
 	/// A count of `0` is refused and replaced by the logical CPU count, at
@@ -23,7 +22,7 @@ impl super::SchedulerBuilder {
 	/// ## Returns
 	///
 	/// The builder, for chaining.
-	pub fn WithWorkerCount(mut self, Count:usize) -> Self {
+	pub fn WithWorkerCount(mut self, Count: usize) -> Self {
 		if Count == 0 {
 			warn!(
 				"[SchedulerBuilder] Worker count of 0 is invalid. Defaulting \

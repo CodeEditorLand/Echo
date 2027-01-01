@@ -10,14 +10,13 @@
 //! - Catches a panic at the poll boundary only.
 
 impl Future for WorkerGuarded {
-
 	/// `Ok(())` when the task completed, or the panic payload it raised.
 	type Output = Result<(), Box<dyn std::any::Any + Send>>;
 
 	fn poll(
 		mut self: Pin<&mut Self>,
 
-		TaskContext:&mut PollContext<'_>,
+		TaskContext: &mut PollContext<'_>,
 	) -> Poll<Self::Output> {
 		let This = self.as_mut().get_mut();
 

@@ -2,9 +2,9 @@
 
 #[tokio::test]
 async fn Fn() {
-
-	let mut Scheduler =
-		Scheduler::Builder::SchedulerBuilder::Create().WithWorkerCount(1).Build();
+	let mut Scheduler = Scheduler::Builder::SchedulerBuilder::Create()
+		.WithWorkerCount(1)
+		.Build();
 
 	Scheduler.Stop().await;
 

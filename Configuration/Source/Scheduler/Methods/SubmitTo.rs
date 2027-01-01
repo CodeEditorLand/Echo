@@ -12,12 +12,12 @@
 //!   released.
 
 impl super::super::EchoScheduler {
-
 	/// Submits one task to a named queue, honouring that queue's limit.
 	///
-	/// A queue configured with `Concurrency::SchedulerConcurrency::Limit` wraps `Operation` so
-	/// the task holds one semaphore permit for its whole run; a queue that is
-	/// unknown or configured as `Unlimited` submits without gating.
+	/// A queue configured with `Concurrency::SchedulerConcurrency::Limit` wraps
+	/// `Operation` so the task holds one semaphore permit for its whole run; a
+	/// queue that is unknown or configured as `Unlimited` submits without
+	/// gating.
 	///
 	/// ## Parameters
 	///
@@ -27,11 +27,11 @@ impl super::super::EchoScheduler {
 	pub fn SubmitTo<F>(
 		&self,
 
-		Name:&str,
+		Name: &str,
 
-		Operation:F,
+		Operation: F,
 
-		Priority:Task::Priority::TaskPriorityEnum,
+		Priority: Task::Priority::TaskPriorityEnum,
 	) where
 		F: Future<Output = ()> + Send + 'static, {
 		let Some(Limit) = self.QueueLimits.get(Name).cloned() else {
@@ -58,7 +58,6 @@ impl super::super::EchoScheduler {
 					},
 				}
 			},
-
 			Priority,
 		));
 	}

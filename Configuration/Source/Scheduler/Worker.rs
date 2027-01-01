@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Create::Fn(Context: Context::StealingQueueContextRow<Task::EchoTaskRow>, IsRunning:
-//!   Arc<AtomicBool>) -> Self`: binds one worker to its context and the pool's
-//!   stop flag.
+//! - `Create::Fn(Context: Context::StealingQueueContextRow<Task::EchoTaskRow>,
+//!   IsRunning: Arc<AtomicBool>) -> Self`: binds one worker to its context and
+//!   the pool's stop flag.
 //! - `Run::Fn(self)`: loops over the levels in `High`, `Normal`, `Low` order,
 //!   preferring at each level its local deque before stealing from the injector
 //!   and peers; when the stop flag is false it drains every queued task and
@@ -28,12 +28,11 @@
 
 /// One worker thread's loop over the queue.
 pub struct SchedulerWorker {
-
 	/// This worker's own deques and its view of the shared half.
-	Context:Context::StealingQueueContextRow<Task::EchoTaskRow>,
+	Context: Context::StealingQueueContextRow<Task::EchoTaskRow>,
 
 	/// The flag shared with the pool; `false` means stop.
-	IsRunning:Arc<AtomicBool>,
+	IsRunning: Arc<AtomicBool>,
 }
 
 pub mod Create;

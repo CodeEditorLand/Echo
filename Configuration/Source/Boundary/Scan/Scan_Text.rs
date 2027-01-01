@@ -10,7 +10,6 @@
 //! - `//` comments outside string and char literals are stripped.
 
 /// Line-numbered hits of a forbidden token in code lines.
-pub fn Fn(Text:&str) -> Vec<(usize, &'static str)> {
-
+pub fn Fn(Text: &str) -> Vec<(usize, &'static str)> {
 	Common::Boundary::Scan::Scan_Text::Fn(Text)
 }

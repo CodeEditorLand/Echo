@@ -14,7 +14,6 @@
 
 /// A type the queue can place in a priority deque.
 pub trait QueuePrioritized {
-
 	/// The priority value this type ranks itself with.
 	type Kind: PartialEq + Eq + Copy;
 

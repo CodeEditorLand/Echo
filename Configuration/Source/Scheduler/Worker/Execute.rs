@@ -10,25 +10,21 @@
 //! - Logs a panic payload; it never propagates it.
 
 impl super::SchedulerWorker {
-
 	/// Executes one task, catching a panic so the worker stays alive.
-	pub(super) async fn Execute(Identifier:usize, Task:Task::EchoTaskRow) {
+	pub(super) async fn Execute(Identifier: usize, Task: Task::EchoTaskRow) {
 		trace!(
 			"[Worker {}] Executing task with priority: {:?}.",
-
 			Identifier, Task.Priority
 		);
 
 		if let Err(Panic) = crate::Scheduler::RunInside::Fn(Guarded {
-			Operation:Task.Operation,
+			Operation: Task.Operation,
 		})
 		.await
 		{
 			warn!(
 				"[Worker {}] Task panicked; worker continues: {}.",
-
 				Identifier,
-
 				Panic
 					.downcast_ref::<&str>()
 					.map(|Text| (*Text).to_string())
@@ -42,5 +38,4 @@ impl super::SchedulerWorker {
 use log::{trace, warn};
 
 use crate::Task;
-
 use super::Guarded::WorkerGuarded as Guarded;

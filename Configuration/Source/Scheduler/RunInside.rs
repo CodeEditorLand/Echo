@@ -10,8 +10,7 @@
 //! - Marks the task-local only; it does not submit work.
 
 /// Run `Future` with the worker marker set.
-pub(crate) async fn Fn<F:Future>(Future:F) -> F::Output {
-
+pub(crate) async fn Fn<F: Future>(Future: F) -> F::Output {
 	super::InsideWorker.scope((), Future).await
 }
 

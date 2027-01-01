@@ -11,7 +11,6 @@
 //! - With one worker there is no peer to steal from.
 
 impl<TTask> StealingQueueContextRow<TTask> {
-
 	/// Attempts to steal one task for a priority level.
 	///
 	/// Tries the global injector first, then walks every peer once from a
@@ -30,11 +29,11 @@ impl<TTask> StealingQueueContextRow<TTask> {
 	pub fn Steal<'a>(
 		&self,
 
-		Injector:&'a Injector<TTask>,
+		Injector: &'a Injector<TTask>,
 
-		Stealers:&'a [Stealer<TTask>],
+		Stealers: &'a [Stealer<TTask>],
 
-		Local:&'a Worker<TTask>,
+		Local: &'a Worker<TTask>,
 	) -> Option<TTask> {
 		// Move a batch into the local deque and take one task at once. A
 		// contended steal is retried so a transient conflict is not mistaken
@@ -85,7 +84,6 @@ impl<TTask> StealingQueueContextRow<TTask> {
 }
 
 use crossbeam_deque::{Injector, Steal, Stealer, Worker};
-
 use rand::RngExt;
 
 use super::StealingQueueContextRow;

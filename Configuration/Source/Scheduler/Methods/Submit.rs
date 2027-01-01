@@ -2,15 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Fn<F>(&self, Operation, Priority)`: wraps the future in `Task::EchoTaskRow`
-//!   and submits it to the pool's queue.
+//! - `Fn<F>(&self, Operation, Priority)`: wraps the future in
+//!   `Task::EchoTaskRow` and submits it to the pool's queue.
 //!
 //! ## Limits
 //!
 //! - Does not gate on named-queue limits; `SubmitTo::Fn` does.
 
 impl super::super::EchoScheduler {
-
 	/// Submits one task to the pool's queue.
 	///
 	/// The next free worker takes it according to its priority and the steal
@@ -20,9 +19,11 @@ impl super::super::EchoScheduler {
 	///
 	/// * `Operation` - The future to execute.
 	/// * `Priority` - The priority for this task.
-	pub fn Submit<F>(&self, Operation:F, Priority:Task::Priority::TaskPriorityEnum)
-
-	where
+	pub fn Submit<F>(
+		&self,
+		Operation: F,
+		Priority: Task::Priority::TaskPriorityEnum,
+	) where
 		F: Future<Output = ()> + Send + 'static, {
 		self.Queue.Submit(Task::EchoTaskRow::Create(Operation, Priority));
 	}

@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Create::Fn(Count: usize) -> (Self, Vec<Context::StealingQueueContextRow<TTask>>)`: builds
-//!   one injector and one set of stealers per priority level and one `Context`
-//!   per worker, in index order.
+//! - `Create::Fn(Count: usize) -> (Self,
+//!   Vec<Context::StealingQueueContextRow<TTask>>)`: builds one injector and
+//!   one set of stealers per priority level and one `Context` per worker, in
+//!   index order.
 //! - `Submit::Fn(&self, Task: TTask) -> ()`: pushes `<Task>` to the injector
 //!   its `Rank` names and notifies one idle worker.
 //! - `MUST` place every accepted task in exactly one injector.
@@ -19,10 +20,11 @@
 //!   queue storage.
 
 /// A generic, priority-aware, work-stealing queue.
-pub struct QueueStealingQueue<TTask:Prioritized::QueuePrioritized<Kind = Priority::QueuePriorityEnum>> {
-
+pub struct QueueStealingQueue<
+	TTask: Prioritized::QueuePrioritized<Kind = Priority::QueuePriorityEnum>,
+> {
 	/// The components every thread shares.
-	Share:Arc<Share::StealingQueueShare<TTask>>,
+	Share: Arc<Share::StealingQueueShare<TTask>>,
 }
 
 pub mod Context;

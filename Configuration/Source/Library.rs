@@ -11,8 +11,8 @@
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: declaration file; `Scheduler::EchoScheduler` owns the pool
-//!   and `Queue` owns the work-stealing queue system.
+//! - Nothing at this level: declaration file; `Scheduler::EchoScheduler` owns
+//!   the pool and `Queue` owns the work-stealing queue system.
 //! - Shutdown drains queued work: `Scheduler::EchoScheduler::Stop` signals the
 //!   workers, which finish queued tasks before exiting, bounded by the
 //!   per-worker `StopTimeout`; a handle that does not stop in time is abandoned

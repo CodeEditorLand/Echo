@@ -15,6 +15,6 @@
 /// block shutdown.
 ///
 /// Implementation detail: `StopTimeout` is read only by `Stop`.
-pub(super) const Const:Duration = Duration::from_secs(5);
+pub(super) const Const: Duration = Duration::from_secs(5);
 
 use std::time::Duration;

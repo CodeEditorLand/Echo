@@ -10,7 +10,6 @@
 //! - Does not start the loop; `Run::Fn` does.
 
 impl super::SchedulerWorker {
-
 	/// Creates a worker from its context and the pool's flag.
 	///
 	/// ## Parameters
@@ -22,9 +21,9 @@ impl super::SchedulerWorker {
 	///
 	/// A worker ready for `Run`.
 	pub fn Create(
-		Context:Context::StealingQueueContextRow<Task::EchoTaskRow>,
+		Context: Context::StealingQueueContextRow<Task::EchoTaskRow>,
 
-		IsRunning:Arc<AtomicBool>,
+		IsRunning: Arc<AtomicBool>,
 	) -> Self {
 		Self { Context, IsRunning }
 	}

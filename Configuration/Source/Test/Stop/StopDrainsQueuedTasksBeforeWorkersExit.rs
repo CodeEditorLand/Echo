@@ -2,9 +2,9 @@
 
 #[tokio::test]
 async fn Fn() {
-
-	let mut Scheduler =
-		Scheduler::Builder::SchedulerBuilder::Create().WithWorkerCount(1).Build();
+	let mut Scheduler = Scheduler::Builder::SchedulerBuilder::Create()
+		.WithWorkerCount(1)
+		.Build();
 
 	let (GateSender, GateReceiver) = tokio::sync::oneshot::channel::<()>();
 
@@ -18,7 +18,6 @@ async fn Fn() {
 
 			let _ = GateReceiver.await;
 		},
-
 		Task::Priority::TaskPriorityEnum::High,
 	);
 
@@ -33,7 +32,6 @@ async fn Fn() {
 			async move {
 				Count.fetch_add(1, Ordering::SeqCst);
 			},
-
 			Task::Priority::TaskPriorityEnum::Low,
 		);
 	}
@@ -58,5 +56,4 @@ use std::sync::{
 };
 
 use crate::{Queue::Prioritized::QueuePrioritized as _, Scheduler, Task};
-
 use super::super::Support::Wait::Fn as Wait;

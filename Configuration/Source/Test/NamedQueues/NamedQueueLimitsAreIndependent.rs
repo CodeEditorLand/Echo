@@ -2,11 +2,16 @@
 
 #[tokio::test]
 async fn Fn() {
-
 	let mut Scheduler = Scheduler::Builder::SchedulerBuilder::Create()
 		.WithWorkerCount(4)
-		.WithQueue("one", Scheduler::Concurrency::SchedulerConcurrency::Limit(1))
-		.WithQueue("two", Scheduler::Concurrency::SchedulerConcurrency::Limit(2))
+		.WithQueue(
+			"one",
+			Scheduler::Concurrency::SchedulerConcurrency::Limit(1),
+		)
+		.WithQueue(
+			"two",
+			Scheduler::Concurrency::SchedulerConcurrency::Limit(2),
+		)
 		.Build();
 
 	let OneActive = Arc::new(AtomicUsize::new(0));
@@ -23,7 +28,6 @@ async fn Fn() {
 	// one task at a time, while "two" must still reach its own cap of two.
 	let Queues = vec![
 		("one", OneActive.clone(), OnePeak.clone()),
-
 		("two", TwoActive.clone(), TwoPeak.clone()),
 	];
 
@@ -37,11 +41,9 @@ async fn Fn() {
 
 			Scheduler.SubmitTo(
 				Queue,
-
 				async move {
 					Peak.fetch_max(
 						Active.fetch_add(1, Ordering::SeqCst) + 1,
-
 						Ordering::SeqCst,
 					);
 
@@ -52,7 +54,6 @@ async fn Fn() {
 
 					Done.fetch_add(1, Ordering::SeqCst);
 				},
-
 				Task::Priority::TaskPriorityEnum::Normal,
 			);
 		}
@@ -73,5 +74,4 @@ use std::sync::{
 };
 
 use crate::{Queue::Prioritized::QueuePrioritized as _, Scheduler, Task};
-
 use super::super::Support::Wait::Fn as Wait;

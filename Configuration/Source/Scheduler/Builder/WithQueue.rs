@@ -10,7 +10,6 @@
 //! - A zero limit leaves any existing entry for `Name` unchanged.
 
 impl super::SchedulerBuilder {
-
 	/// Records a named-queue limit.
 	///
 	/// A zero `Limit` is refused: the builder warns and leaves any existing
@@ -24,7 +23,11 @@ impl super::SchedulerBuilder {
 	/// ## Returns
 	///
 	/// The builder, for chaining.
-	pub fn WithQueue(mut self, Name:&str, Limit:Concurrency::SchedulerConcurrency) -> Self {
+	pub fn WithQueue(
+		mut self,
+		Name: &str,
+		Limit: Concurrency::SchedulerConcurrency,
+	) -> Self {
 		match Limit {
 			Concurrency::SchedulerConcurrency::Limit(0) => {
 				warn!(

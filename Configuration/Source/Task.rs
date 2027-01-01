@@ -4,10 +4,11 @@
 //!
 //! - `Struct { Operation, Priority }`: a boxed future and the priority that
 //!   picks its deque.
-//! - `Create::Fn<F>(Operation: F, Priority: Priority::TaskPriorityEnum) -> Self` where `F:
-//!   Future<Output = ()> + Send + 'static`: boxes and pins the future.
-//! - `ImplPrioritized`: `Rank(&self) -> Queue::Priority::TaskPriorityEnum` translates the
-//!   task's priority into the queue's enum (mechanism: `match`).
+//! - `Create::Fn<F>(Operation: F, Priority: Priority::TaskPriorityEnum) ->
+//!   Self` where `F: Future<Output = ()> + Send + 'static`: boxes and pins the
+//!   future.
+//! - `ImplPrioritized`: `Rank(&self) -> Queue::Priority::TaskPriorityEnum`
+//!   translates the task's priority into the queue's enum (mechanism: `match`).
 //! - `MUST NOT` accept a non-`Send` or borrowing future (mechanism: trait
 //!   bounds on `Create::Fn`).
 //!
@@ -17,7 +18,6 @@
 
 /// A single schedulable unit of work.
 pub struct EchoTaskRow {
-
 	/// The operation a worker will await.
 	pub Operation: Operation::TaskOperationType,
 

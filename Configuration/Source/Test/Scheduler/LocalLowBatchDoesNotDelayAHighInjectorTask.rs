@@ -2,7 +2,6 @@
 
 #[tokio::test]
 async fn Fn() {
-
 	let (Queue, mut Contexts) =
 		StealingQueue::QueueStealingQueue::<Task::EchoTaskRow>::Create(1);
 
@@ -14,7 +13,6 @@ async fn Fn() {
 		async move {
 			LowOrder.lock().expect("order lock").push(1);
 		},
-
 		Task::Priority::TaskPriorityEnum::Low,
 	));
 
@@ -24,13 +22,11 @@ async fn Fn() {
 		async move {
 			HighOrder.lock().expect("order lock").push(2);
 		},
-
 		Task::Priority::TaskPriorityEnum::High,
 	));
 
 	Scheduler::Worker::SchedulerWorker::Create(
 		Contexts.remove(0),
-
 		Arc::new(AtomicBool::new(false)),
 	)
 	.Run()

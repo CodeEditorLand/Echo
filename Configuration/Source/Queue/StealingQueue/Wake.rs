@@ -10,8 +10,9 @@
 //! - Used by pool shutdown so sleeping workers observe the stop flag without
 //!   waiting for the idle poll timeout.
 
-impl<TTask:Prioritized::QueuePrioritized<Kind = Priority::QueuePriorityEnum>> QueueStealingQueue<TTask> {
-
+impl<TTask: Prioritized::QueuePrioritized<Kind = Priority::QueuePriorityEnum>>
+	QueueStealingQueue<TTask>
+{
 	/// Wakes every idle worker and leaves one permit for a late waiter.
 	///
 	/// Used by pool shutdown so sleeping workers observe the stop flag
