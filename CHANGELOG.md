@@ -1,7 +1,7 @@
 # Changelog - [`Echo`][Echo] 📣
 
 [`Echo`][Echo] 📣 is our high-performance work-stealing task scheduler - the Rust
-crate [Mountain][Mountain] ⛰️ pulls in for fan-out workloads where a single
+crate [`Mountain`][Mountain] ⛰️ pulls in for fan-out workloads where a single
 tokio runtime would either contend or under-saturate. This file records what we
 built in our voice, version by version. Format adapted from
 [Keep a Changelog](https://keepachangelog.com/).
@@ -30,15 +30,15 @@ of the workbench-lift cycle was happening around it.
 ## [v2.0] - Editor Launch (Q1 2026)
 
 We carried the scheduler through the editor-launch cycle without breaking the
-[Mountain][Mountain] ⛰️ integration. The workbench-fix commits in this window
+[`Mountain`][Mountain] ⛰️ integration. The workbench-fix commits in this window
 (`aa2b4f9`, `416e963`, both labelled `"fix(workbench)"`) were where
-[`Echo`][Echo] 📣's call sites in [Mountain][Mountain] ⛰️ stabilised against the
+[`Echo`][Echo] 📣's call sites in [`Mountain`][Mountain] ⛰️ stabilised against the
 new workbench boot order.
 
 ### Changed
 
 - **Workbench fixes** (2026-02-13, 2026-02-14) - the consumer side in
-  [Mountain][Mountain] ⛰️ learned to schedule its fan-out work through
+  [`Mountain`][Mountain] ⛰️ learned to schedule its fan-out work through
   [`Echo`][Echo] 📣 cleanly during the new bundled-electron boot path.
 
 ## [v1.3] - Dependency Maintenance (Q4 2025)
@@ -125,7 +125,7 @@ Workers-adjacent crate or as a pure-Rust sidecar.
 First scaffold (`c978097`, 2024-07-02): Cloudflare Workers project template,
 GitHub Actions workflows, Dependabot config, the empty `Cargo.toml` shell.
 [`Echo`][Echo] 📣 existed as a placeholder for the work- stealing scheduler we
-knew [Mountain][Mountain] ⛰️ would need - the real implementation arrived in
+knew [`Mountain`][Mountain] ⛰️ would need - the real implementation arrived in
 v1.1.
 
 ---

@@ -301,7 +301,7 @@ scheduler.Stop().await;
 
 ## Usage 💻
 
-### Integration with [Mountain][Mountain] ⛰️ 🔗
+### Integration with [`Mountain`][Mountain] ⛰️ 🔗
 
 [`Mountain`][Mountain] ⛰️ is the only Cargo consumer of [`Echo`][Echo] 📣. It
 builds one pool and stores a shared `Arc<Echo::Scheduler::EchoScheduler>`;
