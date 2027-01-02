@@ -24,10 +24,8 @@
 //! - [`Scheduler`] - the worker pool and its builder
 //! - [`Task`] - one schedulable unit and its priority
 //!
-//! ## Links
-//!
-//! - [Repository](https://github.com/CodeEditorLand/Echo)
-//! - [Architecture](Documentation/GitHub/Architecture.md)
+//! Links: [Repository](https://github.com/CodeEditorLand/Echo) and
+//! [Architecture](Documentation/GitHub/Architecture.md).
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
